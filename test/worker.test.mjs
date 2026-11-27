@@ -141,6 +141,7 @@ ok(c2.filter((x) => x === 429).length >= 1, 'the daily cap stops everyone: ' + c
     ok(calls[calls.length - 1].body.model === want, 'model choice: "' + q + '" goes to ' + want);
   }
   ok(/Do not retract, doubt or apologise for an earlier answer/.test(calls[calls.length - 1].body.system[0].text), 'earlier checked answers are not second-guessed');
+  ok(/rock the spur gear back and forth in the pinion's teeth without the pinion moving/.test(calls[calls.length - 1].body.system[0].text), 'gear mesh: the manuals\' rule is in the instructions for any vehicle');
 }
 
 // Word-by-word streaming: text pieces go out as they arrive, and the last line is the whole message rebuilt.
