@@ -645,7 +645,7 @@
     var d = document.createElement('div');
     d.className = 'frcc-msg frcc-bot frcc-typing';
     d.setAttribute('aria-hidden', 'true');
-    d.innerHTML = '<span class="frcc-av">F</span><div class="frcc-dots"><i></i><i></i><i></i></div>';
+    d.innerHTML = '<span class="frcc-av">F</span><div class="frcc-dots"><i></i><i></i><i></i></div><span class="frcc-status"></span>';
     els.log.appendChild(d);
     scrollDown();
     busy = true;
@@ -892,6 +892,12 @@
     return !!(CFG.aiUrl && !aiDown);
   }
 
+  // Box-stock factory setups read from the manufacturers' baseline sheets (site/setups.json), keyed by kit part number.
+  var setupsP = null;
+  function loadSetups() {
+    if (!setupsP) setupsP = (typeof fetch === 'function' ? fetch(CFG.setupsUrl || (SCRIPT_BASE + 'setups.json')).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }) : Promise.resolve(null));
+    return setupsP;
+  }
   var manualsP = null;
   function loadManuals() {
     if (!manualsP) {
@@ -995,7 +1001,7 @@
   // Which product is the kit itself? Its page holds the lists. Kits are matched by model name ("MT48 2.0", "RC10B7.1D" or "B7.1D",
   // "MBX8TR ECO"), and only an exact model match is used, so a near miss never shows another car's parts list.
   var KIT_BRAND = /^\s*(tekno rc|tekno|team associated|associated|mugen seiki|mugen|hb racing|hb|sparko rc|sparko)\s+/i;
-  var KIT_TAIL = /^(1\/\d+(th)?|team|classic|kit|4wd|2wd|4x4|competition|performance|electric|nitro|pro|lightweight|w\/.*)$/i;
+  var KIT_TAIL = /^(1\/\d+(th)?|team|classic|kit|4wd|2wd|4x4|competition|performance|electric|nitro|pro|lightweight|ce|off-?road|\(.*|w\/.*)$/i;
   function modelKeys(text) {
     var k = keyOf(String(text || '').replace(KIT_BRAND, '').replace(/\b(my|the|a|an|for|kit|rc car|car|buggy|truggy|truck)\b/gi, ' '));
     var out = k ? [k] : [];
@@ -1007,7 +1013,9 @@
     if (kitListFor === E.items && kitList) return kitList;
     kitList = []; kitListFor = E.items;
     E.items.forEach(function (it) {
-      if (!/\bkit\b/i.test(it.n) || !(it.p >= 150) || !KIT_BRAND.test(it.n)) return;
+      // A kit says "Kit" in its name, or (HB Racing and a few others) is a whole 1/8 or 1/10 vehicle from a kit brand with no "Kit" in the name.
+      var isKit = /\bkit\b/i.test(it.n) && it.p >= 150, isCar = it.p >= 300 && /\b1\/(8|10)(th)?\b/i.test(it.n) && /\b(buggy|truggy|truck)\b/i.test(it.n);
+      if (!(isKit || isCar) || !KIT_BRAND.test(it.n)) return;
       var toks = String(it.n).replace(KIT_BRAND, '').split(/\s+/), model = [];
       while (toks.length && /^1\/\d+/.test(toks[0])) toks.shift();
       for (var i = 0; i < toks.length && !KIT_TAIL.test(toks[i]); i++) model.push(toks[i]);
@@ -1022,7 +1030,11 @@
     if (vi != null && E.veh && E.veh[vi]) want = want.concat(modelKeys(E.veh[vi]));
     if (!want.length) return null;
     var hits = kitItems(E).filter(function (k) { return k.keys.some(function (x) { return want.indexOf(x) >= 0; }); });
-    return hits.length ? hits[0].it : null;
+    if (hits.length) return hits[0].it;
+    // No exact name: accept the electric version of the same model ("RC8B4.1" for the RC8B4.1e), and only when exactly one kit fits.
+    // Other trailing letters are different cars (MBX8 vs MBX8R), so they never match.
+    var near = kitItems(E).filter(function (k) { return k.keys.some(function (x) { return want.some(function (w) { return w.length >= 4 && x === w + 'e' && /\d$/.test(w); }); }); });
+    return near.length === 1 ? near[0].it : null;
   }
   var pageCache = {}, kitCache = {}, faqP = null, lastKit = null;
   function getText(url) {
@@ -1076,10 +1088,13 @@
     if (name === 'kit_docs') {
       var vd = E && E.veh ? findVehicles(E, input.kit) : { pick: null, all: [] }, kd = extra.kit;
       if (!kd && vd.pick == null && vd.all.length > 1) return { ambiguous: true, matches: vd.all.slice(0, 8).map(function (i) { return E.veh[i]; }), advice: 'Ask the customer which one, then call again.' };
+      var fs = kd && extra.setups && extra.setups.kits ? extra.setups.kits[String(kd.sku || '').toUpperCase()] || null : null;
       if (!kd) return { error: 'no kit page with documents found for that name', advice: 'Give general guidance, say the factory setup sheet in the kit manual is the baseline, and offer the phone.' };
       return { vehicle: kd.name, kit: kd.name, kit_sku: kd.sku, kit_page: kd.url, instruction_manual: kd.manual || null,
         setup_sheets: (kd.sheets || []).map(function (x) { return x.title; }),
-        note: 'These are documents the customer can open. You cannot read the numbers inside them. Add [[docs]] to show buttons for the manual and setup sheets.' };
+        factory_setup: fs || undefined,
+        note: fs ? 'factory_setup holds the box-stock numbers from the manufacturer\'s baseline sheet: you may state them, as the factory starting point. You cannot read the other sheets. Add [[docs]] to show buttons for the manual and setup sheets.'
+          : 'These are documents the customer can open. You cannot read the numbers inside them. Add [[docs]] to show buttons for the manual and setup sheets.' };
     }
     if (name === 'kit_parts') {
       var kits = manuals && manuals.kits ? manuals.kits : {}, k = keyOf(input.kit), found = null;
@@ -1147,7 +1162,7 @@
       var E = a[0];
       if (!E && name !== 'store_policy') return { error: 'catalog is not ready yet' };
       var pre = Promise.resolve({});
-      if ((name === 'kit_parts' || name === 'kit_docs') && E) pre = loadKitPage(E, findVehicles(E, String(input && input.kit || '')).pick, String(input && input.kit || '')).then(function (k) { if (k) lastKit = k; return { kit: k }; });
+      if ((name === 'kit_parts' || name === 'kit_docs') && E) pre = Promise.all([loadKitPage(E, findVehicles(E, String(input && input.kit || '')).pick, String(input && input.kit || '')), name === 'kit_docs' ? loadSetups() : Promise.resolve(null)]).then(function (r) { if (r[0]) lastKit = r[0]; return { kit: r[0], setups: r[1] }; });
       else if (name === 'store_policy') pre = loadFaq().then(function (f) { return { faq: f }; });
       var run = function (extra) { try { return runTool(name, input, E, a[1], extra); } catch (e) { return { error: 'tool failed' }; } };
       return pre.then(run, function () { return run({}); });
@@ -1191,6 +1206,16 @@
     var convo = aiMsgs.slice(-10).map(function (m) { return { role: m.role, content: m.content }; });
     var done = false;
     var stop = function () { done = true; if (typing.parentNode) typing.parentNode.removeChild(typing); busy = false; };
+    // While the answer is being worked out, say what is happening so a longer setup answer does not feel stuck.
+    var status = function (t) { try { var el = typing.querySelector('.frcc-status'); if (el) { el.textContent = t; scrollDown(); } } catch (e) { } };
+    var toolStatus = function (uses) {
+      var u = uses[0] || {}, inp = u.input || {}, cut = function (x) { x = String(x || '').replace(/\s+/g, ' ').trim(); return x.length > 28 ? x.slice(0, 27) + '…' : x; };
+      if (u.name === 'kit_docs') return 'Checking the ' + (cut(inp.kit) || 'kit') + ' setup sheet…';
+      if (u.name === 'kit_parts') return 'Checking the ' + (cut(inp.kit) || 'kit') + ' parts list…';
+      if (u.name === 'search_parts') return 'Checking stock for ' + (cut(inp.query) || 'that') + '…';
+      if (u.name === 'store_policy') return 'Checking our store policies…';
+      return 'Working on it…';
+    };
     var fail = function (err) {
       if (done) return; stop();
       aiMsgs.pop();
@@ -1207,8 +1232,9 @@
         var uses = content.filter(function (b) { return b.type === 'tool_use'; });
         if (r.stop_reason === 'tool_use' && uses.length && n < 4) {
           convo.push({ role: 'assistant', content: content });
+          status(toolStatus(uses));
           Promise.all(uses.map(function (u) { return runToolAsync(u.name, u.input).then(function (out) { return { type: 'tool_result', tool_use_id: u.id, content: JSON.stringify(out).slice(0, 4800) }; }); }))
-            .then(function (results) { convo.push({ role: 'user', content: results }); loop(n + 1); }, fail);
+            .then(function (results) { convo.push({ role: 'user', content: results }); status('Writing your answer…'); loop(n + 1); }, fail);
           return;
         }
         var text = content.filter(function (b) { return b.type === 'text'; }).map(function (b) { return b.text; }).join('\n').trim();

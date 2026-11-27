@@ -276,3 +276,7 @@ html.frcs-lock .frcc { display: none !important; }
   .frcc *, .frcc *::before, .frcc *::after { animation: none !important; transition: none !important; }
   .frcc .frcc-w { opacity: 1; }
 }
+
+/* progress line beside the typing dots */
+.frcc .frcc-typing .frcc-status { margin-left: 10px; align-self: center; font-size: 13px; line-height: 1.3; color: var(--c-sub); }
+.frcc .frcc-typing .frcc-status:empty { display: none; }

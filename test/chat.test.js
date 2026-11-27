@@ -189,6 +189,12 @@ ok(C.fmt('a <b>x</b> **bold** {phone}').indexOf('<b>x') < 0 && /<strong>bold<\/s
     const d = C.runTool('kit_docs', { kit: 'MT48 2.0' }, E, null, { kit: kp });
     ok(d.kit_sku === 'TKR9603' && d.setup_sheets.length === 2 && d.instruction_manual, 'kit_docs: lists the manual and setup sheets for the kit');
     ok(C.runTool('kit_docs', { kit: 'MT48 2.0' }, E, null, {}).error, 'kit_docs: says so when a kit page has no documents');
+    const setups = JSON.parse(require('fs').readFileSync(path.resolve(__dirname, '../site/setups.json'), 'utf8'));
+    const d2 = C.runTool('kit_docs', { kit: 'MT48 2.0' }, E, null, { kit: kp, setups });
+    ok(d2.factory_setup && d2.factory_setup.front.shock_oil === '850 cSt' && d2.factory_setup.diff_oil.rear === '100k' && /may state them/.test(d2.note), 'kit_docs: returns the box-stock factory setup when we have the sheet read in');
+    ok(!d.factory_setup && /cannot read the numbers/.test(d.note), 'kit_docs: no factory numbers when the sheet is not read in');
+    ok(setups.kits.TKR9005.front.camber === '-2 deg' && setups.kits.TKR9005.rear.camber === '-2 deg' && !setups.kits.TKR9005.front.spring, 'setups: EB48 2.2 camber is in; the front spring is held until Pete confirms');
+    ok(Object.keys(setups.kits).every((k) => E.items.some((it) => it.s === k)), 'setups: every kit number is a real kit in the catalog');
     const vi = C.findVehicles(E, 'MT48 2.0').pick, kit = C.findKitItem(E, vi, '');
     ok(kit && kit.s === 'TKR9603', 'the MT48 2.0 kit product (TKR9603) is found from the catalog vehicle name');
     const kitOf = (txt) => { const k = C.findKitItem(E, C.findVehicles(E, txt).pick, txt); return k ? k.s : null; };
@@ -228,6 +234,21 @@ ok(C.fmt('a <b>x</b> **bold** {phone}').indexOf('<b>x') < 0 && /<strong>bold<\/s
     ok(order.every((v, i) => v >= 0 && (i === 0 || v > order[i - 1])) && dh.indexOf('/blank.pdf') < 0 && /All setup sheets/.test(dh), 'setup sheet buttons: factory sheet first, driver sheets next, blank sheet drops to the full list');
     const dh2 = C.docsHtml({ manual: '', url: '/kit.html', sheets: [{ title: 'Click for Blank Setup Sheet RC10B7.1 Team Kit', url: '/blank.pdf' }] });
     ok(/>Blank Setup Sheet RC10B7\.1 Team Kit \(PDF\)</.test(dh2) && !/Click for/.test(dh2), 'setup sheet buttons: "Click for" link wording is tidied');
+  }
+  {
+    // Kits with no "Kit" in the name (HB Racing), edition words, and one-letter version differences.
+    const E2 = { items: E.items.concat([
+      { s: 'HBS204576', n: 'HB Racing E8T Evo3 1/8th Competition Electric Truggy', p: 659.99, u: 'x.html' },
+      { s: 'HBS204850', n: 'HB Racing D8 World Spec 1/8 Competition Nitro Buggy (Without Bodyshell)', p: 744.99, u: 'y.html' },
+      { s: 'HBS204900', n: 'HB Racing D8 RS 1/8 Competition Nitro Buggy (Without Bodyshell)', p: 719.99, u: 'z.html' },
+      { s: 'HBS204657', n: 'HB Racing Chassis (E8T Evo3)', p: 178.5, u: 'c.html' }
+    ]), veh: E.veh };
+    const fk = (t) => { const k = C.findKitItem(E2, null, t); return k ? k.s : null; };
+    ok(fk('E8T Evo3') === 'HBS204576' && fk('hb racing d8 world spec') === 'HBS204850' && fk('D8 RS') === 'HBS204900', 'kit match: HB Racing kits with no "Kit" in the name are found');
+    ok(fk('D819') === null && fk('chassis') === null, 'kit match: a vehicle we sell no kit for, and plain parts, still match nothing');
+    ok(fk('B74.2D') === 'ASC90045', 'kit match: edition words like CE do not block the match');
+    ok(fk('RC8B4.1') === 'ASC80950' && fk('B7.1') === 'ASC90046' && fk('B7.1D') === 'ASC90047' && fk('B7') === null, 'kit match: the electric version of the same model is accepted; other near misses are not');
+    ok(fk('MBX8') === null && fk('MBX8T') === null, 'kit match: MBX8 never borrows the MBX8R page');
   }
   ok(C.route('what shock oil for my b7 on carpet').kind !== 'smalltalk', 'setup questions are not small talk');
   ok(C.topics.find((t) => t.id === 'setup').soft === true && C.topics.find((t) => t.id === 'fitment').soft === true, 'setup and fitment are soft topics (the AI answers them when it is on)');

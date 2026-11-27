@@ -1,0 +1,286 @@
+{
+ "about": "Box-stock numbers read from the Tekno Factory Baseline Setup sheets on our kit pages (11/27/2026). A starting point only: track, temperature and driving style change it. Shock oil in cSt, diff oil in cSt (7k = 7,000), lengths in mm.",
+ "kits": {
+  "TKR9005": {
+   "name": "Tekno EB48 2.2",
+   "sheet": "Tekno Factory Baseline Setup (box stock)",
+   "front": {
+    "shock_oil": "500 cSt",
+    "piston": "TKR6138",
+    "ride_height": "23 mm",
+    "camber": "-2 deg",
+    "caster_block": "21 deg",
+    "kick_up": "10 deg",
+    "toe": "2 deg out",
+    "sway_bar": "2.3 mm",
+    "shock_length": "115.5 mm",
+    "droop": "+4 mm",
+    "up_travel_limiters": "0 mm",
+    "shock_build": "emulsion, 0% rebound",
+    "tower": "TKR9268E"
+   },
+   "rear": {
+    "shock_oil": "600 cSt",
+    "piston": "TKR6139",
+    "spring": "TKR6032B",
+    "ride_height": "25 mm",
+    "camber": "-2 deg",
+    "anti_squat": "2 deg",
+    "toe": "2.5 deg",
+    "sway_bar": "2.5 mm",
+    "shock_length": "125 mm",
+    "droop": "-4 mm",
+    "up_travel_limiters": "0 mm",
+    "shock_build": "emulsion, 0% rebound",
+    "tower": "TKR9269E"
+   },
+   "diff_oil": {
+    "front": "7k",
+    "center": "5k",
+    "rear": "5k"
+   },
+   "gearing": {
+    "pinion": "16",
+    "spur": "44"
+   },
+   "notes": "Servo: 300 oz-in minimum. Body and wing: stock."
+  },
+  "TKR9305": {
+   "name": "Tekno NB48 2.2",
+   "sheet": "Tekno Factory Baseline Setup (box stock)",
+   "front": {
+    "shock_oil": "500 cSt",
+    "piston": "TKR6138",
+    "ride_height": "24 mm",
+    "camber": "-2 deg",
+    "caster_block": "21 deg",
+    "kick_up": "10 deg",
+    "toe": "2 deg out",
+    "sway_bar": "2.3 mm",
+    "shock_length": "115.5 mm",
+    "droop": "+4 mm",
+    "up_travel_limiters": "0 mm",
+    "shock_build": "emulsion, 0% rebound",
+    "tower": "TKR9268E"
+   },
+   "rear": {
+    "shock_oil": "600 cSt",
+    "piston": "TKR6139",
+    "spring": "TKR6032B",
+    "ride_height": "26 mm",
+    "camber": "-2 deg",
+    "anti_squat": "2 deg",
+    "toe": "2.5 deg",
+    "sway_bar": "2.5 mm",
+    "shock_length": "125 mm",
+    "droop": "-4 mm",
+    "up_travel_limiters": "0 mm",
+    "shock_build": "emulsion, 0% rebound",
+    "tower": "TKR9269E"
+   },
+   "diff_oil": {
+    "front": "7k",
+    "center": "5k",
+    "rear": "5k"
+   }
+  },
+  "TKR9605": {
+   "name": "Tekno ET48 2.2",
+   "sheet": "Tekno Factory Baseline Setup (box stock)",
+   "front": {
+    "shock_oil": "550 cSt",
+    "piston": "TKR6136",
+    "spring": "TKR6090",
+    "ride_height": "34 mm",
+    "camber": "-2 deg",
+    "caster_block": "18 deg",
+    "kick_up": "10 deg",
+    "toe": "2 deg out",
+    "sway_bar": "2.3 mm",
+    "droop": "0 mm",
+    "up_travel_limiters": "0 mm",
+    "shock_build": "emulsion, 0% rebound",
+    "tower": "TKR9428B"
+   },
+   "rear": {
+    "shock_oil": "650 cSt",
+    "piston": "TKR6137",
+    "ride_height": "38 mm",
+    "camber": "-2 deg",
+    "anti_squat": "3 deg",
+    "toe": "2.5 deg",
+    "sway_bar": "2.5 mm",
+    "droop": "-8 mm",
+    "up_travel_limiters": "0 mm",
+    "shock_build": "emulsion, 0% rebound",
+    "tower": "TKR9429B"
+   },
+   "diff_oil": {
+    "front": "10k",
+    "center": "10k",
+    "rear": "5k"
+   },
+   "gearing": {
+    "pinion": "15",
+    "spur": "44"
+   }
+  },
+  "TKR9401": {
+   "name": "Tekno NT48 2.2",
+   "sheet": "Tekno Factory Baseline Setup (box stock)",
+   "front": {
+    "shock_oil": "550 cSt",
+    "piston": "TKR6136",
+    "spring": "TKR6090",
+    "ride_height": "34 mm",
+    "camber": "-2 deg",
+    "caster_block": "18 deg",
+    "kick_up": "10 deg",
+    "toe": "2 deg out",
+    "sway_bar": "2.3 mm",
+    "droop": "0 mm",
+    "up_travel_limiters": "0 mm",
+    "shock_build": "emulsion, 0% rebound",
+    "tower": "TKR9428B"
+   },
+   "rear": {
+    "shock_oil": "650 cSt",
+    "piston": "TKR6137",
+    "ride_height": "38 mm",
+    "camber": "-2 deg",
+    "anti_squat": "3 deg",
+    "toe": "2.5 deg",
+    "sway_bar": "2.5 mm",
+    "droop": "-8 mm",
+    "up_travel_limiters": "0 mm",
+    "shock_build": "emulsion, 0% rebound",
+    "tower": "TKR9429B"
+   },
+   "diff_oil": {
+    "front": "10k",
+    "center": "10k",
+    "rear": "5k"
+   }
+  },
+  "TKR9603": {
+   "name": "Tekno MT48 2.0",
+   "sheet": "Tekno Factory Baseline Setup (box stock)",
+   "front": {
+    "shock_oil": "850 cSt",
+    "piston": "TKR6008",
+    "spring": "TKR6492",
+    "ride_height": "chassis level",
+    "camber": "-2 deg",
+    "caster_block": "15 deg",
+    "kick_up": "10 deg",
+    "toe": "2 deg out",
+    "sway_bar": "optional",
+    "droop": "121 mm",
+    "shock_build": "bladder, 0% rebound"
+   },
+   "rear": {
+    "shock_oil": "850 cSt",
+    "piston": "TKR6008",
+    "spring": "TKR6492",
+    "ride_height": "bones level",
+    "camber": "-2 deg",
+    "anti_squat": "3 deg",
+    "toe": "2.5 deg",
+    "sway_bar": "optional",
+    "droop": "121 mm",
+    "shock_build": "bladder, 0% rebound"
+   },
+   "diff_oil": {
+    "front": "200k",
+    "center": "200k",
+    "rear": "100k"
+   },
+   "gearing": {
+    "spur": "44",
+    "pinion": "left blank on the sheet (depends on the motor)"
+   }
+  },
+  "TKR7202": {
+   "name": "Tekno ET410.2",
+   "sheet": "Tekno Factory Baseline Setup (box stock)",
+   "front": {
+    "shock_oil": "450 cSt",
+    "piston": "5x1.1",
+    "spring": "TKR7042",
+    "ride_height": "22 mm",
+    "camber": "-2 deg",
+    "caster": "18 deg",
+    "kick_up": "10 deg",
+    "toe": "1 deg out",
+    "sway_bar": "1.4 mm",
+    "droop": "87 mm",
+    "shock_build": "emulsion, 0% rebound"
+   },
+   "rear": {
+    "shock_oil": "450 cSt",
+    "piston": "5x1.2",
+    "spring": "TKR7247",
+    "ride_height": "23 mm",
+    "camber": "-2 deg",
+    "anti_squat": "2 deg",
+    "toe": "2 deg",
+    "sway_bar": "1.4 mm",
+    "droop": "107 mm",
+    "shock_build": "emulsion, 0% rebound"
+   },
+   "diff_oil": {
+    "front": "30k",
+    "center": "30k",
+    "rear": "15k"
+   },
+   "gearing": {
+    "spur": "53",
+    "pinion": "left blank on the sheet (depends on the motor)"
+   },
+   "notes": "Servo: 200 oz-in minimum."
+  },
+  "TKR9500": {
+   "name": "Tekno SCT410 2.0",
+   "sheet": "Tekno Factory Baseline Setup (box stock)",
+   "front": {
+    "shock_oil": "700 cSt",
+    "piston": "TKR6705E",
+    "spring": "TKR6107",
+    "ride_height": "24 mm",
+    "camber": "-2 deg",
+    "caster_block": "18 deg",
+    "kick_up": "10 deg",
+    "toe": "2 deg out",
+    "sway_bar": "2.1 mm",
+    "droop": "98 mm",
+    "shock_build": "emulsion, 0% rebound"
+   },
+   "rear": {
+    "shock_oil": "600 cSt",
+    "piston": "TKR6705E",
+    "ride_height": "24 mm",
+    "camber": "-2 deg",
+    "anti_squat": "1 deg",
+    "toe": "2.5 deg",
+    "sway_bar": "2.1 mm",
+    "droop": "108 mm",
+    "shock_build": "emulsion, 0% rebound"
+   },
+   "diff_oil": {
+    "front": "15k",
+    "center": "15k",
+    "rear": "10k"
+   },
+   "gearing": {
+    "spur": "41",
+    "pinion": "left blank on the sheet (depends on the motor)"
+   }
+  }
+ },
+ "held_for_pete": [
+  "EB48 2.2 and NB48 2.2 FRONT spring: the sheet prints TKR6032B, which our catalog names a rear spring (83 mm). Left out until Pete confirms.",
+  "ET48 2.2 and NT48 2.2 REAR spring: the sheet prints TKR6090, which our catalog names a front spring (80 mm). Left out until Pete confirms.",
+  "SCT410 2.0 REAR spring: the sheet prints TKR6037, which our catalog names a front spring (70 mm). Left out until Pete confirms.",
+  "No factory sheet on the kit page yet: EB410.2, SCT410SL, MT410 2.0 (baseline is in the manual)."
+ ]
+}
