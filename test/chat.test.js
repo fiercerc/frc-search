@@ -222,6 +222,13 @@ ok(C.fmt('a <b>x</b> **bold** {phone}').indexOf('<b>x') < 0 && /<strong>bold<\/s
     C._set({ sale: null });
     ok(C.runTool('store_policy', { topic: 'coupons' }, E, null, { faq }).links.indexOf('coupons') >= 0, 'no sale: the coupons button is back');
   }
+  {
+    const dh = C.docsHtml({ manual: '/m.pdf', url: '/kit.html', sheets: [{ title: 'Click for Blank Setup Sheet RC10B7.1 Team Kit', url: '/blank.pdf' }, { title: 'Team Associated Factory Kit Setup', url: '/factory.pdf' }, { title: 'Chad Due', url: '/chad.pdf' }, { title: 'Another Driver', url: '/x.pdf' }] });
+    const order = ['/m.pdf', '/factory.pdf', '/chad.pdf', '/x.pdf'].map((u) => dh.indexOf(u));
+    ok(order.every((v, i) => v >= 0 && (i === 0 || v > order[i - 1])) && dh.indexOf('/blank.pdf') < 0 && /All setup sheets/.test(dh), 'setup sheet buttons: factory sheet first, driver sheets next, blank sheet drops to the full list');
+    const dh2 = C.docsHtml({ manual: '', url: '/kit.html', sheets: [{ title: 'Click for Blank Setup Sheet RC10B7.1 Team Kit', url: '/blank.pdf' }] });
+    ok(/>Blank Setup Sheet RC10B7\.1 Team Kit \(PDF\)</.test(dh2) && !/Click for/.test(dh2), 'setup sheet buttons: "Click for" link wording is tidied');
+  }
   ok(C.route('what shock oil for my b7 on carpet').kind !== 'smalltalk', 'setup questions are not small talk');
   ok(C.topics.find((t) => t.id === 'setup').soft === true && C.topics.find((t) => t.id === 'fitment').soft === true, 'setup and fitment are soft topics (the AI answers them when it is on)');
   ok(!/rewards points/.test(text('returns')) && /Add New RMA/.test(text('returns')), 'returns: RMA steps, no rewards points');

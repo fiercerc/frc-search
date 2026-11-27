@@ -452,7 +452,7 @@
 
   var STORE_KEY = 'frcc2', AI_KEY = 'frcc2m', TEASE_KEY = 'frcc2t';
   var els = null, history = [], opened = false, busy = false, started = false;
-  var aiMsgs = [], aiFails = 0, aiDown = false;
+  var aiMsgs = [], aiFails = 0, aiDown = false, aiDownAt = 0;
   var CARD_ITEMS = [], cartQty = {};
   var SCRIPT_BASE = (function () { try { var s = document.currentScript; return s && s.src ? s.src.replace(/[^\/]*$/, '').replace(/\?.*$/, '') : ''; } catch (e) { return ''; } })() || 'https://fiercerc.github.io/frc-search/';
 
@@ -760,7 +760,13 @@
     if (!kit) return '';
     var rows = [];
     if (kit.manual) rows.push(['Instruction manual (PDF)', kit.manual]);
-    (kit.sheets || []).slice(0, 3).forEach(function (sh) { rows.push([sh.title + ' (PDF)', sh.url]); });
+    // Factory baseline first, team driver sheets next, the blank sheet last; tidy "Click for ..." link wording.
+    var rank = function (t) { return /\bblank\b/i.test(t) ? 2 : /\b(factory|baseline|kit setup|stock)\b/i.test(t) ? 0 : 1; };
+    var sheets = (kit.sheets || []).map(function (sh, i) {
+      var t = String(sh.title || '').replace(/^\s*click (here )?(for|to (open|view|download))\s+(the\s+)?/i, '').replace(/\s+/g, ' ').trim();
+      return { t: t ? t.charAt(0).toUpperCase() + t.slice(1) : 'Setup sheet', url: sh.url, r: rank(sh.title || ''), i: i };
+    }).sort(function (a, b) { return a.r - b.r || a.i - b.i; });
+    sheets.slice(0, 3).forEach(function (sh) { rows.push([sh.t + ' (PDF)', sh.url]); });
     if (kit.url && (kit.sheets || []).length > 3) rows.push(['All setup sheets for this kit', kit.url]);
     if (!rows.length) return '';
     return '<div class="frcc-links">' + rows.map(function (r) { return '<a class="frcc-btn" href="' + esc(r[1]) + '" target="_blank" rel="noopener" data-track="chat_doc_click"><span>' + esc(r[0]) + '</span>' + ICON.arrow + '</a>'; }).join('') + '</div>';
@@ -881,7 +887,10 @@
   }
 
   // ---------------- the AI brain (optional; needs aiUrl) ----------------
-  function aiReady() { return !!(CFG.aiUrl && !aiDown); }
+  function aiReady() {
+    if (aiDown && Date.now() - aiDownAt > 180000) { aiDown = false; aiFails = 0; }
+    return !!(CFG.aiUrl && !aiDown);
+  }
 
   var manualsP = null;
   function loadManuals() {
@@ -1186,7 +1195,7 @@
       if (done) return; stop();
       aiMsgs.pop();
       aiFails++;
-      if (aiFails >= 3) aiDown = true;
+      if (aiFails >= 3) { aiDown = true; aiDownAt = Date.now(); }
       track('chat_ai_error', { status: err && err.status || 0 });
       if (err && err.status === 429) addBot(bubbles(['I’m getting a lot of questions right now, so here’s a quicker answer.']), [], null);
       fallbackFn();
@@ -1471,7 +1480,7 @@
     route: route, topics: TOPICS, cleanQuery: cleanQuery, topicScores: topicScores, phonesOpen: phonesOpen, openLine: openLine,
     fmt: fmt, norm: norm, looksLikeCard: looksLikeCard, redact: redact, money: money, MANUAL_LINE: MANUAL_LINE,
     statusLine: statusLine, parseReply: parseReply, mdHtml: mdHtml, runTool: runTool,
-    parseKitPage: parseKitPage, parseFaq: parseFaq, faqMatches: faqMatches, findKitItem: findKitItem, findVehicles: findVehicles, saleInfo: saleInfo, topicText: topicText,
+    parseKitPage: parseKitPage, docsHtml: docsHtml, parseFaq: parseFaq, faqMatches: faqMatches, findKitItem: findKitItem, findVehicles: findVehicles, saleInfo: saleInfo, topicText: topicText,
     _set: function (o) { var c = {}, k; for (k in CFG) c[k] = CFG[k]; for (k in o) c[k] = o[k]; CFG = c; }
   };
 
