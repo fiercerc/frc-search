@@ -857,6 +857,26 @@
     "sway_bars": "A thicker bar reduces roll. More roll means more grip, less roll less grip. The front bar mostly changes off-power steering at corner entry; the rear bar mostly changes on-power steering and stability mid-corner and at exit. Deadband bushings: more deadband (larger bushing) for rough tracks, less for smooth; usually 0.3 to 0.6 mm larger than the bar.",
     "radio": "A lot can be tuned from the radio first. Set steering end points for full lock on the ground without straining the servo. If the car hits pipes or loses traction on exit, lower dual rate. Expo: start around -10 percent, more negative if it is twitchy around center. Servo speed: start around -10. Brakes: dual rate at 80 percent, then set the end point so full brake just holds the car on the bench, and fine-tune on the track."
    }
+  },
+  "ae_b84": {
+   "source": "Team Associated's Tuning Tips page on arm mount pill inserts (RC10B84.1 instruction manual, page 23), put in our words. The manual page has the pictures of each insert position.",
+   "written_for": [
+    "ASC90058",
+    "ASC90059"
+   ],
+   "like": "^Team Associated RC10(B84|T84)",
+   "topics": {
+    "arm_mount_inserts": "The aluminum arm mounts take eccentric pill inserts (part 92014). Moving the pills fine-tunes kick-up, pin height (roll center) and pin width at the front, and toe, anti-squat, roll center and pin width at the rear. The center-dot hole is 0. The other holes move the pin 0.5 degree (0.35 mm) or 1.0 degree (0.7 mm) from center.",
+    "front_standard_position": "Standard front position (A and B mounts): kick-up 10 degrees, roll center +0, pin width +0. Use it as the reference before changing pill positions.",
+    "rear_standard_position": "Standard rear position (C and D mounts): toe 3 degrees, anti-squat 2 degrees, roll center +0, pin width +0. Use it as the reference before changing pill positions.",
+    "pin_width": "More distance between the pins makes a wider pivot; less distance makes it narrower. The chart steps are +1.4, +0.7, 0, -0.7 and -1.4 mm, front and rear.",
+    "pin_height_roll_center": "A higher pin gives a higher roll center; a lower pin gives a lower roll center. The chart steps are +0.7, +0.35, 0, -0.35 and -0.7 mm.",
+    "kick_up": "More angle is more kick-up, less angle is less. The chart moves in 1 degree steps around the standard 10 degrees.",
+    "total_caster": "Total caster is the kick-up angle plus the caster block angle. Example from the chart: an 8 degree caster block with 10 degrees of kick-up is 18 degrees total.",
+    "anti_squat": "More angle is more anti-squat, less angle is less. The chart moves in 1 degree steps from the standard 2 degrees.",
+    "rear_toe": "More angle is more toe-in, less angle is less toe-in. The chart moves in 1 degree steps from the standard 3 degrees.",
+    "which_pill_goes_where": "The exact insert position for each value is a picture chart on page 23 of the manual. Point the customer to that page and add [[docs]] so they can open the manual; do not describe insert positions from memory."
+   }
   }
  }
 }

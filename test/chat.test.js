@@ -209,6 +209,11 @@ ok(C.fmt('a <b>x</b> **bold** {phone}').indexOf('<b>x') < 0 && /<strong>bold<\/s
       const g1 = C.runTool('kit_docs', { kit: 'EB48 2.2' }, E, null, { kit: { name: eb.n, sku: eb.s, url: '/x', manual: '/m.pdf', sheets: [] }, setups });
       ok(g1.tuning_guide && /115\.5 mm front and 125 mm rear/.test(g1.tuning_guide.topics.droop) && !g1.tuning_guide.caution && g1.factory_setup.front.droop === '+4 mm', 'tuning guide: the EB48 2.2 gets Tekno\'s guide, with droop, and no caution');
       ok(d2.tuning_guide && /part numbers and starting numbers do not/.test(d2.tuning_guide.caution), 'tuning guide: another Tekno kit gets it with a caution about part numbers and starting numbers');
+      const mk = (sku, name) => C.runTool('kit_docs', { kit: name }, { items: [{ s: sku, n: name + ' Team Kit', p: 400, u: 'k.html' }], veh: [] }, null, { kit: { name: name + ' Team Kit', sku, url: '/x', manual: '/m.pdf', sheets: [] }, setups });
+      const b841 = mk('ASC90058', 'Team Associated RC10B84.1'), t84 = mk('ASC90057', 'Team Associated RC10T84'), b71 = mk('ASC90046', 'Team Associated RC10B7.1');
+      ok(b841.tuning_guide && /kick-up 10 degrees/.test(b841.tuning_guide.topics.front_standard_position) && !b841.tuning_guide.caution && b841.factory_setup.front.shock_fluid === '42.5wt', 'tuning guide: the B84.1 gets Team Associated\'s pill insert page with its factory setup');
+      ok(t84.tuning_guide && t84.tuning_guide.caution && !b71.tuning_guide && b71.factory_setup.rear.camber === '-2 deg', 'tuning guide: the T84 gets it with a caution; the 2WD B7.1 does not get the 4WD pill page');
+      ok(/Tekno/.test(g1.tuning_guide.source) && !g1.tuning_guide.topics.arm_mount_inserts && /Team Associated/.test(b841.tuning_guide.source) && !b841.tuning_guide.topics.droop, 'tuning guide: Tekno and Team Associated guides never mix');
       ok(JSON.stringify(g1).length < 8800, 'kit_docs answer with setup and guide fits in one tool result (' + JSON.stringify(g1).length + ' chars)');
     }
     const vi = C.findVehicles(E, 'MT48 2.0').pick, kit = C.findKitItem(E, vi, '');

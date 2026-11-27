@@ -1160,7 +1160,7 @@
         var g = gd[id], sku = String(kd.sku || '').toUpperCase();
         if (tg || !g || !g.topics) return;
         if ((g.written_for || []).indexOf(sku) >= 0) tg = { source: g.source, topics: g.topics };
-        else if (g.brand && new RegExp('^' + g.brand + '\\b', 'i').test(String(kd.name || ''))) tg = { source: g.source, caution: 'Written for a different ' + g.brand + ' kit. What each adjustment does still applies; the part numbers and starting numbers do not. Use factory_setup for this kit\'s numbers.', topics: g.topics };
+        else if ((g.like && new RegExp(g.like, 'i').test(String(kd.name || ''))) || (g.brand && new RegExp('^' + g.brand + '\\b', 'i').test(String(kd.name || '')))) tg = { source: g.source, caution: 'Written for a different ' + (g.brand || 'kit of the same family') + (g.brand ? ' kit.' : '.') + ' What each adjustment does still applies; the part numbers and starting numbers do not. Use factory_setup for this kit\'s numbers.', topics: g.topics };
       });
       if (!kd) return { error: 'no kit page with documents found for that name', advice: 'Give general guidance, say the factory setup sheet in the kit manual is the baseline, and offer the phone.' };
       return { vehicle: kd.name, kit: kd.name, kit_sku: kd.sku, kit_page: kd.url, instruction_manual: kd.manual || null,
