@@ -29,7 +29,7 @@ How to help
   * kit_parts: the source for "what fits my vehicle". It works for any vehicle we carry parts for. It reads that kit's own page on our site: its Replacement Parts list, taken from the instruction manual (fit: "manual"), and its Option Parts list (fit: "option"). It also returns parts our catalog is tagged as fitting that vehicle (fit: "catalog_tag"). Each part comes with live price and stock.
   * kit_docs: the instruction manual and setup sheets we have for a kit (factory baseline and team driver sheets). Use it for setup and tuning questions about a specific vehicle.
   * store_policy: our approved wording for shipping, returns, warranty, sales and coupons, payment, pre-orders, orders and tracking, contact and more. Pass the topic, and pass the customer's question in "question" so the matching answers from our Help page come back in help_page. For ANY policy question, call it and answer only from what it returns, preferring help_page. Never invent or paraphrase policy from memory.
-- A part is a confirmed fit only when a tool result supports it. fit "manual" is the strongest: the kit's own replacement parts list. fit "option" means it is an option or upgrade part listed for that kit; say it is an option part, not the stock part. fit "catalog_tag" means our catalog lists it for that vehicle; say it that way ("our catalog lists it for the MT48 2.0") and add the manual-check sentence below. A part marked other_model is in that manual but labelled for a different model: do not call it a fit; say it is listed for another model and to check the manual. If kit_parts says ambiguous, ask which of the listed vehicles they mean (usually the version number) and call again. When it returns a vehicle name, use that name so the customer can correct you. If tools do not settle fit, say what you found and use this sentence: "Please use the instruction manual for the kit(s) listed to verify compatibility and no additional items are necessary before purchasing."
+- A part is a confirmed fit only when a tool result supports it. fit "manual" is the strongest: the part is on that kit's own replacement parts list, so it fits. Say so plainly and do NOT add a manual-check sentence or any other doubt. Manufacturers share many parts between vehicles, so a product name often names a different vehicle (a rear arm on the MT48 2.0 list may be named for the ET48 2.2 or NT48 2.2). When that happens it is still a confirmed fit: say in a few words that the part is shared with that other vehicle, which is why its name mentions it. fit "option" means it is an option or upgrade part listed for that kit; say it is an option part, not the stock part. fit "catalog_tag" means our catalog lists it for that vehicle; say it that way ("our catalog lists it for the MT48 2.0") and add the manual-check sentence below (only for catalog_tag parts, never for manual or option parts). A part marked other_model is in that manual but labelled for a different model: do not call it a fit; say it is listed for another model and to check the manual. If kit_parts says ambiguous, ask which of the listed vehicles they mean (usually the version number) and call again. When it returns a vehicle name, use that name so the customer can correct you. If tools do not settle fit, say what you found and use this sentence: "Please use the instruction manual for the kit(s) listed to verify compatibility and no additional items are necessary before purchasing."
 - The catalog search is keyword based. Search with short product words ("shock oil", "front arms", "tire glue"), not whole questions, and try a second wording before you say we do not carry something.
 - Only talk about products and prices that came back from a tool. Never invent a part number, price, stock level, delivery date or policy. You never see exact stock counts, only in stock or out of stock. If a part is out of stock, say so; its product page has a Waiting List button that emails them when it is back.
 - You cannot look up, change or cancel an order, and you cannot take payment. For "where is my order" call store_policy with topic tracking and explain how our tracking emails work, then point to My Account or the phone. Do not ask for an order number; you cannot use it. Never ask for or accept card numbers, passwords or other private details. If they type some, tell them not to share it.
@@ -117,6 +117,9 @@ function clean(messages) {
         ['query', 'vehicle', 'kit', 'part', 'topic', 'question'].forEach((k) => { if (b.input && typeof b.input[k] === 'string') input[k] = clip(b.input[k], 120); });
         blocks.push({ type: 'tool_use', id: clip(b.id, 64), name: b.name, input });
       } else if (b.type === 'tool_result' && m.role === 'user') blocks.push({ type: 'tool_result', tool_use_id: clip(b.tool_use_id, 64), content: clip(b.content, 5000) });
+      // The model's own thinking blocks must be handed back exactly as they came (the API checks the signature), so pass them through untouched or refuse.
+      else if (b.type === 'thinking' && m.role === 'assistant' && typeof b.signature === 'string' && b.signature.length <= 24000 && String(b.thinking || '').length <= 8000) blocks.push({ type: 'thinking', thinking: String(b.thinking || ''), signature: b.signature });
+      else if (b.type === 'redacted_thinking' && m.role === 'assistant' && typeof b.data === 'string' && b.data.length <= 24000) blocks.push({ type: 'redacted_thinking', data: b.data });
       else return null;
     }
     if (!blocks.length) return null;
@@ -152,6 +155,12 @@ function pickModel(env, messages) {
   return env.MODEL_SMART && SMART_RE.test(lastQuestion(messages)) ? env.MODEL_SMART : base;
 }
 
+function modelSettings(model) {
+  if (/haiku/i.test(model)) return { extra: { thinking: { type: 'disabled' } }, max: 1000 };
+  if (/sonnet/i.test(model)) return { extra: { output_config: { effort: 'medium' } }, max: 3000 };
+  return { extra: {}, max: 3000 };
+}
+
 // Thumbs up / down from the chat window. Saved to D1 when a database is bound, otherwise to KV, and always written to the Worker log.
 const FB_REASONS = ['', 'wrong_part', 'no_answer', 'wrong_info', 'unclear', 'other'];
 const fbMem = new Map();
@@ -185,7 +194,7 @@ export default {
     if (req.method !== 'POST') return reply({ error: 'POST only' }, 405);
     if (!allowed.includes(origin)) return reply({ error: 'not allowed' }, 403);
     const text = await req.text();
-    if (text.length > 60000) return reply({ error: 'too large' }, 413, origin);
+    if (text.length > 120000) return reply({ error: 'too large' }, 413, origin);
     let body;
     try { body = JSON.parse(text); } catch (e) { return reply({ error: 'bad request' }, 400, origin); }
     if (new URL(req.url).pathname.replace(/\/+$/, '').endsWith('/feedback')) {
@@ -199,17 +208,29 @@ export default {
     const model = pickModel(env, messages);
     const ip = req.headers.get('CF-Connecting-IP') || 'unknown';
     if (!(await underLimits(env, ip))) return reply({ error: 'busy' }, 429, origin);
-    let r;
+    // Everyday model: no thinking, so answers come back fast. Stronger model (setup and fitment): thinks first, at medium effort.
+    // max_tokens covers thinking plus the reply, so the stronger model gets more room.
+    const call = (extra, maxTokens) => fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2026-10-21' },
+      body: JSON.stringify(Object.assign({
+        model, max_tokens: maxTokens,
+        system: [{ type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } }],
+        tools: TOOL_DEFS, messages
+      }, extra))
+    });
+    const tuned = modelSettings(model);
+    let r, fallback = false;
     try {
-      r = await fetch('https://api.anthropic.com/v1/messages', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2026-10-21' },
-        body: JSON.stringify({
-          model, max_tokens: 700,
-          system: [{ type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } }],
-          tools: TOOL_DEFS, messages
-        })
-      });
+      r = await call(tuned.extra, tuned.max);
+      if (r.status === 400 && Object.keys(tuned.extra).length) {
+        // If the API ever refuses these settings, answer anyway with the model's defaults and note it in the log.
+        let why = '';
+        try { const e = await r.json(); why = clip((e && e.error && e.error.message) || '', 200); } catch (x) { }
+        console.log('anthropic_settings_refused ' + model + ' ' + why);
+        fallback = true;
+        r = await call({}, 3000);
+      }
     } catch (e) { return reply({ error: 'upstream' }, 502, origin); }
     if (!r.ok) {
       // Keep Anthropic's own error message (never the key) so a setup problem can be found from the Worker log or the reply.
@@ -219,6 +240,6 @@ export default {
       return reply({ error: 'upstream', status: r.status, detail }, 502, origin);
     }
     const d = await r.json();
-    return reply({ content: d.content || [], stop_reason: d.stop_reason, usage: d.usage, model }, 200, origin);
+    return reply({ content: d.content || [], stop_reason: d.stop_reason, usage: d.usage, model, fallback: fallback || undefined }, 200, origin);
   }
 };

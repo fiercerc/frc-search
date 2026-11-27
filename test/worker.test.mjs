@@ -17,7 +17,7 @@ ok(r.status === 200, 'a normal question goes through');
 ok(r.headers.get('access-control-allow-origin') === ORIGIN, 'CORS allows the store');
 const sent = calls[0].body;
 ok(calls[0].url === 'https://api.anthropic.com/v1/messages' && calls[0].init.headers['x-api-key'] === 'k', 'calls Anthropic with the secret key');
-ok(sent.model === 'claude-haiku-5-5' && sent.max_tokens <= 800, 'uses Haiku 5.5 with a small output limit');
+ok(sent.model === 'claude-haiku-5-5' && sent.max_tokens <= 1000 && sent.thinking && sent.thinking.type === 'disabled', 'uses Haiku 5.5 with thinking off and a small output limit');
 ok(calls[0].init.headers['anthropic-version'] === '2026-10-21' && !('temperature' in sent) && !('top_p' in sent), 'uses API version 2026-10-21 and sends no temperature (that version rejects it)');
 ok(sent.tools.map((t) => t.name).sort().join() === 'kit_docs,kit_parts,search_parts,store_policy', 'the four tools are attached');
 ok(/Never guess/.test(sent.system[0].text) && /\[\[show:/.test(sent.system[0].text), 'the instructions come from the Worker, not the browser');
@@ -90,6 +90,36 @@ const envDay = { ANTHROPIC_API_KEY: 'k', DAILY_CALLS: '2' };
 const c2 = [];
 for (let i = 0; i < 4; i++) c2.push((await post({ messages: [{ role: 'user', content: 'x' }] }, ORIGIN, envDay, '8.8.8.' + i)).status);
 ok(c2.filter((x) => x === 429).length >= 1, 'the daily cap stops everyone: ' + c2.join());
+
+
+// Thinking blocks: the 5.5 models think by default; inside a tool turn the block must go back unchanged.
+{
+  const think = { type: 'thinking', thinking: '', signature: 'SIG' + 'x'.repeat(900) };
+  const convo = [
+    { role: 'user', content: 'what shock oil should I run in my B7.1 on carpet' },
+    { role: 'assistant', content: [think, { type: 'tool_use', id: 't1', name: 'kit_docs', input: { kit: 'B7.1' } }] },
+    { role: 'user', content: [{ type: 'tool_result', tool_use_id: 't1', content: '{"manual":"x"}' }] }
+  ];
+  let rr = await post({ messages: convo }, ORIGIN, { ANTHROPIC_API_KEY: 'k', MODEL_SMART: 'claude-sonnet-5-5' }, '7.7.7.1');
+  const b = calls[calls.length - 1].body;
+  ok(rr.status === 200, 'a tool turn that carries a thinking block is accepted');
+  ok(JSON.stringify(b.messages[1].content[0]) === JSON.stringify(think), 'the thinking block is passed back unchanged');
+  ok(b.model === 'claude-sonnet-5-5' && b.output_config && b.output_config.effort === 'medium' && !b.thinking && b.max_tokens >= 2000, 'the stronger model thinks at medium effort with room for it');
+  rr = await post({ messages: [{ role: 'user', content: [{ type: 'thinking', thinking: '', signature: 's' }] }] }, ORIGIN, { ANTHROPIC_API_KEY: 'k' }, '7.7.7.2');
+  ok(rr.status === 400, 'a thinking block from the shopper side is refused');
+  rr = await post({ messages: [{ role: 'user', content: 'q' }, { role: 'assistant', content: [{ type: 'redacted_thinking', data: 'abc' }, { type: 'tool_use', id: 't2', name: 'search_parts', input: { query: 'x' } }] }, { role: 'user', content: [{ type: 'tool_result', tool_use_id: 't2', content: '[]' }] }] }, ORIGIN, { ANTHROPIC_API_KEY: 'k' }, '7.7.7.3');
+  ok(rr.status === 200 && calls[calls.length - 1].body.messages[1].content[0].data === 'abc', 'redacted thinking is passed back unchanged');
+  // If the API refuses the tuned settings, the Worker answers anyway with defaults.
+  const realFetch = globalThis.fetch; let nth = 0; const seen = [];
+  globalThis.fetch = async (url, init) => { const bd = JSON.parse(init.body); seen.push(bd); nth++;
+    if (nth === 1) return new Response(JSON.stringify({ error: { type: 'invalid_request_error', message: 'thinking.type.disabled is not supported' } }), { status: 400 });
+    return new Response(JSON.stringify({ content: [{ type: 'text', text: 'ok' }], stop_reason: 'end_turn', usage: {} }), { status: 200 }); };
+  rr = await post({ messages: [{ role: 'user', content: 'tkr9616' }] }, ORIGIN, { ANTHROPIC_API_KEY: 'k' }, '7.7.7.4');
+  const jj = await rr.json();
+  ok(rr.status === 200 && jj.fallback === true && seen.length === 2 && !seen[1].thinking && !seen[1].output_config, 'refused settings fall back to the model defaults once');
+  globalThis.fetch = realFetch;
+  ok(/shared with that other vehicle/.test(b.system[0].text) && /do NOT add a manual-check sentence/.test(b.system[0].text), 'parts on the kit list are a confirmed fit; shared parts are explained, not doubted');
+}
 
 console.log(n + ' checks, ' + fails + ' failed');
 process.exit(fails ? 1 : 0);
