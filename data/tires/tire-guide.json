@@ -1,94 +1,120 @@
 {
-  "status": "2026-11-27. Compound notes are in the chat's instructions (worker/chat-worker.js). Gold, Silver and Pink confirmed by Pete 11/27.",
+  "status": "2026-11-27. In the chat's instructions (worker/chat-worker.js). JConcepts section read from JConcepts' own 2026 compound chart (link from Pete).",
   "rule": "Always a recommendation. Track surface, moisture, temperature and driving style change the answer. Ask what the fast local drivers run.",
   "brands": {
     "JConcepts": {
       "how_to_read": "The compound is the color in the product name and the suffix after the dash in the part number.",
       "compounds": [
         {
+          "group": "Tire compound code (general)",
+          "code": "-00",
+          "name": "Yellow",
+          "firmness": "firm"
+        },
+        {
+          "group": "Tire compound code (general)",
           "code": "-01",
           "name": "Blue",
-          "feel": "soft",
-          "use": "All-purpose. JConcepts groups it with green as an outdoor compound.",
-          "source": [
-            "jc-2022-aqua",
-            "jc-2019-ellipse"
-          ]
+          "firmness": "soft"
         },
         {
+          "group": "Tire compound code (general)",
           "code": "-02",
           "name": "Green",
-          "feel": "super soft",
-          "use": "All-purpose, outdoor. Softer than blue.",
-          "source": [
-            "jc-2022-aqua",
-            "jc-2019-ellipse"
-          ]
+          "firmness": "super soft"
         },
         {
-          "code": "-03",
-          "name": "Aqua (A2)",
-          "feel": "medium soft, long wear",
-          "use": "Dry, dusty groove; warm to hot weather; abrasive tracks; long mains. An alternative to blue, not a replacement. Also an indoor favorite.",
-          "source": [
-            "jc-2022-aqua",
-            "jc-2019-dirtwebs",
-            "jc-2019-rewind",
-            "jc-2019-ellipse"
-          ]
-        },
-        {
-          "code": "-04",
-          "name": "A3",
-          "feel": "soft, long wear",
-          "use": "Long mains (1/8).",
-          "source": [
-            "jc-2022-aqua"
-          ]
-        },
-        {
-          "code": "-05",
-          "name": "Gold",
-          "feel": "indoor soft",
-          "use": "Indoor clay. Confirmed by Pete 11/27.",
-          "source": [
-            "jc-2019-ellipse",
-            "jc-2009-guide"
-          ]
-        },
-        {
-          "code": "-06",
-          "name": "Silver",
-          "feel": "indoor, softer than Gold",
-          "use": "Indoor. Confirmed by Pete 11/27.",
-          "source": [
-            "jc-2019-ellipse",
-            "pete"
-          ]
-        },
-        {
+          "group": "Tire compound code (general)",
           "code": "-07",
           "name": "Black",
-          "feel": "mega soft",
-          "use": "All-purpose; the softest listed.",
-          "source": [
-            "jc-2022-aqua"
-          ]
+          "firmness": "mega soft"
         },
         {
+          "group": "Long wear / dry groove",
+          "code": "-09",
+          "name": "Aqua A1",
+          "firmness": "medium"
+        },
+        {
+          "group": "Long wear / dry groove",
+          "code": "-03",
+          "name": "Aqua A2",
+          "firmness": "medium soft"
+        },
+        {
+          "group": "Long wear / dry groove",
+          "code": "-04",
+          "name": "Aqua A3",
+          "firmness": "soft"
+        },
+        {
+          "group": "Clay compounds",
+          "code": "G1",
+          "name": "Hard Clay",
+          "firmness": "firm"
+        },
+        {
+          "group": "Clay compounds",
+          "code": "G2",
+          "name": "Med Clay",
+          "firmness": "medium"
+        },
+        {
+          "group": "Clay compounds",
+          "code": "G3",
+          "name": "Soft Clay",
+          "firmness": "medium soft"
+        },
+        {
+          "group": "Clay compounds",
+          "code": "-05",
+          "name": "Gold",
+          "firmness": "soft"
+        },
+        {
+          "group": "Clay compounds",
+          "code": "-06",
+          "name": "Silver",
+          "firmness": "super soft"
+        },
+        {
+          "group": "Turf / carpet compounds",
           "code": "-010",
           "name": "Pink",
-          "feel": "carpet compound",
-          "use": "Carpet and astroturf only. Confirmed by Pete 11/27.",
-          "source": [
-            "pete"
-          ]
+          "firmness": "medium"
+        },
+        {
+          "group": "Turf / carpet compounds",
+          "code": "-012",
+          "name": "Brown",
+          "firmness": "medium soft"
+        },
+        {
+          "group": "Turf / carpet compounds",
+          "code": "-011",
+          "name": "Purple",
+          "firmness": "soft"
         }
       ],
       "gaps": [
-        "Current tread-by-surface chart (the one found is an old dealer-hosted PDF)",
-        "R2 and other compounds we do not stock are left out"
-      ]
+        "Tread-by-surface chart: the only one found is an old dealer-hosted PDF"
+      ],
+      "firmness_scale": [
+        "firm",
+        "medium",
+        "medium soft",
+        "soft",
+        "super soft",
+        "mega soft"
+      ],
+      "source": [
+        "jc-2026-chart"
+      ],
+      "usage_notes": {
+        "Aqua": "Dry dusty groove, warm to hot weather, abrasive tracks, long mains (JConcepts blog posts).",
+        "Gold / Silver": "Indoor clay; Silver softer than Gold (chart, and Pete 11/27).",
+        "Pink": "Carpet and astroturf only (chart group, and Pete 11/27)."
+      }
     },
     "Pro-Line": {
       "how_to_read": "Letter is the family, number is the softness: 2 medium, 3 soft, 4 super soft. In each family use the firmer one for higher temperatures and the softer one for lower.",
@@ -134,7 +160,7 @@
         }
       ],
       "gaps": [
-        "Pro-Line's own compound chart is a picture; the temperature bands on it still need to be read from the chart itself"
+        "Pro-Line's own compound chart still to be read (their site did not allow reading from the browser tool); family notes above are from their product pages"
       ]
     }
   },
@@ -147,6 +173,7 @@
     "pl-positron-sc": "https://teams.prolineracing.com/tires/positron-sc-2.2-3.0-tires.asp",
     "pl-buckshot": "https://teams.prolineracing.com/tires/buck-shot-1-8-buggy-tires.asp",
     "pl-bigdaddy": "https://teams.prolineracing.com/tires/big-daddy-wide-drag-slick-sc-2.2-3.0-mc-clay-drag-racing-tires.asp",
-    "pl-hyrax": "https://teams.prolineracing.com/tires/hyrax-1.9-rock-terrain-truck-tires.asp"
+    "pl-hyrax": "https://teams.prolineracing.com/tires/hyrax-1.9-rock-terrain-truck-tires.asp",
+    "jc-2026-chart": "https://jconcepts.net/Tires_c_15.html (image: /assets/images/support/JConcepts_2026_tire_compound_chart-2.jpg)"
   }
 }
