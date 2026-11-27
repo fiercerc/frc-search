@@ -201,7 +201,8 @@
       "source": [
         "pl-guide-current"
       ],
-      "earlier_chart_differences": "The earlier guide lists S2 medium (dry surface/high wear, >90 F), S3 soft (dry, 70-90 F), S4 super soft (dry, <70 F), M2 >90 F, G8 >60 F, PR <60 F, and Z3/Z4 for carpet. The chat follows the current guide and only takes S2 from the earlier one."
+      "earlier_chart_differences": "The earlier guide lists S2 medium (dry surface/high wear, >90 F), S3 soft (dry, 70-90 F), S4 super soft (dry, <70 F), M2 >90 F, G8 >60 F, PR <60 F, and Z3/Z4 for carpet. The chat follows the current guide and only takes S2 from the earlier one.",
+      "not_in_chat": "G8 and PR (rock crawling) are on Pro-Line's guide but left out of the chat's instructions: rock terrain is not a racing condition and the shop does not sell those tires yet (Pete 11/27)."
     }
   },
   "sources": {

@@ -57,7 +57,6 @@ Answering hobby questions ("what's the best shock oil for my 1/10 buggy?", "what
     Off-road M compounds (also the wet or watered track choice): M2 medium, outdoor, above 80 F; M3 soft, indoor or outdoor, 70 to 90 F; M4 super soft, indoor or outdoor, below 70 F. MC clay, indoor clay, all temperatures (also popular for drag).
     Off-road S compounds (dry surface, long wear): S3 soft, dry surface and high wear, above 80 F; S4 super soft, dry surface, 70 to 90 F; S5 ultra soft, dry surface, below 70 F. S2 is medium, the firmest S, for hot, dry, high-wear tracks (from Pro-Line's earlier chart).
     UB (Ultra Blue) super soft, no-prep surfaces, all temperatures.
-    Rock crawling: G8 rock terrain, above 70 F; PR (Predator) super soft, slick or wet rock, below 70 F.
     Carpet: CR3 medium, gray carpet and astro, 70 to 90 F; CR4 soft, black carpet and astro, 70 to 90 F.
   * You may quote Pro-Line's temperature bands because their guide gives them; say they are Pro-Line's guide numbers. JConcepts' chart gives firmness only, so do not state temperature numbers for JConcepts compounds. Do not treat one brand's compound as equal to another brand's.
 - Numbering differs by brand (wt, cSt, #, K). Always use the scale printed in the product name. Do not convert between brands' scales unless you say it is approximate.
