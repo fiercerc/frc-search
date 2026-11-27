@@ -1116,10 +1116,10 @@
     "arm_caps": "Standard"
    },
    "diff_oil": {
-    "front": "30",
-    "center": "200",
-    "rear": "15",
-    "note": "printed as 30 / 200 / 15 (thousands) on the Base Set-Up sheet. The manual's build steps on pages 7 and 8 show the oil for the kit build as #10,000 front, #100,000 center and #10,000 rear. Give both and say which is which."
+    "front": "#10,000",
+    "center": "#100,000",
+    "rear": "#10,000",
+    "note": "These are the oils in the manual's build steps (pages 7 and 8), which Pete confirmed as the kit build. HB's separate Base Set-Up sheet (page 27) lists 30 / 200 / 15 (thousands) as a tuning setup: mention it only as HB's base setup sheet option, not as what the kit is built with."
    },
    "gearing": {
     "note": "the Base Set-Up sheet leaves spur and pinion blank. Final ratio = spur / pinion x 3.3077."
@@ -1207,10 +1207,9 @@
  },
  "held_for_pete": [
   "Team Associated caster block settings were left out (the tick boxes are hard to read reliably).",
-  "HB D4 Evo3: the Base Set-Up sheet lists diff oil 30/200/15 while the manual's build steps show #10,000/#100,000/#10,000; both are stored. Its shock oil prints as 75 front and 50 rear under 'Oil wt.'.",
   "Mugen: no factory setup sheet on file (mugenracing.com blocks reading). Kits carry only the oils and shock lengths from the manual build steps."
  ],
- "checked": "Pete checked the Tekno kits and the twelve Team Associated kits 11/27/2026 and said they look correct. He confirmed the carpet B84 has no center diff (it uses a slipper). HB Racing and Mugen were read 11/27/2026 and are waiting for Pete's check.",
+ "checked": "Pete checked the Tekno kits and the twelve Team Associated kits 11/27/2026 and said they look correct. He confirmed the carpet B84 has no center diff (it uses a slipper). HB Racing and Mugen were read 11/27/2026. Pete confirmed the D4 Evo3 kit diffs are #10,000 / #100,000 / #10,000 and that the D4 Evo3 and D2 Evo shock oils look right; the rest of HB and Mugen are waiting for his check.",
  "guides": {
   "tekno": {
    "source": "Tekno's own Setup Information pages (EB48 2.2 instruction manual, pages 27 to 29), put in our words. Part numbers and starting numbers here are for the EB48 2.2.",
@@ -1415,7 +1414,7 @@
     "HBS204820"
    ],
    "topics": {
-    "diff_oil": "The build steps show #10,000 in the front and rear diffs and #100,000 in the center diff, and say to fill to the top of the cross shafts. The Base Set-Up sheet on page 27 lists 30 front, 200 center and 15 rear (thousands). Tell the customer both and which is which.",
+    "diff_oil": "The kit build uses #10,000 in the front and rear diffs and #100,000 in the center diff, filled to the top of the cross shafts. HB's Base Set-Up sheet on page 27 lists a different set, 30 front, 200 center and 15 rear (thousands), as a tuning option.",
     "rear_toe_in": "Rear toe-in comes from the rear arm mount spacing. From the sheet's table, with the rear/front mount at 0.5 mm: rear/rear 0.5 mm is 2.0 deg, 1.0 mm is 2.5 deg, 1.5 mm is 3.0 deg and 2.0 mm is 3.5 deg. The Base Set-Up uses 3.5 deg.",
     "gear_ratio": "Final gear ratio = spur divided by pinion, times 3.3077 (the internal ratio).",
     "rear_hub_mount": "The rear hub carrier mount (204803) is not symmetrical. It can be turned around to give optional ball stud positions; the manual shows the stock way round on page 20."
@@ -1457,7 +1456,8 @@
     "after_running": "Do not leave fuel in the tank. Drain the oil out of the muffler, clean off dirt, oil the moving parts and bearings, and put after-run oil in the engine. Always run an oiled air filter; a dirty one can stop the engine starting.",
     "kit_clutch": "Take up clutch bell play with the 5x8x0.1 mm shims. The clutch shoe springs go on following the picture on the manual's Engine page: build them to the side marked with dots; the manual notes the side without dots gives stronger spring tension.",
     "build_notes": "Fill each diff only to where the cross shafts sit, not to the top, and retighten the diff case screws after the first run.",
-    "engine_tuning": "Needle starting positions and break-in steps are not in the Mugen manual. They come from the engine maker's own manual."
+    "engine_tuning": "Needle starting positions and break-in steps are not in the Mugen manual. They come from the engine maker's own manual.",
+    "throttle_linkage": "From the manual's Linkage step. Radio on, throttle trim at neutral, engine off. Neutral: set the idle screw so the carburetor is open about 1 mm, and leave about 0.5 mm of gap at the throttle collar. Full throttle: the carburetor should be fully open at the transmitter's throttle end point; adjust if it is not open or opens too far. Brake: fit the brake collar so the brakes are free with no drag at neutral; if the brake is too strong or too weak, move that collar or use the transmitter's brake end point. Check every part of the linkage moves freely."
    }
   },
   "mugen_mbx8r_eco": {
