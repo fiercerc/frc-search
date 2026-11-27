@@ -104,3 +104,11 @@ It never asks for personal details. A message that looks like a card number is n
 ## Rollback
 
 Open the store with `?frcchat=off`, or delete the snippet from the Global Footer. To remove everything, delete the files listed above and push.
+
+## 11/27 afternoon: AI connected in the private preview
+- Preview loader points at the `frc-chat` Worker. Verified on the live site (preview only): parts/fitment (Haiku, about 2 s), setup (Sonnet, about 7 s), plain search, order/coupon/returns (answered without AI), thumbs down with reason saved to D1 `chat_feedback`.
+- Fixed: the 5.5 models return `thinking` blocks; the Worker now passes them back unchanged. Haiku runs with thinking off, Sonnet at medium effort. If the API refuses those settings the Worker retries once with defaults (`fallback: true` in the reply).
+- Fit wording: a part on the kit's own list is a confirmed fit; a name that mentions another vehicle means the part is shared (Pete, 11/27).
+- Widget: no coupons button during a sale, thumbs on search answers, setup sheet buttons sorted (factory first, blank last), AI retries 3 minutes after repeated errors.
+- Waiting on Pete: one more run of `1-put-chat-online.cmd` to pick up the "no invented product specs" wording. Confirm the screenshotted API key was deleted.
+- Next: tire recommendation and compound charts per tire brand; Tekno factory baseline setup table.
