@@ -575,7 +575,7 @@
   function followChips(ids) {
     return (ids || []).map(function (id) { var t = BY_ID[id]; return t ? { id: id, label: t.chip } : null; }).filter(Boolean);
   }
-  var FB_REASONS = [['wrong_part', 'Wrong part or fitment'], ['no_answer', 'Didn’t answer my question'], ['wrong_info', 'Wrong or outdated info'], ['unclear', 'Hard to understand'], ['other', 'Something else']];
+  var FB_REASONS = [['wrong_part', 'Wrong part or fitment'], ['no_answer', 'Didn’t answer my question'], ['not_found', 'Couldn’t find what I need'], ['wrong_info', 'Wrong or outdated info'], ['unclear', 'Hard to understand'], ['other', 'Something else']];
   var lastQ = '', lastA = '';
   function plain(html) { return String(html || '').replace(/<button[\s\S]*?<\/button>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ').replace(/\s+/g, ' ').trim(); }
   // Thumbs go to Google Analytics, and (when the brain is on) to the Worker so Pete can read the question, the answer and the reason.

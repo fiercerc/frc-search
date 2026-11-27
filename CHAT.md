@@ -112,3 +112,4 @@ Open the store with `?frcchat=off`, or delete the snippet from the Global Footer
 - Widget: no coupons button during a sale, thumbs on search answers, setup sheet buttons sorted (factory first, blank last), AI retries 3 minutes after repeated errors.
 - Waiting on Pete: one more run of `1-put-chat-online.cmd` to pick up the "no invented product specs" wording. Confirm the screenshotted API key was deleted.
 - Next: tire recommendation and compound charts per tire brand; Tekno factory baseline setup table.
+- 11/27 1:40 PM: thumbs-down choice "Couldn't find what I need" added (Pete OK). Tire size rule and JConcepts / Pro-Line compound notes added to the instructions; Gold, Silver, Pink confirmed by Pete. Source list: data/tires/tire-guide.json.

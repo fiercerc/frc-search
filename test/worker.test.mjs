@@ -121,5 +121,13 @@ ok(c2.filter((x) => x === 429).length >= 1, 'the daily cap stops everyone: ' + c
   ok(/shared with that other vehicle/.test(b.system[0].text) && /do NOT add a manual-check sentence/.test(b.system[0].text), 'parts on the kit list are a confirmed fit; shared parts are explained, not doubted');
 }
 
+
+{
+  const sys = calls[calls.length - 1].body.system[0].text;
+  ok(/Never suggest or show a 2\.2" \(1\/10\) tire for a 1\/8 vehicle/.test(sys) && /Pink \(-010\): carpet and astroturf only/.test(sys) && /Silver \(-06\): indoor, softer than Gold/.test(sys) && /MC: clay/.test(sys), 'tire size rule and the compound guide are in the instructions');
+  const nPuts = puts.length;
+  const fr = await fb({ value: 'down', reason: 'not_found', q: 'x', a: 'y' }, { KV }, ORIGIN, '8.8.8.1');
+  ok(fr.status === 200 && puts.length === nPuts + 1 && puts[puts.length - 1][1].reason === 'not_found', 'the "could not find what I need" reason is saved as its own reason');
+}
 console.log(n + ' checks, ' + fails + ' failed');
 process.exit(fails ? 1 : 0);
