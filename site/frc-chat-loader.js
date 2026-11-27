@@ -4,8 +4,8 @@
   if (window.__frcChatLoader) return;
   window.__frcChatLoader = true;
   var base = 'https://fiercerc.github.io/frc-search/';
-  // The chat brain (AI). Empty = the free rule-based chat. After the Worker is set up, its address goes here.
-  window.FRCCHAT_CONFIG = window.FRCCHAT_CONFIG || { aiUrl: '', bottom: 18 };
+  // The chat brain (AI): the Cloudflare Worker "frc-chat". Set aiUrl to '' to go back to the free rule-based chat.
+  window.FRCCHAT_CONFIG = window.FRCCHAT_CONFIG || { aiUrl: 'https://frc-chat.pete-2fb.workers.dev/', bottom: 18 };
   var ver = Math.floor(Date.now() / 600000); // refresh files at most every 10 minutes
   var css = document.createElement('link');
   css.rel = 'stylesheet'; css.href = base + 'frc-chat.css?v=' + ver;
