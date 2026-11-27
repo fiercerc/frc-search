@@ -494,7 +494,7 @@
    },
    "diff_oil": {
     "front": "30K",
-    "center": "none listed (left blank on the sheet)",
+    "center": "no center diff: this car uses a slipper in the center",
     "rear": "100K"
    },
    "differential": "LTC gears, metal"
@@ -529,7 +529,7 @@
    },
    "diff_oil": {
     "front": "30K",
-    "center": "none listed (left blank on the sheet)",
+    "center": "no center diff: this car uses a slipper in the center",
     "rear": "100K"
    },
    "differential": "LTC gears, metal"
@@ -565,7 +565,7 @@
    },
    "diff_oil": {
     "front": "30K",
-    "center": "none listed (left blank on the sheet)",
+    "center": "no center diff: this car uses a slipper in the center",
     "rear": "100K"
    },
    "differential": "LTC gears, metal",
@@ -824,10 +824,9 @@
   }
  },
  "held_for_pete": [
-  "RC10B84 Classic and RC8B4.2 Euro Edition: the kit pages list the standard B84 carpet sheet and the standard RC8B4.2 nitro sheet. Confirm those are right for these two kits.",
   "Team Associated caster block settings were left out (the tick boxes are hard to read reliably)."
  ],
- "checked": "Pete checked the first seven Tekno kits 11/27/2026. Waiting for his look: EB410.2, SCT410SL, MT410 2.0 and the twelve Team Associated kits.",
+ "checked": "Pete checked the Tekno kits and the twelve Team Associated kits 11/27/2026 and said they look correct. He confirmed the carpet B84 has no center diff (it uses a slipper).",
  "guides": {
   "tekno": {
    "source": "Tekno's own Setup Information pages (EB48 2.2 instruction manual, pages 27 to 29), put in our words. Part numbers and starting numbers here are for the EB48 2.2.",
