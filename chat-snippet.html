@@ -1,0 +1,52 @@
+<!-- Fierce RC chat assistant: PREVIEW MODE. Does nothing unless this browser opened the site with ?frcchat=on (turn off with ?frcchat=off). -->
+<script>
+(function () {
+  var on = false;
+  try {
+    var m = location.search.match(/(\?|&)frcchat=(on|off)\b/);
+    if (m) localStorage.setItem('frcchat-preview', m.pop() === 'on' ? '1' : '0');
+    on = localStorage.getItem('frcchat-preview') === '1';
+  } catch (e) { return; }
+  if (!on) return;
+  var base = 'https://fiercerc.github.io/frc-search/';
+  // The chat brain (AI). Leave empty for the free rule-based chat. After the Worker is set up, paste its address here, for example 'https://frc-chat.YOURNAME.workers.dev'.
+  // bottom: space under the chat button, in pixels.
+  window.FRCCHAT_CONFIG = { aiUrl: '', bottom: 18 };
+  var ver = Math.floor(Date.now() / 600000); // refresh files at most every 10 minutes while previewing
+  // Site speed: nothing here loads until the page itself has finished loading and the browser is idle.
+  function start() {
+    var css = document.createElement('link');
+    css.rel = 'stylesheet'; css.href = base + 'frc-chat.css?v=' + ver;
+    document.head.appendChild(css);
+    function loadChat() {
+      var s = document.createElement('script');
+      s.src = base + 'frc-chat.js?v=' + ver;
+      s.onload = function () { if (window.FRCChat) window.FRCChat.init(); };
+      document.body.appendChild(s);
+    }
+    // The chat finds parts with the site search engine. If the new store search is already on this page, share it.
+    // If not, give it up to 3 seconds to appear, then load the engine quietly: no search box changes, no results page changes.
+    var tries = 0;
+    (function wait() {
+      if (window.FRCSearch) return loadChat();
+      if (++tries < 15) return setTimeout(wait, 200);
+      // Engine only: no init(), so nothing on the page (search box, results page, cart icon) is touched.
+      window.FRCS_MANUAL = true;
+      var e = document.createElement('script');
+      e.src = base + 'frc-search.js?v=' + ver;
+      e.onload = function () {
+        var d = document.createElement('script');
+        d.src = base + 'frc-index.js?v=' + ver;
+        d.onload = function () { if (window.FRCSearch && window.FRCS_INDEX) window.FRCSearch.load(window.FRCS_INDEX); loadChat(); };
+        d.onerror = loadChat;
+        document.body.appendChild(d);
+      };
+      document.body.appendChild(e);
+    })();
+  }
+  function idle() { if (window.requestIdleCallback) window.requestIdleCallback(start, { timeout: 2500 }); else setTimeout(start, 600); }
+  if (document.readyState === 'complete') idle();
+  else window.addEventListener('load', idle);
+})();
+</script>
+<!-- end Fierce RC chat preview -->

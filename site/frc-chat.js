@@ -1,0 +1,1457 @@
+/*!
+ * Fierce RC Chat v1.0 for fiercercsolutions.com
+ * A small help assistant: answers shipping / returns / coupons / hours questions from the store's own policies,
+ * and looks up parts and stock with the store's own site search (window.FRCSearch). No monthly fees, no outside services.
+ * Every answer below comes from a page on the store (Terms, Shipping Policy & Rates, Returns & Warranty, Taxes, Out-of-Stock,
+ * Multiple Product Orders, About Us) or from the store owner. Change a policy there, then change it here too (see CHAT.md).
+ */
+(function (root, factory) {
+  var api = factory(root);
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.FRCChat = api;
+})(typeof window !== 'undefined' ? window : globalThis, function (root) {
+  'use strict';
+
+  var DEFAULTS = {
+    phone: '708-737-7615',
+    hoursText: 'Mon–Fri, 8 AM–5 PM Central (Saturday by appointment)',
+    resultsPath: '/search.html',
+    queryParam: 'k',
+    side: 'right',          // 'right' or 'left'
+    bottom: 18,             // pixels from the bottom edge (raise it if it covers another floating badge)
+    maxCards: 8,
+    maxRows: 3,             // parts shown before "Show more" (no sideways sliding)
+    kitPages: true,         // read a kit's own page for its parts lists, manual and setup sheets
+    feedbackUrl: '',        // where thumbs up/down go. Empty = aiUrl + '/feedback'
+    aiUrl: '',              // the chat brain (Cloudflare Worker address). Empty = the free rule-based chat
+    manualsUrl: '',         // defaults to manuals.json next to this file
+    teaser: true,           // small "Ask here" bubble once per visit
+    hideOn: /checkout|onepage|payment|process_?order|paypal/i
+  };
+  var CFG = DEFAULTS;
+
+  var LINKS = {
+    shipping: ['Full shipping policy', '/Shipping-Policy-Rates_df_6.html'],
+    returns: ['Full returns & warranty policy', '/Returns-Warranty-Policy_df_10.html'],
+    coupons: ['See this month’s coupons', '/fierce-rc-solutions-coupon-codes.html'],
+    clearance: ['Clearance items', '/clearance-items.html'],
+    military: ['Military Discount page', '/military-discount.html'],
+    gift: ['Gift certificates', '/gift-certificates.html'],
+    contact: ['Send us a message', '/contact-us.html'],
+    account: ['My Account', '/myaccount.asp'],
+    international: ['International shipping rates', '/international-shipping.html'],
+    help: ['Help & FAQ', '/help-and-faq.html'],
+    about: ['About us', '/about-us.html']
+  };
+
+  var MANUAL_LINE = 'Please use the instruction manual for the kit(s) listed to verify compatibility and no additional items are necessary before purchasing.';
+
+  /* =====================================================================
+   * 1. WHAT THE BOT KNOWS
+   * keys: [regex, weight]. The text is lowercased with punctuation turned into spaces first.
+   * soft: look for products first (the question is usually about a specific part); show the topic if nothing is found.
+   * ===================================================================== */
+  var TOPICS = [
+    {
+      id: 'shipping', chip: 'Shipping cost',
+      keys: [[/\bfree shipping\b/, 4], [/\bshipping (cost|costs|rate|rates|charge|charges|fee|fees|price)\b/, 4], [/\bhow much (is|does|for|to)\b.*\b(ship|shipping|postage)\b/, 4], [/\bship(ping|s)?\b/, 2], [/\bpostage\b/, 3], [/\b(ups|fedex|usps)\b/, 2], [/\bcarrier\b/, 2], [/\bflat rate\b/, 3]],
+      text: [
+        'Orders of **$100 or more ship free by ground** to the lower 48 US states. Choose the free ground shipping option at checkout.',
+        'Shipping is calculated in your cart from your address and live carrier rates (USPS, UPS and FedEx), so you see the cost before you pay. Orders to Alaska, Hawaii and international addresses are charged for shipping.',
+        'Canada has a lower-cost option delivered by Canada Post, with a bigger discount on orders of $100 or more.'
+      ],
+      links: ['shipping', 'international'], follow: ['delivery', 'international', 'coupons']
+    },
+    {
+      id: 'delivery', chip: 'How fast will it ship?',
+      keys: [[/\bhow (long|fast|soon|quick|quickly)\b/, 1], [/\bdelivery\b/, 3], [/\b(delivery|shipping|ship) (time|times|take|takes|speed)\b/, 4], [/\bwhen (will|would|does|do) (it|my|the|i)\b.*\b(ship|shipped|arrive|get here|be here|deliver)/, 4], [/\b(arrive|arrives|arrival|get here)\b/, 2], [/\b(cutoff|cut off|same day|next day|overnight|express|rush)\b/, 3], [/\b(saturday|sunday|weekend|holiday)\b.*\bship/, 3], [/\bdo you ship (on|same)\b/, 3]],
+      text: [
+        'Orders are processed the **same day, Monday to Saturday**. The shipping cutoff is **1:00 PM Central**. We do not ship on Sundays or US holidays.',
+        'Typical ground delivery is **2 to 4 days** within the continental US.',
+        'Your order ships once the complete order is ready, and tracking is emailed when it ships.'
+      ],
+      links: ['shipping'], follow: ['tracking', 'shipping', 'stock']
+    },
+    {
+      id: 'tracking', chip: 'Track my order',
+      keys: [[/\btracking\b/, 4], [/\btrack (my|an|the|a|it)\b/, 4], [/\bwhere('?s| is) my (order|package|parcel|stuff|parts|shipment)\b/, 5], [/\border status\b/, 4], [/\b(has|did|is|was) (my|the) (order|package) (ship|shipped|sent|on its way)/, 4], [/\b(haven'?t|have not|never|didn'?t|did not) (got|get|gotten|received|receive)\b/, 4], [/\bnot (received|here|arrived)\b/, 3], [/\bshipping (confirmation|notification)\b/, 3], [/\bstatus of my\b/, 4]],
+      text: [
+        'When your order ships, tracking is **emailed to you** from orders@fiercercsolutions.com (check your spam folder if you do not see it). You can also see it in your order history on your account page.',
+        'If your order ships in more than one box, **every box gets its own tracking email** showing what is inside. The first email also lists what is still to ship.',
+        'If something looks wrong, call us at {phone} with your order number and we’ll look into it.'
+      ],
+      links: ['account', 'help'], call: true, follow: ['delivery', 'cancel']
+    },
+    {
+      id: 'returns', chip: 'Returns',
+      keys: [[/\breturns?\b/, 3], [/\brefund(s|ed)?\b/, 4], [/\bexchange\b/, 3], [/\bsend (it |this |them )?back\b/, 4], [/\brestocking\b/, 4], [/\bmoney back\b/, 4], [/\bstore credit\b/, 3], [/\brma\b/, 2]],
+      text: [
+        'We accept **new, unused items in their original, unopened packaging within 30 days** of the confirmed delivery date. Returns are for store credit or a partial refund to the original payment method.',
+        'A refund to the original payment method could have a restocking fee of up to 15%. There is typically no fee when the item comes back 100% new, unopened and undamaged. Original shipping charges are not refunded, and return shipping is paid by the customer unless we shipped the wrong item.',
+        'To start a return: log in, go to **My Account**, open the order with View Details and click **Add New RMA**. Please wait for our reply with instructions before you ship anything back. Ordered without an account? Contact us and we will set up the return for you.'
+      ],
+      links: ['returns', 'account'], call: true, follow: ['warranty', 'cancel']
+    },
+    {
+      id: 'warranty', chip: 'Warranty / defective',
+      keys: [[/\bwarrant(y|ies)\b/, 4], [/\bdefect(ive)?\b/, 4], [/\b(broken|broke|faulty)\b/, 1], [/\b(dead on arrival|doa)\b/, 4], [/\b(not working|doesn'?t work|does not work|stopped working|won'?t work)\b/, 2], [/\bwrong (item|part|one|size)\b/, 4], [/\b(arrived|came|showed up) (damaged|broken|cracked)\b/, 4], [/\bdamaged\b/, 1], [/\bmissing (part|parts|item|items|piece)\b/, 3]],
+      text: [
+        'Most manufacturers handle warranty directly with the customer, and contacting them first is usually fastest. Please keep us informed, and tell us if you have any trouble with the process.',
+        'If an item arrived damaged or we sent the wrong one, contact us right away. Brand details are in our Returns and Warranty Policy.'
+      ],
+      links: ['returns'], call: true, follow: ['returns']
+    },
+    {
+      id: 'coupons', chip: 'Coupons & deals',
+      keys: [[/\bcoupons?\b/, 4], [/\bpromo(tion|tions)?( code)?\b/, 4], [/\b(discount|promo|coupon) codes?\b/, 4], [/\bdiscounts?\b/, 2], [/\b(on sale|deals?|specials|markdowns?|save money)\b/, 2], [/\bclearance (items?|section|sale|bin)\b/, 3], [/\bcheaper\b/, 1]],
+      text: [
+        'All current codes are on our **Discount Coupons** page, and new codes are posted every month.',
+        'Add your items to the cart, then enter your code at checkout. The more you spend, the more you save, so pick the code that matches your order total.',
+        'Marked-down items are in the Clearance section.'
+      ],
+      links: ['coupons', 'clearance'], follow: ['shipping', 'military']
+    },
+    {
+      id: 'military', chip: 'Military discount',
+      keys: [[/\bmilitary\b/, 5], [/\bveterans?\b/, 4], [/\bactive duty\b/, 4], [/\bdd ?214\b/, 5], [/\.mil\b/, 4], [/\bservice ?members?\b/, 4], [/\barmed forces\b/, 4], [/\b(army|navy|marines?|air force|coast guard)\b/, 3]],
+      text: [
+        'Yes, we offer a **military discount** for active and retired servicemen and women. Create an account with your .mil email address, then email us your username for verification. Retirees also send a copy of their DD214. Once approved, your discount applies when you order.'
+      ],
+      links: ['military'], call: true, follow: ['coupons']
+    },
+    {
+      id: 'special', chip: 'Can’t find a part?',
+      keys: [[/\bspecial orders?\b/, 5], [/\b(can'?t|cannot|can not|couldn'?t|could not|unable to) (find|see|locate)\b/, 4], [/\b(don'?t|do not|didn'?t) (see|find)\b/, 3], [/\bnot (listed|on (the |your )?(site|website))\b/, 4], [/\b(isn'?t|is not) (listed|on (the |your )?(site|website))\b/, 4], [/\bcan you (order|get|source)\b/, 4], [/\bdiscontinued\b/, 2]],
+      text: [
+        'Try the part number or the brand name (the search forgives typos). If you still can’t find it, send us the brand and part number. We take **special orders** for parts and sizes we don’t list.'
+      ],
+      links: ['contact'], call: true, follow: ['stock']
+    },
+    {
+      id: 'stock', chip: 'Out of stock / backorder', soft: true,
+      keys: [[/\bback ?in stock\b/, 5], [/\brestock(ed|ing)?\b/, 5], [/\bback ?orders?(ed)?\b/, 5], [/\bout of stock\b/, 4], [/\bwaiting list\b/, 4], [/\beta\b/, 3], [/\bwhen (will|are|do|is|does).*\b(back|available|restock|get more|have more|coming|in stock|arrive)\b/, 4], [/\bcoming (soon|back)\b/, 3], [/\bno longer (available|in stock)\b/, 3]],
+      text: [
+        'On the product page, click **Put me on the Waiting List** and enter your email. We will email you when it is available.',
+        'If you order something that is not in stock, we order it from our distributors the same business day. It usually arrives at our warehouse within 2 to 3 business days. Your order ships once the complete order is ready, and we keep you informed.',
+        'To check a specific part, type its name or part number and I’ll show its stock.'
+      ],
+      links: [], call: true, follow: ['mixed', 'special']
+    },
+    {
+      id: 'mixed', chip: 'Order with a backordered item',
+      keys: [[/\bship (it |them |everything )?(together|all at once|in one)\b/, 4], [/\bsplit (my |the )?(order|shipment)\b/, 4], [/\bpartial (shipment|order)\b/, 4], [/\bin ?stock items? first\b/, 4], [/\bhold (my|the) order\b/, 4], [/\bship what('?s| is) in stock\b/, 4], [/\bmultiple (shipments|packages|boxes)\b/, 3], [/\bmore than one (box|package|shipment)\b/, 3]],
+      text: [
+        'Your order ships once the **complete order is ready**.',
+        'If an order does ship in more than one box, every box gets its own tracking email that shows what is inside, and the first email lists what is still to ship.'
+      ],
+      links: ['help', 'contact'], call: true, follow: ['stock']
+    },
+    {
+      id: 'international', chip: 'Canada & international',
+      keys: [[/\bcanad(a|ian)\b/, 5], [/\binternational(ly)?\b/, 5], [/\b(overseas|worldwide|abroad|outside (of )?(the )?(us|usa|states|country))\b/, 5], [/\b(europe|australia|uk|england|germany|japan|mexico|brazil|new zealand|china)\b/, 4], [/\b(alaska|hawaii|puerto rico|guam|virgin islands)\b/, 5], [/\b(apo|fpo|dpo)\b/, 5], [/\bship(ping)? to (my )?(country|canada)\b/, 4], [/\bcustoms|duties|import (fee|fees|tax)\b/, 4]],
+      text: [
+        'Yes. We ship to Canada and most countries. Canada has a lower-cost option delivered by Canada Post, with a bigger discount on orders of $100 or more.',
+        'Orders to Alaska, Hawaii and international addresses are charged for shipping. Your rate shows in your cart once your address is entered.'
+      ],
+      links: ['international', 'shipping'], follow: ['shipping', 'tax']
+    },
+    {
+      id: 'tax', chip: 'Sales tax',
+      keys: [[/\bsales tax\b/, 5], [/\btaxes\b/, 4], [/\btax\b/, 3], [/\btax ?exempt\b/, 5], [/\bresale\b/, 3]],
+      text: [
+        'We automatically charge sales tax on orders delivered to the state where we’re located (Illinois). For orders shipped anywhere else, you’re responsible for any sales or other taxes that apply.',
+        'Tax-exempt question? Please call or message us.'
+      ],
+      links: ['contact'], call: true, follow: ['shipping']
+    },
+    {
+      id: 'payment', chip: 'Payment options',
+      keys: [[/\bpayments?\b/, 3], [/\bpay (later|with|by|using)\b/, 4], [/\bhow (do|can|should) i pay\b/, 5], [/\b(paypal|venmo|affirm|amazon pay|klarna|zelle|cash app)\b/, 4], [/\b(credit|debit) cards?\b/, 4], [/\bfinanc(e|ing)\b/, 3], [/\b(layaway|installments?|payment plan)\b/, 4], [/\bsurcharge\b/, 3], [/\bcard (declined|didn'?t work|was declined)\b/, 4], [/\b(check|money order|cash)\b.*\bpay|\bpay.*\b(check|money order|cash)\b/, 3]],
+      text: [
+        'We accept Visa, Mastercard, Discover and American Express, plus PayPal, Amazon Pay, Apple Pay and Affirm. There is **no surcharge** for paying by credit card. Please enter the billing address and phone number your card company has on file, so your order is not delayed.',
+        'Choose Affirm at checkout to pay over time.*',
+        '*Payment options through Affirm are subject to an eligibility check and are provided by these lending partners: affirm.com/lenders. Options depend on your purchase amount, and a down payment may be required. CA residents: Loans by Affirm Loan Services, LLC are made or arranged pursuant to a California Financing Law license. For licenses and disclosures, see affirm.com/licenses.'
+      ],
+      links: ['gift'], call: true, follow: ['shipping', 'coupons']
+    },
+    {
+      id: 'contact', chip: 'Hours & contact',
+      keys: [[/\bphone( number)?\b/, 4], [/\b(call|text) (you|us|the store)\b/, 3], [/\btalk to\b/, 4], [/\bspeak (to|with)\b/, 4], [/\b(real |live )?(person|human|someone|somebody|rep|representative|agent|employee|owner|manager)\b/, 3], [/\bcustomer (service|support)\b/, 4], [/\bhours\b/, 4], [/\bwhat time\b.*\b(open|close)/, 4], [/\b(are you|you) open\b/, 4], [/\bwhen (are|do) you (open|close)\b/, 4], [/\b(your|store|shop|physical|mailing|business) address\b/, 4], [/\bwhat('?s| is) (the |your )?address\b/, 4], [/\b(location|located)\b/, 3], [/\bwhere are you\b/, 4], [/\b(pick ?up|pickup|will call|walk ?in|storefront|in person)\b/, 4], [/\be-?mail (you|us|address)\b/, 3], [/\bcontact\b/, 3], [/\bhelp\b/, 1]],
+      text: [
+        '**Phone: {phone}**. {hours}.',
+        '{open}',
+        'We’re an online store in Orland Park, Illinois (southwest suburbs of Chicago): 16308 107th Ave, Unit 6. Local pickup is available when it’s arranged ahead of time.'
+      ],
+      links: ['contact'], call: true, follow: ['tracking', 'returns']
+    },
+    {
+      id: 'cancel', chip: 'Cancel or change an order',
+      keys: [[/\bcancel(l?ed|l?ing)?\b/, 4], [/\bchange (my|the) (order|address|shipping)\b/, 5], [/\bwrong (shipping )?address\b/, 5], [/\b(update|fix|edit|modify) (my|the) (order|address)\b/, 4], [/\badd (an? |another )?(item|part|something)s? to (my|the|an) order\b/, 5], [/\bcombine (my )?orders?\b/, 4], [/\bforgot to add\b/, 4]],
+      text: [
+        'You may cancel your order at any time before it ships. For a cancellation or a change (address, adding an item), **call us as soon as you can** at {phone}, or use the Contact Us page.'
+      ],
+      links: ['contact'], call: true, follow: ['tracking', 'returns']
+    },
+    {
+      id: 'giftcert', chip: 'Gift certificates',
+      keys: [[/\bgift (certificates?|cards?)\b/, 5], [/\bgift\b/, 2]],
+      text: ['Gift certificates come in several amounts and can be used toward anything in the store.'],
+      links: ['gift'], follow: ['payment']
+    },
+    {
+      id: 'brands', chip: 'Brands we carry',
+      keys: [[/\b(what|which) brands?\b/, 5], [/\bbrands? (do|can) you\b/, 5], [/\bwhat (do|can) you (sell|carry|offer|stock)\b/, 4], [/\bwhat kind of (stuff|products|parts)\b/, 3]],
+      text: [
+        'We specialize in **1/8 and 1/10 scale RC racing kits, parts and upgrades** from **Tekno RC, Team Associated, HB Racing and Mugen Seiki**, plus brands like JConcepts, Hobbywing, Futaba, Exotek, Avid, Pro-Line, Savox and Tekin.',
+        'Type a brand or part name and I’ll show what we have.'
+      ],
+      links: [], follow: ['special']
+    },
+    {
+      id: 'account', chip: 'My account',
+      keys: [[/\b(log ?in|sign ?in|password|username|register|create (an )?account|my account)\b/, 4], [/\border history\b/, 4], [/\baccount\b/, 2]],
+      text: [
+        'You do not need an account to order; you can check out as a guest. With an account you can see your order history, track orders and start a return online.',
+        'If you can’t sign in, use the forgot-password option on the login page, or call {phone}.'
+      ],
+      links: ['account'], call: true, follow: ['tracking']
+    },
+    {
+      id: 'preorder', chip: 'Pre-orders',
+      keys: [[/\bpre ?-?orders?(ed|ing)?\b/, 5], [/\bnew releases?\b/, 4], [/\bcoming soon\b/, 2]],
+      text: [
+        'Pre-orders and new releases are always listed on our website, and we post them on our Facebook and Instagram pages.',
+        'We only mark a pre-order item in stock for the quantity we have coming. If you can add it to your cart, yours is reserved. There is always a stated ETA on the item page.',
+        'When the page shows Waiting List, that pre-order is sold out. When another batch becomes available, the pre-order starts again. An order with a pre-order item ships once the complete order is ready.'
+      ],
+      links: ['help'], follow: ['stock', 'delivery']
+    },
+    {
+      id: 'pricematch', chip: 'Price match',
+      keys: [[/\bprice ?match(ing|es)?\b/, 6], [/\bmatch (a |the |that |their )?price\b/, 6], [/\bbeat (a |the |that |their )?price\b/, 5], [/\bcheaper (at|on|from|elsewhere)\b/, 4]],
+      text: [
+        'We will consider matching a price from a mainstream store, and if we can, we will. We need proof of the price, and it has to be a public price we can see for ourselves.',
+        'Price matches are decided case by case. Contact us before you place your order.'
+      ],
+      links: ['contact'], call: true, follow: ['coupons']
+    },
+    {
+      id: 'dropship', chip: 'Drop ship',
+      keys: [[/\bdrop ?-?ship(s|ped|ping)?\b/, 6], [/\bship(s|ped)? (directly )?from (the |a |your )?(distributor|manufacturer|warehouse|somewhere else)\b/, 5], [/\b(paper )?invoice\b/, 3], [/\bpacking slip\b/, 3]],
+      text: [
+        'Some items can ship directly from one of our distributors. They ship the same day with tracking, and it is typically seamless for you.',
+        'A drop-shipped order does not include a paper invoice. You can view and print your orders from your account page.'
+      ],
+      links: ['account'], follow: ['tracking']
+    },
+    {
+      id: 'saleprice', chip: 'Sold out during a sale',
+      keys: [[/\bsold out\b.*\bsale\b|\bsale\b.*\bsold out\b/, 6], [/\bsale price\b.*\b(out of stock|sold out|restock|back in)\b/, 6], [/\b(out of stock|restock|back in)\b.*\bsale price\b/, 6], [/\brain ?check\b/, 6]],
+      text: [
+        'Contact us while the sale is running. If we can get the item back in stock quickly, we will make sure you get the sale price.',
+        'Items with a long wait or no firm restock date are not included. We decide this item by item and will tell you right away which it is.'
+      ],
+      links: ['contact'], call: true, follow: ['stock']
+    },
+    {
+      id: 'setup', chip: 'Setup & tuning', soft: true,
+      keys: [[/\bset ?-?ups?( sheets?)?\b/, 4], [/\btun(e|ing)\b/, 3], [/\bbaseline\b/, 4], [/\b(ride height|camber|toe|droop|caster|roll cent(er|re)|anti[- ]squat|gearing)\b/, 3], [/\bwhat (oil|weight|wt|spring|piston|tire|tires|pinion|gear)\b/, 3]],
+      text: [
+        'Open your kit’s page and look for the **Setup Sheets** and **Instruction Manual** tabs. The factory baseline sheet is the best starting point, and they are on many of our Tekno RC, Team Associated, HB Racing and Mugen Seiki kit pages.',
+        'Tell me your car and what you are tuning (for example “shock oil for my B7 on carpet”) and I’ll show the parts we carry for it.',
+        'For setup advice from a person, call {phone} or send us a message.'
+      ],
+      links: ['contact'], call: true, follow: ['fitment']
+    },
+    {
+      id: 'fitment', chip: 'Will it fit?', soft: true,
+      keys: [[/\bwill (it|this|that|the|these) .*\bfit\b/, 4], [/\bdoes (it|this|that|the) .*\bfit\b/, 4], [/\bdo (these|they|those) fit\b/, 4], [/\b(fit|fits|fitment)\b/, 3], [/\bcompatib(le|ility)\b/, 4], [/\b(work|works) (with|on)\b/, 2], [/\binterchang(e|eable)\b/, 4], [/\bwhat (do|will|would) i need\b/, 3]],
+      text: [
+        'Tell me your car and the part (for example “EB48 2.2 shock tower”) and I’ll show what we have. Many kit pages also have Replacement Parts and Option Parts tabs, plus the Instruction Manual and Setup Sheets.',
+        MANUAL_LINE,
+        'Not sure? Call or message us and we’ll help you sort it out.'
+      ],
+      links: ['contact'], call: true, follow: ['special']
+    }
+  ];
+  var BY_ID = {};
+  TOPICS.forEach(function (t) { BY_ID[t.id] = t; });
+
+  /* =====================================================================
+   * 2. PURE HELPERS (tested in Node)
+   * ===================================================================== */
+
+  function norm(s) {
+    return ' ' + String(s == null ? '' : s).toLowerCase().replace(/[‘’`]/g, "'").replace(/[^a-z0-9.\/'\-\s$]/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
+  }
+  // **bold** and {phone}; everything else is escaped text.
+  function fmt(s, vars) {
+    vars = vars || {};
+    return esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\{(phone|hours|open)\}/g, function (m, k) {
+      if (k === 'phone') return '<a href="tel:' + esc(String(CFG.phone).replace(/\D/g, '')) + '">' + esc(CFG.phone) + '</a>';
+      return vars[k] != null ? esc(vars[k]) : (k === 'hours' ? esc(CFG.hoursText) : '');
+    });
+  }
+  function money(n) {
+    n = Number(n) || 0;
+    return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  var PN = /\b[a-z]{2,6}[- ]?\d{3,}[a-z0-9.\-]*/i;
+
+  // Day and minutes in Chicago, so "phones are open" is right wherever the shopper is.
+  function chicago(date) {
+    try {
+      var parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', weekday: 'short', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(date || new Date());
+      var o = {};
+      parts.forEach(function (p) { o[p.type] = p.value; });
+      return { day: o.weekday, mins: (parseInt(o.hour, 10) % 24) * 60 + parseInt(o.minute, 10) };
+    } catch (e) { return null; }
+  }
+  function phonesOpen(date) {
+    var c = chicago(date);
+    if (!c) return null;
+    if (['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].indexOf(c.day) < 0) return false;
+    return c.mins >= 8 * 60 && c.mins < 17 * 60;
+  }
+  function openLine(date) {
+    var o = phonesOpen(date);
+    if (o === true) return 'Phones are open right now.';
+    if (o === false) return 'Phones are closed right now. Send us a message and we’ll get back to you, or call during business hours.';
+    return '';
+  }
+
+  function topicScores(text) {
+    var n = norm(text), out = [];
+    TOPICS.forEach(function (t) {
+      var s = 0;
+      t.keys.forEach(function (k) { if (k[0].test(n)) s += k[1]; });
+      if (s) out.push({ id: t.id, score: s, soft: !!t.soft });
+    });
+    out.sort(function (a, b) { return b.score - a.score; });
+    return out;
+  }
+
+  // Customers talk to a bot like a person. The search wants the part, not the sentence.
+  var FILLER = [
+    // whole phrases first
+    /\b(be |get |come |coming )?back in stock\b/g, /\b(re)?stock(ed)? (soon|again)\b/g, /\bwhen (will|would|is|are|do|does|can)\b/g,
+    /\bhow (much|many)( is| are| for| does| do| would)?\b/g, /\bwhat('?s| is| are| do| does)?\b/g, /\bwhich\b/g,
+    /\b(do|does|did|can|could|would|will|are|is|was) (you|u|ya|y'all|there|it|this|that|the|they|these|those|i|we)\b/g,
+    /\b(you|u) (guys |all )?(have|carry|sell|stock|got|offer)\b/g,
+    /\b(i'?m|i am|im|we'?re|we are) (looking|searching|shopping|trying) (for|to find)\b/g,
+    /\b(looking|searching) for\b/g, /\bi (need|want|am after|would like|'?d like)\b/g, /\bi'?d like\b/g,
+    /\b(show|find|get|give|tell) (me|us)\b/g, /\b(please|pls|plz|thanks|thank you|hello|hi|hey)\b/g,
+    /\bprice (of|for|on|check)\b/g,
+    /\b(in stock|available|availability|stock status|do you have|have any|got any)\b/g,
+    /\b(carry|carries|sell|sells|offer|offers|fit|fits|fitting|fitment|compatible|compatibility)\b/g,
+    /\b(best|good|great|better|recommend|recommended|recommendation|suggest|suggested|suggestion|should|prefer)\b/g,
+    /\b(be|been|being|was|were|am|get|getting)\b/g,
+    /\b(any|some|a|an|the|my|your|our|me|i|of|for|on|in|to|got|have|has|need|want|looking|part|parts|item|items|thing|things|stuff)\b/g
+  ];
+  function cleanQuery(text) {
+    var q = norm(text);
+    FILLER.forEach(function (re) { q = q.replace(re, ' '); });
+    q = q.replace(/\s+/g, ' ').trim();
+    if (q.replace(/[^a-z0-9]/g, '').length < 2) q = norm(text).trim();
+    return q;
+  }
+
+  var GREET = /^\s*(hi|hello|hey|hiya|howdy|yo|sup|good (morning|afternoon|evening)|hi there|hello there)\b[\s!.?,]*(there|everyone|team|fierce)?[\s!.?,]*$/i;
+  var THANKS = /^\s*(thanks|thank you|thx|ty|thank u|cheers|appreciate it|great thanks|perfect thanks|awesome thanks)\b[\s!.,a-z]{0,30}$/i;
+  var BYE = /^\s*(bye|goodbye|good bye|see ya|see you|later|that'?s all|that is all|no thanks|nope|i'?m good|all set|nothing else)\b[\s!.,a-z]{0,20}$/i;
+  var BOTQ = /\b(are you|r u|you a|is this) (a |an )?(real |actual |live )?(bot|robot|human|person|ai|machine|computer|chatbot)\b/i;
+  var STOCKQ = /\b(in stock|available|availability|do you have|got any|have any|carry|stock)\b/i;
+  var ADVICE = /\b(best|recommend|recommended|recommendation|suggest|suggestion|which one|what should i|better|good one)\b/i;
+
+  // Words that belong to the question, not to a product. If nothing else is left, there is no product to look up.
+  var QUESTION_WORDS = /\b(fit|fits|fitment|compatible|compatibility|work|works|with|on|back|stock|restock|restocked|backorder|backordered|order|eta|when|will|be|coming|soon|again|waiting|list|preorder|out|of|no|longer|available|interchangeable|interchange|that|need|do|get|more|have|what|how|why|does|mean|means|about|info|information|tell|explain|is|are|it|this|these|those|can|i|you|my|the|a|an)\b/g;
+  function hasProductWords(raw) {
+    var rest = cleanQuery(raw).replace(QUESTION_WORDS, ' ').replace(/\s+/g, ' ').trim();
+    return rest.replace(/[^a-z0-9]/g, '').length >= 2;
+  }
+
+  // Decide what to do with a message. No browser, no search engine: that makes it easy to test.
+  //   { kind: 'smalltalk', id } | { kind: 'topic', id } | { kind: 'search', q, fallback }
+  function route(text) {
+    var raw = String(text || '').trim();
+    if (!raw) return { kind: 'empty' };
+    if (BOTQ.test(raw)) return { kind: 'smalltalk', id: 'bot' };
+    var scores = topicScores(raw);
+    var top = scores[0];
+    // Small talk only when the message has no real question in it ("thanks, where is my order" is a question).
+    if (!top || top.score < 3) {
+      if (GREET.test(raw)) return { kind: 'smalltalk', id: 'greet' };
+      if (THANKS.test(raw)) return { kind: 'smalltalk', id: 'thanks' };
+      if (BYE.test(raw)) return { kind: 'smalltalk', id: 'bye' };
+    }
+    var hasPart = PN.test(raw);
+    var words = norm(raw).trim().split(' ').length;
+    if (top) {
+      var topic = BY_ID[top.id];
+      // A real FAQ question wins, unless a part number is in it (then the part is what they want).
+      if (!topic.soft && !hasPart && top.score >= 3) return { kind: 'topic', id: top.id };
+      if (!topic.soft && !hasPart && top.score >= 2 && words <= 8) return { kind: 'topic', id: top.id };
+      // "Will it fit?" or "when is it back?" with no product named: answer the question.
+      if (topic.soft && !hasPart && top.score >= 3 && !hasProductWords(raw)) return { kind: 'topic', id: top.id };
+      // Weak or part-specific: look the product up first, and fall back to the topic if nothing is found.
+      return { kind: 'search', q: cleanQuery(raw), fallback: top.id, ask: STOCKQ.test(raw), advice: ADVICE.test(raw) };
+    }
+    return { kind: 'search', q: cleanQuery(raw), fallback: null, ask: STOCKQ.test(raw), advice: ADVICE.test(raw) };
+  }
+
+  // Card numbers pass the Luhn check; part numbers almost never do.
+  function looksLikeCard(text) {
+    var runs = String(text || '').match(/(?:\d[ -]?){13,19}/g) || [];
+    return runs.some(function (r) {
+      var d = r.replace(/\D/g, ''), sum = 0, alt = false;
+      if (d.length < 13 || d.length > 19) return false;
+      for (var i = d.length - 1; i >= 0; i--) {
+        var n = +d.charAt(i);
+        if (alt) { n *= 2; if (n > 9) n -= 9; }
+        sum += n; alt = !alt;
+      }
+      return sum % 10 === 0;
+    });
+  }
+  function redact(s, max) {
+    s = String(s == null ? '' : s).replace(/[\u0000-\u001f]/g, ' ').trim();
+    s = s.replace(/[^\s@]+@[^\s@]+/g, '[email]');
+    s = s.replace(/\+?\(?\d[\d\s().\-\/]{7,}\d/g, function (m) { return m.replace(/\D/g, '').length >= 10 ? '[number]' : m; });
+    return s.slice(0, max || 80);
+  }
+
+  /* =====================================================================
+   * 3. THE CHAT WINDOW (browser only)
+   * ===================================================================== */
+
+  var SVG = function (d, extra) { return '<svg viewBox="0 0 24 24" aria-hidden="true" ' + (extra || 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"') + '>' + d + '</svg>'; };
+  var ICON = {
+    chat: SVG('<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.4 3.4a.6.6 0 0 1-1-.47V16A2.5 2.5 0 0 1 4 13.5z"/>'),
+    close: SVG('<path d="M6 6l12 12M18 6 6 18"/>', 'fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"'),
+    send: SVG('<path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/>', 'fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"'),
+    phone: SVG('<path d="M6.6 3.5h2.7l1.5 4-2 1.3a10.5 10.5 0 0 0 5.4 5.4l1.3-2 4 1.5v2.7a2.3 2.3 0 0 1-2.5 2.3A15 15 0 0 1 4.3 6 2.3 2.3 0 0 1 6.6 3.5z"/>'),
+    arrow: SVG('<path d="M5 12h14M13 6l6 6-6 6"/>', 'fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"'),
+    search: SVG('<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>'),
+    truck: SVG('<path d="M3 6.5h11v9H3zM14 10h4l3 3v2.5h-7"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>'),
+    box: SVG('<path d="M12 3 4 7.2v9.6L12 21l8-4.2V7.2zM4 7.2l8 4.3 8-4.3M12 11.5V21"/>'),
+    back: SVG('<path d="M9 7 4.5 11.5 9 16M5 11.5h9.5a5 5 0 0 1 0 10H12"/>'),
+    tag: SVG('<path d="M3.5 12.2V4.5h7.7l9.3 9.3a1.6 1.6 0 0 1 0 2.3l-5.4 5.4a1.6 1.6 0 0 1-2.3 0z"/><circle cx="8" cy="9" r="1.2"/>'),
+    cart: SVG('<path d="M3 4h2.4l2 10.2a1.5 1.5 0 0 0 1.5 1.2h8a1.5 1.5 0 0 0 1.5-1.1L20 8H6.2"/><circle cx="9.5" cy="19.2" r="1.3"/><circle cx="17" cy="19.2" r="1.3"/>'),
+    check: SVG('<path d="m5 12.5 4.5 4.5L19 7.5"/>', 'fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"'),
+    up: SVG('<path d="M7 11v8H4v-8zM7 11l3.5-7a2 2 0 0 1 2 2.4L12 9.5h5.6a2 2 0 0 1 2 2.4l-1.3 6.3a2 2 0 0 1-2 1.6H7"/>'),
+    down: SVG('<path d="M7 13V5H4v8zM7 13l3.5 7a2 2 0 0 0 2-2.4L12 14.5h5.6a2 2 0 0 0 2-2.4L18.3 5.8a2 2 0 0 0-2-1.6H7"/>'),
+    reset: SVG('<path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5M4.5 4.5v4h4"/>'),
+    left: SVG('<path d="m14.5 6-6 6 6 6"/>'),
+    right: SVG('<path d="m9.5 6 6 6-6 6"/>'),
+    info: SVG('<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/>'),
+    clock: SVG('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>')
+  };
+
+  var STORE_KEY = 'frcc2', AI_KEY = 'frcc2m', TEASE_KEY = 'frcc2t';
+  var els = null, history = [], opened = false, busy = false, started = false;
+  var aiMsgs = [], aiFails = 0, aiDown = false;
+  var CARD_ITEMS = [], cartQty = {};
+  var SCRIPT_BASE = (function () { try { var s = document.currentScript; return s && s.src ? s.src.replace(/[^\/]*$/, '').replace(/\?.*$/, '') : ''; } catch (e) { return ''; } })() || 'https://fiercerc.github.io/frc-search/';
+
+  function $(sel, ctx) { return (ctx || document).querySelector(sel); }
+  function owner() { try { return root.localStorage.getItem('frcs-owner') === '1'; } catch (e) { return false; } }
+  function reduceMotion() { return !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  function isMobile() { return !!(root.matchMedia && root.matchMedia('(max-width: 640px)').matches); }
+  function track(name, params) {
+    try {
+      if (owner()) return;
+      params = params || {};
+      if (params.search_term != null) params.search_term = redact(params.search_term, 80);
+      if (typeof root.gtag === 'function') root.gtag('event', name, params);
+    } catch (e) { }
+  }
+  function save() {
+    try {
+      root.sessionStorage.setItem(STORE_KEY, JSON.stringify({ m: history.slice(-40) }));
+      root.sessionStorage.setItem(AI_KEY, JSON.stringify(aiMsgs.slice(-10)));
+    } catch (e) { }
+  }
+  function load() {
+    try {
+      var v = JSON.parse(root.sessionStorage.getItem(STORE_KEY) || 'null');
+      var a = JSON.parse(root.sessionStorage.getItem(AI_KEY) || 'null');
+      if (Array.isArray(a)) aiMsgs = a.filter(function (m) { return m && typeof m.content === 'string'; });
+      return v && Array.isArray(v.m) ? v.m : [];
+    } catch (e) { return []; }
+  }
+
+  // ---- hours line for the header ----
+  function statusLine(date) {
+    var c = chicago(date);
+    if (!c) return { open: null, text: 'Ask about parts, shipping and more' };
+    var wk = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].indexOf(c.day) >= 0;
+    if (wk && c.mins >= 480 && c.mins < 1020) return { open: true, text: 'Phones open until 5:00 PM Central' };
+    var when = 'Mon';
+    if (wk && c.mins < 480) when = '';
+    else if (c.day === 'Mon' || c.day === 'Tue' || c.day === 'Wed' || c.day === 'Thu') when = 'tomorrow';
+    return { open: false, text: 'Phones closed · opens ' + (when ? when + ' ' : '') + '8:00 AM Central' };
+  }
+
+  function searchNow(q) {
+    var S = root.FRCSearch;
+    return S && typeof S.search === 'function' ? S.search(q, {}) : null;
+  }
+  // The store's search warms its product list in the background. Wait for it (up to ~8 seconds).
+  function whenSearchReady(cb) {
+    var tries = 0;
+    (function poll() {
+      var S = root.FRCSearch;
+      if (S && S.engine) return cb(true);
+      if (++tries > 40) return cb(false);
+      setTimeout(poll, 200);
+    })();
+  }
+
+  function scrollDown() {
+    if (!els) return;
+    // The welcome screen reads from the top; once the shopper has said something, follow the conversation.
+    // After that, keep the shopper's latest question at the top so a long answer is read from its start, not its end.
+    var users = els.log.querySelectorAll('.frcc-user'), last = users.length ? users[users.length - 1] : null;
+    if (!last) { els.log.scrollTop = 0; return; }
+    var bottom = els.log.scrollHeight - els.log.clientHeight, top = last.offsetTop - 10;
+    els.log.scrollTop = Math.max(0, Math.min(bottom, top));
+  }
+  function showEl(el) {
+    if (!els || !el) return;
+    var need = el.offsetTop + el.offsetHeight + 12 - els.log.clientHeight;
+    if (need > els.log.scrollTop) els.log.scrollTop = need;
+  }
+  function clearChips() { if (!els) return; Array.prototype.forEach.call(els.log.querySelectorAll('.frcc-chips, .frcc-fb'), function (n) { n.parentNode.removeChild(n); }); }
+
+  // Bot words fade in one after another, so an answer reads as it arrives. Layout never moves because the words keep their space.
+  function reveal(el) {
+    if (reduceMotion() || !el) return;
+    var nodes = [], w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+    while (w.nextNode()) { if (w.currentNode.nodeValue.trim()) nodes.push(w.currentNode); }
+    var total = 0;
+    nodes.forEach(function (n) { total += n.nodeValue.split(/\s+/).filter(Boolean).length; });
+    var step = Math.min(22, 1000 / Math.max(total, 1)), i = 0;
+    nodes.forEach(function (n) {
+      var frag = document.createDocumentFragment();
+      n.nodeValue.split(/(\s+)/).forEach(function (part) {
+        if (!part) return;
+        if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
+        var s = document.createElement('span');
+        s.className = 'frcc-w'; s.style.animationDelay = Math.round(i++ * step) + 'ms'; s.textContent = part;
+        frag.appendChild(s);
+      });
+      n.parentNode.replaceChild(frag, n);
+    });
+  }
+
+  function addUser(text, silent) {
+    clearChips();
+    var d = document.createElement('div');
+    d.className = 'frcc-msg frcc-user';
+    d.innerHTML = '<div class="frcc-bubble">' + esc(text) + '</div>';
+    els.log.appendChild(d);
+    if (!silent) { history.push({ u: text }); save(); lastQ = text; }
+    scrollDown();
+  }
+
+  function chipsHtml(items) {
+    if (!items || !items.length) return '';
+    return '<div class="frcc-chips">' + items.map(function (c) {
+      return '<button type="button" class="frcc-chip" data-chip="' + esc(c.id) + '">' + esc(c.label) + '</button>';
+    }).join('') + '</div>';
+  }
+  function linksHtml(keys, call) {
+    var out = '';
+    (keys || []).forEach(function (k) {
+      var l = LINKS[k];
+      if (l) out += '<a class="frcc-btn" href="' + esc(l[1]) + '"><span>' + esc(l[0]) + '</span>' + ICON.arrow + '</a>';
+    });
+    if (call) out += '<a class="frcc-btn frcc-call" href="tel:' + esc(String(CFG.phone).replace(/\D/g, '')) + '" data-track="chat_call_click">' + ICON.phone + '<span>Call ' + esc(CFG.phone) + '</span></a>';
+    return out ? '<div class="frcc-links">' + out + '</div>' : '';
+  }
+  function followChips(ids) {
+    return (ids || []).map(function (id) { var t = BY_ID[id]; return t ? { id: id, label: t.chip } : null; }).filter(Boolean);
+  }
+  var FB_REASONS = [['wrong_part', 'Wrong part or fitment'], ['no_answer', 'Didn’t answer my question'], ['wrong_info', 'Wrong or outdated info'], ['unclear', 'Hard to understand'], ['other', 'Something else']];
+  var lastQ = '', lastA = '';
+  function plain(html) { return String(html || '').replace(/<button[\s\S]*?<\/button>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ').replace(/\s+/g, ' ').trim(); }
+  // Thumbs go to Google Analytics, and (when the brain is on) to the Worker so Pete can read the question, the answer and the reason.
+  function sendFeedback(value, kind, reason) {
+    track('chat_feedback', { value: value, kind: kind, reason: reason || undefined });
+    var url = CFG.feedbackUrl || (CFG.aiUrl ? String(CFG.aiUrl).replace(/\/+$/, '') + '/feedback' : '');
+    if (!url || owner() || typeof fetch !== 'function') return;
+    try {
+      fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, credentials: 'omit', keepalive: true,
+        body: JSON.stringify({ value: value, kind: kind, reason: reason || '', q: redact(lastQ, 300), a: redact(lastA, 700), page: String(root.location && root.location.pathname || '').slice(0, 120) }) }).catch(function () { });
+    } catch (e) { }
+  }
+  function feedbackHtml(kind) {
+    return '<div class="frcc-fb" data-kind="' + esc(kind) + '"><span>Was this answer helpful?</span>' +
+      '<button type="button" class="frcc-fbb" data-fb="up" aria-label="Yes, helpful">' + ICON.up + '</button>' +
+      '<button type="button" class="frcc-fbb" data-fb="down" aria-label="No, not helpful">' + ICON.down + '</button></div>';
+  }
+
+  function addBot(html, chips, entry, silent, opts) {
+    opts = opts || {};
+    var d = document.createElement('div');
+    d.className = 'frcc-msg frcc-bot';
+    d.innerHTML = '<span class="frcc-av" aria-hidden="true">' + ICON.chat + '</span><div class="frcc-stack">' + html + (opts.fb && !silent ? feedbackHtml(opts.fb) : '') + '</div>';
+    els.log.appendChild(d);
+    if (!silent) Array.prototype.forEach.call(d.querySelectorAll('.frcc-bubble, .frcc-note span'), reveal);
+    if (chips && chips.length) {
+      var c = document.createElement('div');
+      c.innerHTML = chipsHtml(chips);
+      els.log.appendChild(c.firstChild);
+    }
+    if (entry && !silent) { history.push(entry); save(); lastA = plain(html); }
+    scrollDown();
+    return d;
+  }
+  function bubbles(paras, vars) {
+    return paras.map(function (p) { return '<div class="frcc-bubble">' + fmt(p, vars) + '</div>'; }).join('');
+  }
+  function noteHtml(kind, text) {
+    return '<div class="frcc-note is-' + kind + '">' + (kind === 'warn' ? ICON.clock : ICON.info) + '<span>' + text + '</span></div>';
+  }
+
+  // During a sale the theme carries a sale skin, the monthly coupon codes are paused, and the sale applies by itself at checkout.
+  var SALE_NAMES = { blackfriday: 'Black Friday Sale', cybermonday: 'Cyber Monday Sale', holiday: 'Holiday Sale' };
+  function saleInfo() {
+    if (CFG.sale) return CFG.sale.id ? CFG.sale : null;
+    try { var m = /\bf26-sk-(blackfriday|cybermonday|holiday)\b/.exec(document.body.className); return m ? { id: m[1], name: SALE_NAMES[m[1]] } : null; } catch (e) { return null; }
+  }
+  function topicText(t) {
+    var sale = t.id === 'coupons' ? saleInfo() : null;
+    if (!sale) return t.text;
+    return ['Our **' + sale.name + '** is on now. The sale discount applies automatically at checkout, no code needed.',
+      'Monthly coupon codes are paused during the sale and come back when it ends.',
+      'Marked-down items are in the Clearance section.'];
+  }
+  function topicHtml(t) {
+    var vars = { open: t.id === 'contact' ? openLine() : '' };
+    var paras = topicText(t).filter(function (p) { return !(p === '{open}' && !vars.open); });
+    return bubbles(paras, vars) + linksHtml(t.links, t.call);
+  }
+
+  function showTyping(then, ms) {
+    var d = document.createElement('div');
+    d.className = 'frcc-msg frcc-bot frcc-typing';
+    d.setAttribute('aria-hidden', 'true');
+    d.innerHTML = '<span class="frcc-av">F</span><div class="frcc-dots"><i></i><i></i><i></i></div>';
+    els.log.appendChild(d);
+    scrollDown();
+    busy = true;
+    setTimeout(function () {
+      if (d.parentNode) d.parentNode.removeChild(d);
+      busy = false;
+      then();
+    }, reduceMotion() ? 0 : (ms || 450));
+    return d;
+  }
+
+  function showTopic(id, silent) {
+    var t = BY_ID[id];
+    if (!t) return;
+    var go = function () {
+      addBot(topicHtml(t), followChips(t.follow), { t: id }, silent, { fb: 't:' + id });
+      track('chat_topic', { topic: id });
+    };
+    if (silent) go(); else showTyping(go, 380);
+  }
+
+  function showSmall(id) {
+    var say = {
+      greet: ['Hi there! What can I help you find? Type a part name or number, or pick a topic.'],
+      thanks: ['You’re welcome! Anything else I can help with?'],
+      bye: ['Thanks for stopping by Fierce RC Solutions!'],
+      bot: ['I’m an automated assistant, not a person. I can look up parts and stock and answer questions about shipping, returns, coupons and more. For a real person, call {phone}.']
+    }[id] || [''];
+    showTyping(function () {
+      addBot(bubbles(say) + (id === 'bot' ? linksHtml([], true) : ''), id === 'greet' || id === 'thanks' ? welcomeChips() : [], { x: id });
+    }, 350);
+  }
+
+  function welcomeChips() {
+    var a = [{ id: 'findpart', label: 'Find a part' }];
+    ['shipping', 'tracking', 'returns', 'coupons', 'military', 'contact'].forEach(function (id) { a.push({ id: id, label: BY_ID[id].chip }); });
+    return a;
+  }
+
+  var AI_EXAMPLES = ['Suspension arms for my MT48 2.0', 'Best shock oil for a 1/10 buggy on carpet?', 'Where is my order?'];
+  function popularList() {
+    var e = root.FRCSearch && root.FRCSearch.engine, p = e && e.popular && e.popular.length ? e.popular : ['EB48 2.2', 'Shock tower', 'Hobbywing ESC', 'Bearings', 'Servo'];
+    return p.slice(0, 5);
+  }
+  function welcomeHtml() {
+    var sale = saleInfo();
+    var tiles = [
+      ['findpart', 'search', 'Find a part', 'Name or part #', ''],
+      ['fitment', 'box', 'What fits?', 'By car model', ''],
+      ['setup', 'info', 'Setup & tuning', 'Oils, gearing, tires', ''],
+      ['tracking', 'truck', 'Track my order', 'Status & shipping', ''],
+      ['returns', 'back', 'Returns', '30-day policy', ''],
+      sale ? ['coupons', 'tag', sale.name, 'No code needed', ''] : ['coupons', 'tag', 'Coupons', 'Monthly codes', '']
+    ];
+    var qs = aiReady() ? AI_EXAMPLES : popularList();
+    return '<div class="frcc-welcome">' +
+      '<h2>How can we help?</h2>' +
+      '<p>' + (aiReady() ? 'Ask about parts, fitment, setup or your order. I check our live stock, the kit parts lists and our store policies.' : 'Search our parts, check stock, or get a quick answer.') + '</p>' +
+      '<div class="frcc-tiles">' + tiles.map(function (t) {
+        return '<button type="button" class="frcc-tile' + t[4] + '" data-chip="' + t[0] + '"><i>' + ICON[t[1]] + '</i><b>' + esc(t[2]) + '</b><small>' + esc(t[3]) + '</small></button>';
+      }).join('') + '</div>' +
+      '<div class="frcc-try"><span>' + (aiReady() ? 'Try asking' : 'Popular searches') + '</span><div>' + qs.map(function (q) {
+        return '<button type="button" class="frcc-chip" data-q="' + esc(q) + '">' + esc(q) + '</button>';
+      }).join('') + '</div></div></div>';
+  }
+  function welcome(silent) {
+    var d = document.createElement('div');
+    d.className = 'frcc-msg frcc-hero';
+    d.innerHTML = welcomeHtml();
+    els.log.appendChild(d);
+    if (!silent) { history.push({ w: 1 }); save(); }
+    scrollDown();
+  }
+
+  // ---------------- product cards ----------------
+  function imgSrc(it) {
+    var img = it.t || it.i;
+    return img ? (/^https?:|^\/\//.test(img) ? img : '/' + String(img).replace(/^\/+/, '')) : '';
+  }
+  function itemHref(it) {
+    var u = it.u || '';
+    return /^https?:|^\/\//.test(u) ? u : '/' + u.replace(/^\/+/, '');
+  }
+  function cardHtml(it, tag) {
+    var ix = CARD_ITEMS.push(it) - 1;
+    var on = it.q > 0;
+    var sale = !!(it.o && it.x > 0 && it.x < it.p);
+    var price = sale ? '<b class="frcc-now is-sale">' + money(it.x) + '</b><s>' + money(it.p) + '</s>' : '<b class="frcc-now">' + money(it.p) + '</b>';
+    var src = imgSrc(it), href = itemHref(it);
+    return '<article class="frcc-card frcc-row">' +
+      '<a class="frcc-img" href="' + esc(href) + '" data-track="chat_product_click" data-sku="' + esc(it.s || '') + '" tabindex="-1" aria-hidden="true">' +
+        (src ? '<img src="' + esc(src) + '" alt="" loading="lazy" width="72" height="72">' : '') + '</a>' +
+      '<div class="frcc-cbody"><span class="frcc-sku">' + (tag ? '<em>' + esc(tag) + '</em> · ' : '') + esc(it.s || '') + '</span>' +
+        '<a class="frcc-cname" href="' + esc(href) + '" data-track="chat_product_click" data-sku="' + esc(it.s || '') + '">' + esc(it.n) + '</a>' +
+        '<div class="frcc-prow">' + price + '<span class="frcc-stk ' + (on ? 'is-in' : 'is-out') + '">' + (on ? 'In stock' : 'Out of stock') + '</span>' +
+        (on ? '<button type="button" class="frcc-add" data-ix="' + ix + '" aria-label="Add ' + esc(it.s || 'this part') + ' to cart"><span class="frcc-add-t">' + ICON.cart + '<em>Add</em></span><span class="frcc-add-d">' + ICON.check + '<em>Added</em></span></button>'
+            : '<a class="frcc-add is-out" href="' + esc(href) + '">View</a>') +
+      '</div></div></article>';
+  }
+  // Parts are a short stacked list: the first few, then "Show more" opens the rest in place. Nothing slides sideways.
+  function railHtml(items, label, more) {
+    var n = Math.max(1, +CFG.maxRows || 3), first = items.slice(0, n), rest = items.slice(n);
+    var html = '<div class="frcc-rows">' + (label && items.length > 1 ? '<div class="frcc-railhead"><span>' + esc(label) + '</span></div>' : '') +
+      first.map(function (it) { return cardHtml(it); }).join('');
+    if (rest.length) html += '<div class="frcc-morerows" hidden>' + rest.map(function (it) { return cardHtml(it); }).join('') + '</div>' +
+      '<button type="button" class="frcc-btn frcc-showmore" data-more="1"><span>Show ' + rest.length + ' more</span>' + ICON.right + '</button>';
+    if (more) html += '<a class="frcc-btn" href="' + esc(more.href) + '"><span>See all ' + more.n + ' in store search</span>' + ICON.arrow + '</a>';
+    return html + '</div>';
+  }
+  // Buttons for a kit's own documents (instruction manual and setup sheets), read from its product page.
+  function docsHtml(kit) {
+    if (!kit) return '';
+    var rows = [];
+    if (kit.manual) rows.push(['Instruction manual (PDF)', kit.manual]);
+    (kit.sheets || []).slice(0, 3).forEach(function (sh) { rows.push([sh.title + ' (PDF)', sh.url]); });
+    if (kit.url && (kit.sheets || []).length > 3) rows.push(['All setup sheets for this kit', kit.url]);
+    if (!rows.length) return '';
+    return '<div class="frcc-links">' + rows.map(function (r) { return '<a class="frcc-btn" href="' + esc(r[1]) + '" target="_blank" rel="noopener" data-track="chat_doc_click"><span>' + esc(r[0]) + '</span>' + ICON.arrow + '</a>'; }).join('') + '</div>';
+  }
+
+  // ---------------- add to cart (the same request the store's own button sends) ----------------
+  function paintCart(n, subtotal) {
+    Array.prototype.forEach.call(document.querySelectorAll('.minicart-items'), function (el) { el.textContent = String(n); });
+    if (subtotal != null) Array.prototype.forEach.call(document.querySelectorAll('.minicart-subtotal'), function (el) { el.textContent = '$' + (Math.round(subtotal * 100) % 100 === 0 ? String(Math.round(subtotal)) : subtotal.toFixed(2)); });
+    var b = document.querySelector('.frcs-cart-badge');
+    if (b) { b.textContent = n > 99 ? '99+' : String(n); b.hidden = n < 1; }
+  }
+  function refreshCart() {
+    if (!root.jQuery) return;
+    root.jQuery.ajax({
+      url: '/frontapi.asp', data: { module: 'cartajax' }, dataType: 'json', type: 'GET', cache: false,
+      success: function (r) {
+        var list = r && r.ItemsInCart;
+        if (!list || !list.length) return;
+        var n = 0, sub = 0;
+        list.forEach(function (x) { var q = parseInt(x.qty, 10) || 0; n += q; sub += (parseFloat(x.price) || 0) * q; });
+        paintCart(n, sub);
+        toast('Added to cart', n + (n === 1 ? ' item' : ' items') + ' · ' + money(sub));
+      }
+    });
+  }
+  var toastTimer = 0;
+  function toast(msg, sub, warn) {
+    if (!els) return;
+    var t = els.toast;
+    t.className = 'frcc-toast' + (warn ? ' is-warn' : '');
+    t.innerHTML = '<span class="frcc-toast-i">' + (warn ? ICON.info : ICON.check) + '</span><span class="frcc-toast-t"><b>' + esc(msg) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>' +
+      (warn ? '' : '<a href="/view_cart.asp" data-track="chat_view_cart">View cart</a>');
+    t.hidden = false;
+    t.classList.add('is-on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('is-on'); setTimeout(function () { t.hidden = true; }, 220); }, 6000);
+  }
+  function addToCart(it, btn) {
+    if (!it || !btn || btn.classList.contains('is-busy')) return;
+    var href = itemHref(it);
+    if (!(it.q > 0) || typeof root.get_product !== 'function' || !root.jQuery) { root.location.href = href; return; }
+    btn.classList.add('is-busy');
+    track('add_to_cart', { currency: 'USD', value: it.o && it.x > 0 && it.x < it.p ? it.x : it.p, items: [{ item_id: it.s || String(it.c), item_name: it.n, quantity: 1 }] });
+    setTimeout(function () {
+      var t = null;
+      try { t = root.get_product(it.c, 0); } catch (e) { }
+      var fail = function () { btn.classList.remove('is-busy'); root.location.href = href; };
+      if (!t) return fail();
+      var link = t.ProductLink ? (/^https?:\/\//.test(t.ProductLink) ? t.ProductLink : '/' + t.ProductLink) : href;
+      var stock = parseInt(t.Stock, 10), inv = parseInt(t.InventoryControl, 10), invAll = parseInt(t.InventoryControlGlobal, 10);
+      if (stock <= 0 && (inv !== -1 ? inv === 3 : invAll === 3)) { root.location.href = '/product.asp?itemid=' + it.c; return; }
+      var hasOpts = false;
+      try { hasOpts = !!(t.OptionSetList && JSON.parse(t.OptionSetList).length > 0); } catch (e) { }
+      // Parts with size or colour choices need the product page so the shopper can pick.
+      if (hasOpts || t.IsOptionRequiredForCategory || t.HasCategoryWideProductOptions) { root.location.href = link; return; }
+      var fd = new FormData();
+      fd.append('item_id', t.CatalogID); fd.append('itemid', t.SKU); fd.append('category_id', 0); fd.append('std_price', t.Price); fd.append('qty-0', 1);
+      root.jQuery.ajax({
+        url: '/frontapi.asp?module=addcartajax&ajaxadd=1', dataType: 'json', type: 'POST', cache: false, contentType: false, processData: false, data: fd,
+        success: function (r) {
+          btn.classList.remove('is-busy');
+          if (!r || Number(r.AddedToCart) !== 1) {
+            if (r && /[?&]error=28(&|$)/.test(r.errorurl || '')) { toast('No more in stock to add', 'You may already have them all in your cart.', true); return; }
+            root.location.href = (r && r.errorurl) || link; return;
+          }
+          cartQty[it.c] = (cartQty[it.c] || 0) + 1;
+          btn.classList.add('is-done');
+          var em = btn.querySelector('.frcc-add-d em'); if (em) em.textContent = cartQty[it.c] > 1 ? cartQty[it.c] + ' in cart' : 'In cart';
+          toast('Added to cart');
+          refreshCart();
+        },
+        error: fail
+      });
+    }, 30);
+  }
+
+  // ---------------- search (rules) ----------------
+  function resultsHref(q) { return CFG.resultsPath + '?' + CFG.queryParam + '=' + encodeURIComponent(q); }
+
+  function showSearch(plan, userText) {
+    var go = function (ready) {
+      var res = ready ? searchNow(plan.q) : null;
+      var hits = res && res.hits ? res.hits : [];
+      if (!ready) {
+        addBot(bubbles(['I’m still loading the product list. You can search the whole store here:']) +
+          '<div class="frcc-links"><a class="frcc-btn" href="' + esc(resultsHref(plan.q)) + '"><span>Search for “' + esc(plan.q) + '”</span>' + ICON.arrow + '</a></div>',
+          [], { s: plan.q });
+        return;
+      }
+      if (!hits.length) {
+        if (plan.fallback) { showTopic(plan.fallback); return; }
+        track('chat_no_result', { search_term: plan.q });
+        var q = /\?|^(what|why|how|when|where|who|can|could|do|does|is|are|will|should)\b/i.test(userText) ? 'I’m not sure about that one.' : 'I couldn’t find “' + plan.q + '”.';
+        addBot(bubbles([q + ' Try a part number, a brand, or fewer words. If it’s something we don’t list, we take **special orders**, and a person can help: call {phone}.']) +
+          linksHtml(['contact'], true), followChips(['shipping', 'returns', 'special']), { s: plan.q, n: 1 });
+        return;
+      }
+      var shown = hits.slice(0, Math.max(1, +CFG.maxCards || 8));
+      var intro;
+      var lead = res.exactSku || (hits.length === 1 ? hits[0] : null);
+      if (plan.ask && lead) intro = (lead.q > 0 ? 'Good news, it’s **in stock**:' : 'That one is **out of stock** right now:');
+      else if (res.exactSku) intro = 'That’s a match for part number **' + (res.exactSku.s || plan.q.toUpperCase()) + '**.';
+      else if (res.corrected) intro = 'Showing results for “' + res.corrected + '”.';
+      else intro = hits.length === 1 ? 'Here’s what I found:' : 'I found **' + hits.length + ' matches**. Top picks:';
+      var rail = railHtml(shown, '', hits.length > shown.length ? { n: hits.length, href: resultsHref(plan.q) } : null);
+      var note = '';
+      if (plan.fallback === 'fitment' || /\b(fit|fits|compatib)/i.test(userText)) note = noteHtml('info', esc(MANUAL_LINE));
+      else if (plan.advice) note = noteHtml('info', fmt('I can show you what we carry, but I can’t pick the best one for you. For a personal recommendation, call {phone} or send us a message.'));
+      else if (shown[0] && !(shown[0].q > 0)) note = noteHtml('warn', fmt('Out of stock? On the product page, click **Put me on the Waiting List** and we will email you when it is available.'));
+      addBot('<div class="frcc-bubble">' + fmt(intro) + '</div>' + rail + note, [{ id: 'findpart', label: 'Search again' }, { id: 'contact', label: 'Talk to a person' }], { s: plan.q });
+      track('chat_search', { search_term: plan.q, search_results: hits.length });
+    };
+    showTyping(function () {
+      if (root.FRCSearch && root.FRCSearch.engine) go(true);
+      else whenSearchReady(go);
+    }, 420);
+  }
+
+  // ---------------- the AI brain (optional; needs aiUrl) ----------------
+  function aiReady() { return !!(CFG.aiUrl && !aiDown); }
+
+  var manualsP = null;
+  function loadManuals() {
+    if (!manualsP) {
+      manualsP = (typeof fetch === 'function' ? fetch(CFG.manualsUrl || (SCRIPT_BASE + 'manuals.json')).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }) : Promise.resolve(null));
+    }
+    return manualsP;
+  }
+  function engineReady() { return new Promise(function (res) { whenSearchReady(function (ok) { res(ok ? root.FRCSearch.engine : null); }); }); }
+  function keyOf(s) { return norm(s).replace(/[^a-z0-9]/g, ''); }
+  function compact(it) {
+    var o = { sku: it.s, name: it.n, price: it.p, in_stock: it.q > 0 };
+    if (it.o && it.x > 0 && it.x < it.p) o.sale_price = it.x;
+    return o;
+  }
+  var skuIdx = null, skuIdxFor = null;
+  function itemBySku(E, sku) {
+    if (E && E.items && E.items.length) {
+      if (skuIdxFor !== E.items) { skuIdx = Object.create(null); E.items.forEach(function (it) { skuIdx[String(it.s).toLowerCase()] = it; }); skuIdxFor = E.items; }
+      return skuIdx[String(sku).toLowerCase()] || null;
+    }
+    var res = E.search(String(sku), {}), want = String(sku).toLowerCase();
+    var hit = res && res.exactSku && String(res.exactSku.s).toLowerCase() === want ? res.exactSku : null;
+    if (!hit && res && res.hits) for (var i = 0; i < res.hits.length; i++) if (String(res.hits[i].s).toLowerCase() === want) { hit = res.hits[i]; break; }
+    return hit;
+  }
+  // Which vehicle in the catalog does the customer mean? The catalog tags every part with the vehicles it fits (E.veh is the list of
+  // vehicle names). Returns { pick: index or null, all: [indexes] }. More than one match and no clear winner means "ask which one".
+  var VEH_STOP = { rc: 1, kit: 1, the: 1, a: 1, my: 1, for: 1, and: 1 };
+  function vtoks(s) { return norm(s).split(/[^a-z0-9.\/]+/).filter(function (w) { return w && !VEH_STOP[w]; }); }
+  function findVehicles(E, text) {
+    var veh = (E && E.veh) || [], qt = vtoks(text), out = [];
+    if (!qt.length || !veh.length) return { pick: null, all: [] };
+    // a vehicle written "B6.4/D" also answers to "B6.4"
+    var sets = veh.map(function (v) { var out = []; vtoks(v).forEach(function (w) { out.push(w); if (w.indexOf('/') > 0) w.split('/').forEach(function (x) { if (x) out.push(x); }); }); return out; });
+    sets.forEach(function (st, i) { if (qt.every(function (t) { return st.indexOf(t) >= 0; })) out.push(i); });
+    if (!out.length) {
+      var k = keyOf(text);
+      if (k.length >= 5) veh.forEach(function (v, i) { if (keyOf(v).indexOf(k) >= 0) out.push(i); });
+    }
+    if (out.length === 1) return { pick: out[0], all: out };
+    if (out.length > 1) {
+      var min = Math.min.apply(null, out.map(function (i) { return sets[i].length; }));
+      var least = out.filter(function (i) { return sets[i].length === min; });
+      if (least.length === 1) return { pick: least[0], all: least.concat(out.filter(function (i) { return i !== least[0]; })) };
+    }
+    return { pick: null, all: out };
+  }
+  // ---------------- live store knowledge: kit pages and the Help page ----------------
+  function stripTags(h) {
+    return String(h || '').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ').replace(/&#39;|&#8217;|&rsquo;|&lsquo;/g, '’').replace(/&quot;|&ldquo;|&rdquo;/g, '"').replace(/&[a-z#0-9]+;/gi, ' ').replace(/\s+/g, ' ').trim();
+  }
+  function attrOf(tag, name) { var m = new RegExp('\\b' + name + '\\s*=\\s*"([^"]*)"', 'i').exec(tag); return m ? m[1] : ''; }
+  // A kit's product page carries its Replacement Parts and Option Parts lists, its instruction manual and its setup sheets.
+  function parseKitPage(html) {
+    html = String(html || '');
+    var out = { replacement: [], option: [], manual: '', sheets: [] };
+    var starts = [], bre = /<div\b[^>]*class="frcp"[^>]*>/gi, bm;
+    while ((bm = bre.exec(html))) starts.push(bm.index);
+    starts.forEach(function (at, i) {
+      var end = html.indexOf('</table>', at), seg = html.slice(at, end > 0 ? end : (starts[i + 1] || html.length));
+      // which tab is this list in? (the tab menu links to #tab-N)
+      var before = html.slice(0, at), ids = before.match(/id="(tab-\d+)"/g), kind = i === 0 ? 'replacement' : 'option';
+      if (ids && ids.length) {
+        var id = /"(tab-\d+)"/.exec(ids[ids.length - 1])[1], lab = new RegExp('href="#' + id + '"[^>]*>([\\s\\S]{0,80}?)</a>', 'i').exec(html);
+        if (lab) kind = /option/i.test(lab[1]) ? 'option' : /replace|spare|parts list/i.test(lab[1]) ? 'replacement' : kind;
+      }
+      var re = /<tr\b([^>]*data-sku[^>]*)>([\s\S]*?)<\/tr>/gi, m;
+      while ((m = re.exec(seg))) {
+        var sku = attrOf(m[1], 'data-sku'), ds = /class="ds"[^>]*>([\s\S]*?)<\/td>/i.exec(m[2]);
+        if (sku) out[kind].push({ s: sku, n: stripTags(ds ? ds[1] : ''), q: attrOf(m[1], 'data-in') === '1' });
+      }
+    });
+    var si = html.indexOf('frc-setup-sheets'), sEnd = -1;
+    if (si >= 0) { sEnd = html.indexOf('r-tabs-panel', si); if (sEnd < 0) sEnd = Math.min(html.length, si + 20000); }
+    var are = /<a\b([^>]*href="[^"]*\.pdf[^"]*"[^>]*)>([\s\S]*?)<\/a>/gi, a;
+    while ((a = are.exec(html))) {
+      var href = attrOf(a[1], 'href'), sp = /<span[^>]*>([\s\S]*?)<\/span>/i.exec(a[2]);
+      var title = stripTags(sp ? sp[1] : a[2]).replace(/^[^A-Za-z0-9(]+/, '').slice(0, 80);
+      if (si >= 0 && a.index > si && a.index < sEnd) { if (out.sheets.length < 12 && title) out.sheets.push({ title: title, url: href }); }
+      else if (!out.manual && /instruction|manual/i.test(title + ' ' + href)) out.manual = href;
+    }
+    return out;
+  }
+  // The Help & FAQ page is the store's approved wording. Each question is a <details> with a <summary>.
+  function parseFaq(html) {
+    var out = [], re = /<details\b([^>]*)>\s*<summary[^>]*>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/gi, m;
+    while ((m = re.exec(String(html || '')))) out.push({ q: stripTags(m[2]), a: stripTags(m[3]).slice(0, 700), cpn: /frcq-cpn/.test(m[1]) });
+    return out;
+  }
+  var FAQ_STOP = { the: 1, and: 1, you: 1, your: 1, for: 1, can: 1, how: 1, what: 1, doe: 1, with: 1, that: 1, thi: 1, are: 1, have: 1, from: 1, order: 1 };
+  function faqMatches(faq, question, sale) {
+    var qw = partWords(question).filter(function (w) { return w.length > 2 && !FAQ_STOP[w]; });
+    if (!qw.length) return [];
+    return (faq || []).filter(function (f) { return !(sale && f.cpn); }).map(function (f) {
+      var ql = f.q.toLowerCase(), al = f.a.toLowerCase(), sc = 0;
+      qw.forEach(function (w) { if (ql.indexOf(w) >= 0) sc += 2; else if (al.indexOf(w) >= 0) sc += 1; });
+      return { f: f, sc: sc };
+    }).filter(function (x) { return x.sc >= Math.min(3, qw.length * 2); }).sort(function (a, b) { return b.sc - a.sc; }).slice(0, 3).map(function (x) { return { question: x.f.q, answer: x.f.a }; });
+  }
+  // Which product is the kit itself? Its page holds the lists. Only an unmistakable match is used.
+  function findKitItem(E, vi) {
+    if (!E || vi == null || !E.items) return null;
+    var vt = vtoks(E.veh[vi]), best = null, bestExtra = 1e9, tie = false;
+    E.items.forEach(function (it) {
+      if (!/\bkit\b/i.test(it.n) || !(it.p >= 150)) return;
+      var nt = vtoks(it.n);
+      if (!vt.every(function (t) { return nt.indexOf(t) >= 0; })) return;
+      var extra = nt.length - vt.length;
+      if (extra < bestExtra) { best = it; bestExtra = extra; tie = false; } else if (extra === bestExtra) tie = true;
+    });
+    return tie ? null : best;
+  }
+  var pageCache = {}, kitCache = {}, faqP = null, lastKit = null;
+  function getText(url) {
+    if (!pageCache[url]) pageCache[url] = (typeof fetch === 'function' ? fetch(url).then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; }) : Promise.resolve(''));
+    return pageCache[url];
+  }
+  function loadKitPage(E, vi) {
+    if (!CFG.kitPages || vi == null || !E) return Promise.resolve(null);
+    if (!kitCache[vi]) {
+      var it = findKitItem(E, vi);
+      kitCache[vi] = !it ? Promise.resolve(null) : getText(itemHref(it)).then(function (h) {
+        var k = parseKitPage(h); k.sku = it.s; k.name = it.n; k.url = itemHref(it);
+        return (k.replacement.length || k.option.length || k.manual || k.sheets.length) ? k : null;
+      });
+    }
+    return kitCache[vi];
+  }
+  function loadFaq() { if (!faqP) faqP = getText(LINKS.help[1]).then(parseFaq); return faqP; }
+
+  function partWords(s) { return String(s || '').toLowerCase().split(/[^a-z0-9]+/).filter(function (w) { return w.length > 1; }).map(function (w) { return w.replace(/s$/, ''); }); }
+  // What the assistant's tools return. Pure data in, plain objects out, so it is easy to test.
+  function runTool(name, input, E, manuals, extra) {
+    input = input || {}; extra = extra || {};
+    if (name === 'search_parts') {
+      var q = String(input.query || '').slice(0, 120);
+      var res = E.search(q, {}), hits = (res && res.hits) || [], outS = { query: q };
+      if (input.vehicle) {
+        var vs = findVehicles(E, String(input.vehicle).slice(0, 80));
+        if (vs.pick != null) { hits = hits.filter(function (it) { return (it.v || []).indexOf(vs.pick) >= 0; }); outS.vehicle = E.veh[vs.pick]; }
+        else outS.vehicle_note = vs.all.length > 1 ? 'More than one vehicle matches: ' + vs.all.slice(0, 6).map(function (i) { return E.veh[i]; }).join('; ') + '. Ask which one.' : 'That vehicle is not in the catalog fitment list, so results are not filtered by vehicle.';
+      }
+      outS.count = hits.length; outS.results = hits.slice(0, 8).map(compact);
+      return outS;
+    }
+    if (name === 'store_policy') {
+      var t = BY_ID[String(input.topic || '').toLowerCase()], sale = saleInfo();
+      var help = faqMatches(extra.faq, String(input.question || '').slice(0, 200), sale);
+      if (!t && !help.length) return { error: 'unknown topic', topics: TOPICS.map(function (x) { return x.id; }) };
+      var outP = { phone: CFG.phone, phone_hours: CFG.hoursText };
+      if (t) {
+        var vars = { open: t.id === 'contact' ? openLine() : '' };
+        outP.topic = t.id;
+        outP.text = topicText(t).filter(function (p) { return !(p === '{open}' && !vars.open); }).map(function (p) { return fmt(p, vars).replace(/<[^>]+>/g, ''); });
+        outP.links = t.links || [];
+      }
+      if (help.length) outP.help_page = help;
+      if (sale) outP.sale_now = sale.name + ': discounts apply automatically at checkout, no code needed. Monthly coupon codes are paused until the sale ends. Do not offer or mention coupon codes.';
+      return outP;
+    }
+    if (name === 'kit_docs') {
+      var vd = E && E.veh ? findVehicles(E, input.kit) : { pick: null, all: [] }, kd = extra.kit;
+      if (vd.pick == null && vd.all.length > 1) return { ambiguous: true, matches: vd.all.slice(0, 8).map(function (i) { return E.veh[i]; }), advice: 'Ask the customer which one, then call again.' };
+      if (!kd) return { error: 'no kit page with documents found for that name', advice: 'Give general guidance, say the factory setup sheet in the kit manual is the baseline, and offer the phone.' };
+      return { vehicle: vd.pick != null ? E.veh[vd.pick] : kd.name, kit: kd.name, kit_sku: kd.sku, kit_page: kd.url, instruction_manual: kd.manual || null,
+        setup_sheets: (kd.sheets || []).map(function (x) { return x.title; }),
+        note: 'These are documents the customer can open. You cannot read the numbers inside them. Add [[docs]] to show buttons for the manual and setup sheets.' };
+    }
+    if (name === 'kit_parts') {
+      var kits = manuals && manuals.kits ? manuals.kits : {}, k = keyOf(input.kit), found = null;
+      Object.keys(kits).forEach(function (id) {
+        if (found) return;
+        var all = (kits[id].aliases || []).concat([kits[id].name || '', id]);
+        for (var i = 0; i < all.length; i++) { var a = keyOf(all[i]); if (a.length >= 4 && (k === a || k.indexOf(a) >= 0)) { found = kits[id]; return; } }
+      });
+      var vf = E && E.veh ? findVehicles(E, input.kit) : { pick: null, all: [] }, kp = extra.kit || null;
+      if (!found && !kp && vf.pick == null) {
+        if (vf.all.length > 1) return { ambiguous: true, matches: vf.all.slice(0, 8).map(function (i) { return E.veh[i]; }), advice: 'More than one vehicle matches. Ask the customer which one (for example the version number), then call again.' };
+        return { error: 'no manual or catalog fitment list for that name', known_kits: Object.keys(kits).map(function (id) { return kits[id].name; }), advice: 'Use search_parts and the manual-check sentence.' };
+      }
+      var want = partWords(input.part);
+      var hasWords = function (hay) { return !want.length || want.every(function (w) { return hay.indexOf(w) >= 0; }); };
+      var rows = [], seen = {};
+      // 0) the kit's own page: its Replacement Parts list (from the manual) and its Option Parts list
+      if (kp) [['replacement', 'manual', 'Replacement Parts'], ['option', 'option', 'Option Parts']].forEach(function (g) {
+        (kp[g[0]] || []).forEach(function (p) {
+          var it = E ? itemBySku(E, p.s) : null, nm = it ? it.n : p.n;
+          if (seen[p.s.toUpperCase()] || !hasWords((nm + ' ' + p.n).toLowerCase())) return;
+          seen[p.s.toUpperCase()] = 1;
+          var o = { sku: p.s, name: nm, section: g[2], fit: g[1], in_catalog: !!it };
+          if (it) { o.price = it.p; o.in_stock = it.q > 0; if (it.o && it.x > 0 && it.x < it.p) o.sale_price = it.x; } else o.in_stock = !!p.q;
+          rows.push(o);
+        });
+      });
+      // 1) the manufacturer's own parts list (manuals loaded by hand)
+      if (found) found.parts.forEach(function (p) {
+        if (seen[p.s.toUpperCase()]) return;
+        if (!hasWords((p.n + ' ' + p.g).toLowerCase())) return;
+        seen[p.s.toUpperCase()] = 1;
+        var it = E ? itemBySku(E, p.s) : null, o = { sku: p.s, name: p.n, section: p.g, fit: 'manual', in_catalog: !!it };
+        if (p.o) o.other_model = true;
+        if (it) { o.price = it.p; o.in_stock = it.q > 0; if (it.o && it.x > 0 && it.x < it.p) o.sale_price = it.x; }
+        rows.push(o);
+      });
+      // 2) parts our catalog is tagged as fitting this vehicle (covers every vehicle we carry parts for, and option parts a manual does not list)
+      if (vf.pick != null && E && E.items) E.items.forEach(function (it) {
+        if (!(it.v && it.v.indexOf(vf.pick) >= 0) || seen[String(it.s).toUpperCase()]) return;
+        if (!hasWords(String(it.n).toLowerCase())) return;
+        var o = { sku: it.s, name: it.n, fit: 'catalog_tag', in_catalog: true, price: it.p, in_stock: it.q > 0 };
+        if (it.o && it.x > 0 && it.x < it.p) o.sale_price = it.x;
+        rows.push(o);
+      });
+      var rank = function (o) { return (o.in_catalog ? 0 : 6) + (o.other_model ? 3 : 0) + (o.fit === 'manual' ? 0 : o.fit === 'option' ? 1 : 2); };
+      rows.sort(function (a, b) { return rank(a) - rank(b); });
+      var out = {
+        vehicle: vf.pick != null ? E.veh[vf.pick] : (found ? found.name : kp.name),
+        manual_on_file: !!(found || (kp && kp.replacement.length)),
+        matched: rows.length, parts: rows.slice(0, 14),
+        fit_key: 'manual = in this kit’s own replacement parts list; option = listed as an option part for this kit; catalog_tag = our catalog lists it for this vehicle'
+      };
+      if (kp) out.docs = { kit_page: kp.url, instruction_manual: !!kp.manual, setup_sheets: (kp.sheets || []).length };
+      if (found) { out.kit_sku = found.kitSku; out.source = found.source; }
+      if (vf.pick != null && vf.all.length > 1) out.other_matches = vf.all.slice(1, 6).map(function (i) { return E.veh[i]; });
+      if (rows.length > 14) out.note = rows.length + ' parts matched; showing the first 14. Narrow with the part words.';
+      if (!rows.length) { var secs = {}; if (found) found.parts.forEach(function (p) { secs[p.g] = 1; }); out.sections = Object.keys(secs); out.note = 'Nothing matched those words.' + (found ? ' Try a section name.' : ' Try search_parts.'); }
+      return out;
+    }
+    return { error: 'unknown tool' };
+  }
+  function runToolAsync(name, input) {
+    return Promise.all([engineReady(), name === 'kit_parts' ? loadManuals() : Promise.resolve(null)]).then(function (a) {
+      var E = a[0];
+      if (!E && name !== 'store_policy') return { error: 'catalog is not ready yet' };
+      var pre = Promise.resolve({});
+      if ((name === 'kit_parts' || name === 'kit_docs') && E) pre = loadKitPage(E, findVehicles(E, String(input && input.kit || '')).pick).then(function (k) { if (k) lastKit = k; return { kit: k }; });
+      else if (name === 'store_policy') pre = loadFaq().then(function (f) { return { faq: f }; });
+      var run = function (extra) { try { return runTool(name, input, E, a[1], extra); } catch (e) { return { error: 'tool failed' }; } };
+      return pre.then(run, function () { return run({}); });
+    });
+  }
+
+  // The reply is plain text plus marker lines: [[show: SKU, SKU]] [[call]] [[link: key]]
+  function parseReply(text) {
+    var skus = [], links = [], call = false, docs = false;
+    var body = String(text || '').replace(/\[\[\s*show\s*:\s*([^\]]*)\]\]/gi, function (m, s) { s.split(/[\s,]+/).forEach(function (x) { if (/^[A-Za-z0-9]{4,20}$/.test(x) && skus.indexOf(x.toUpperCase()) < 0) skus.push(x.toUpperCase()); }); return ''; })
+      .replace(/\[\[\s*call\s*\]\]/gi, function () { call = true; return ''; })
+      .replace(/\[\[\s*docs\s*\]\]/gi, function () { docs = true; return ''; })
+      .replace(/\[\[\s*link\s*:\s*([a-z]+)\s*\]\]/gi, function (m, k) { k = k.toLowerCase(); if (LINKS[k] && links.indexOf(k) < 0) links.push(k); return ''; })
+      .replace(/\[\[[^\]]*\]\]/g, '').trim();
+    return { body: body, skus: skus.slice(0, 6), links: links.slice(0, 2), call: call, docs: docs };
+  }
+  function mdHtml(text) {
+    var out = [], list = [];
+    var flush = function () { if (list.length) { out.push('<ul class="frcc-ul">' + list.map(function (li) { return '<li>' + fmt(li) + '</li>'; }).join('') + '</ul>'); list = []; } };
+    String(text || '').split(/\n/).forEach(function (line) {
+      var m = line.match(/^\s*[-•*]\s+(.*)$/);
+      if (m) { list.push(m[1]); return; }
+      flush();
+      if (line.trim()) out.push('<div class="frcc-bubble">' + fmt(line.trim()) + '</div>');
+    });
+    flush();
+    return out.join('');
+  }
+
+  function aiCall(convo) {
+    var ctl = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = ctl ? setTimeout(function () { ctl.abort(); }, 25000) : 0;
+    return fetch(CFG.aiUrl, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: convo }), signal: ctl ? ctl.signal : undefined, credentials: 'omit' })
+      .then(function (r) { clearTimeout(timer); return r.json().then(function (j) { if (!r.ok) { var e = new Error(j && j.error || 'http'); e.status = r.status; throw e; } return j; }); });
+  }
+
+  function aiAsk(raw, fallbackFn) {
+    var typing = showTyping(function () { }, 1 << 30); // stays until the answer is ready
+    busy = true;
+    aiMsgs.push({ role: 'user', content: raw });
+    var convo = aiMsgs.slice(-10).map(function (m) { return { role: m.role, content: m.content }; });
+    var done = false;
+    var stop = function () { done = true; if (typing.parentNode) typing.parentNode.removeChild(typing); busy = false; };
+    var fail = function (err) {
+      if (done) return; stop();
+      aiMsgs.pop();
+      aiFails++;
+      if (aiFails >= 3) aiDown = true;
+      track('chat_ai_error', { status: err && err.status || 0 });
+      if (err && err.status === 429) addBot(bubbles(['I’m getting a lot of questions right now, so here’s a quicker answer.']), [], null);
+      fallbackFn();
+    };
+    (function loop(n) {
+      aiCall(convo).then(function (r) {
+        if (done) return;
+        var content = r.content || [];
+        var uses = content.filter(function (b) { return b.type === 'tool_use'; });
+        if (r.stop_reason === 'tool_use' && uses.length && n < 4) {
+          convo.push({ role: 'assistant', content: content });
+          Promise.all(uses.map(function (u) { return runToolAsync(u.name, u.input).then(function (out) { return { type: 'tool_result', tool_use_id: u.id, content: JSON.stringify(out).slice(0, 4800) }; }); }))
+            .then(function (results) { convo.push({ role: 'user', content: results }); loop(n + 1); }, fail);
+          return;
+        }
+        var text = content.filter(function (b) { return b.type === 'text'; }).map(function (b) { return b.text; }).join('\n').trim();
+        if (!text) return fail(new Error('empty'));
+        aiFails = 0;
+        finishAi(text, stop);
+      }, fail);
+    })(0);
+  }
+
+  function finishAi(text, stop) {
+    var p = parseReply(text);
+    engineReady().then(function (E) {
+      var items = [];
+      if (E) p.skus.forEach(function (s) { var it = itemBySku(E, s); if (it) items.push(it); });
+      stop();
+      var html = mdHtml(p.body);
+      if (items.length) html += railHtml(items, '', null);
+      if (p.docs) html += docsHtml(lastKit);
+      html += linksHtml(p.links, p.call);
+      addBot(html, [], { a: p.body.slice(0, 600), k: p.skus }, false, { fb: 'ai' });
+      aiMsgs.push({ role: 'assistant', content: (p.body + (p.skus.length ? '\n(Showed parts: ' + p.skus.join(', ') + ')' : '')).slice(0, 1500) });
+      save();
+      track('chat_ai_answer', { parts_shown: items.length });
+    });
+  }
+
+  // ---------------- asking ----------------
+  function isPartOnly(raw) { return PN.test(raw) && norm(raw).trim().split(' ').length <= 2; }
+  function ruleAsk(raw, r) {
+    r = r || route(raw);
+    if (r.kind === 'smalltalk') return showSmall(r.id);
+    if (r.kind === 'topic') return showTopic(r.id);
+    if (r.kind === 'search') return showSearch(r, raw);
+  }
+  function ask(text) {
+    var raw = String(text || '').trim().slice(0, 200);
+    if (!raw || busy) return;
+    if (looksLikeCard(raw)) {
+      addUser('[hidden]');
+      showTyping(function () {
+        addBot(bubbles(['Please don’t type card numbers or other private details here. For anything about a payment, call us at {phone}.']) + linksHtml([], true), [], { x: 'card' });
+      }, 300);
+      return;
+    }
+    addUser(raw);
+    var r = route(raw);
+    // Greetings, short policy questions and bare part numbers have an instant, exact answer: no AI needed (and no cost).
+    var quick = r.kind === 'smalltalk' || isPartOnly(raw) || (r.kind === 'topic' && !BY_ID[r.id].soft && norm(raw).trim().split(' ').length <= 9);
+    if (!aiReady() || quick) return ruleAsk(raw, r);
+    aiAsk(raw, function () { ruleAsk(raw, r); });
+  }
+
+  function chipClick(id, label) {
+    if (busy) return;
+    if (id === 'findpart') {
+      clearChips();
+      addUser(label || 'Find a part');
+      showTyping(function () {
+        addBot(bubbles([aiReady() ? 'Tell me the part and the kit it’s for, like “front arms for my MT48 2.0”, or type a part number like “TKR6252”.' : 'Type the part name or number below, like “EB48 2.2 shock tower”, “TKR6252” or “Hobbywing 3652”, and I’ll check stock and price.']), [], { x: 'findpart' });
+        if (els.input && !isMobile()) els.input.focus();
+      }, 300);
+      return;
+    }
+    var t = BY_ID[id];
+    if (!t) return;
+    if (aiReady() && (id === 'fitment' || id === 'setup')) {
+      clearChips();
+      addUser(label || t.chip);
+      showTyping(function () {
+        addBot(bubbles([id === 'fitment' ? 'What are you driving, and what part do you need? For example “front arms for my MT48 2.0”.' : 'What are you driving, and what are you tuning? For example “shock oil for my B7 on carpet”.']), [], { x: id });
+        if (els.input && !isMobile()) els.input.focus();
+      }, 300);
+      return;
+    }
+    addUser(label || t.chip);
+    showTopic(id);
+  }
+
+  function restore() {
+    var saved = load();
+    if (!saved.length) { welcome(true); return; }
+    saved.forEach(function (e) {
+      if (e.u != null) addUser(e.u, true);
+      else if (e.t) { var t = BY_ID[e.t]; if (t) addBot(topicHtml(t), [], null, true); }
+      else if (e.w) welcome(true);
+      else if (e.a) addBot(mdHtml(e.a), [], null, true);
+      else if (e.s) addBot(bubbles([e.n ? 'I couldn’t find “' + e.s + '”.' : 'Results for “' + e.s + '”:']) + '<div class="frcc-links"><a class="frcc-btn" href="' + esc(resultsHref(e.s)) + '"><span>Search the store for “' + esc(e.s) + '”</span>' + ICON.arrow + '</a></div>', [], null, true);
+      else if (e.x === 'card') addBot(bubbles(['Please don’t type card numbers or other private details here. For anything about a payment, call us at {phone}.']), [], null, true);
+      else if (e.x === 'findpart') addBot(bubbles(['Type the part name or number below and I’ll check stock and price.']), [], null, true);
+      else if (e.x === 'bot') addBot(bubbles(['I’m an automated assistant, not a person. For a real person, call {phone}.']), [], null, true);
+    });
+    var c = document.createElement('div'); c.innerHTML = chipsHtml(welcomeChips());
+    els.log.appendChild(c.firstChild);
+    scrollDown();
+  }
+
+  function resetChat() {
+    if (busy) return;
+    history = []; aiMsgs = []; CARD_ITEMS = [];
+    try { root.sessionStorage.removeItem(STORE_KEY); root.sessionStorage.removeItem(AI_KEY); } catch (e) { }
+    els.log.innerHTML = '';
+    welcome(false);
+    track('chat_reset', {});
+  }
+
+  function renderStatus() {
+    if (!els) return;
+    var s = statusLine();
+    els.status.textContent = s.text;
+    els.root.setAttribute('data-open', s.open === true ? 'yes' : s.open === false ? 'no' : '');
+  }
+
+  function setOpen(v) {
+    if (v === opened && els.panel.dataset.state) return;
+    opened = v;
+    document.documentElement.classList.toggle('frcc-open', v && isMobile());
+    clearTimeout(els.t);
+    hideTeaser(true);
+    if (v) {
+      els.panel.hidden = false; els.scrim.hidden = false;
+      els.launch.setAttribute('aria-expanded', 'true');
+      if (!started) { started = true; restore(); track('chat_open', {}); }
+      renderStatus();
+      sizeToViewport();
+      requestAnimationFrame(function () { els.panel.dataset.state = 'open'; els.scrim.dataset.state = 'open'; els.launch.dataset.state = 'hidden'; scrollDown(); });
+      if (!isMobile()) setTimeout(function () { els.input.focus(); }, 60);
+    } else {
+      els.panel.dataset.state = 'closed'; els.scrim.dataset.state = 'closed'; els.launch.dataset.state = '';
+      els.launch.setAttribute('aria-expanded', 'false');
+      els.t = setTimeout(function () { if (!opened) { els.panel.hidden = true; els.scrim.hidden = true; } }, reduceMotion() ? 0 : 220);
+      els.launch.focus();
+    }
+  }
+
+  // Phones: keep the window above the on-screen keyboard.
+  function sizeToViewport() {
+    if (!els) return;
+    var vv = root.visualViewport;
+    els.root.style.setProperty('--frcc-h', (vv && isMobile() ? Math.round(vv.height) : root.innerHeight) + 'px');
+    if (opened) scrollDown();
+  }
+
+  function hideTeaser(mark) {
+    if (!els || !els.teaser || els.teaser.hidden) return;
+    els.teaser.classList.remove('is-on');
+    setTimeout(function () { els.teaser.hidden = true; }, 220);
+    if (mark) try { root.sessionStorage.setItem(TEASE_KEY, '1'); } catch (e) { }
+  }
+  function maybeTeaser() {
+    if (CFG.teaser === false) return;
+    try { if (root.sessionStorage.getItem(TEASE_KEY)) return; } catch (e) { }
+    setTimeout(function () {
+      if (opened || !els) return;
+      els.teaser.hidden = false;
+      requestAnimationFrame(function () { els.teaser.classList.add('is-on'); });
+      setTimeout(function () { hideTeaser(true); }, 9000);
+    }, 7000);
+  }
+
+  function build() {
+    var host = document.createElement('div');
+    host.className = 'frcc frcc-' + (CFG.side === 'left' ? 'left' : 'right');
+    host.style.setProperty('--frcc-bottom', Math.max(0, +CFG.bottom || 0) + 'px');
+    host.innerHTML =
+      '<div class="frcc-teaser" hidden><button type="button" class="frcc-teaser-go"><span class="frcc-teaser-who"><i aria-hidden="true">' + ICON.chat + '</i>Fierce RC Assistant</span>Not sure what fits? Tell me what you drive and I’ll find the right part.</button><button type="button" class="frcc-teaser-x" aria-label="Dismiss">' + ICON.close + '</button></div>' +
+      '<button type="button" class="frcc-launch" aria-label="Open chat: find parts and get help" aria-expanded="false" aria-controls="frcc-panel"><span class="frcc-launch-ic" aria-hidden="true">' + ICON.chat + '<i class="frcc-led"></i></span><span class="frcc-launch-tx"><b class="frcc-launch-label">Ask Fierce RC</b><small>Parts, fitment &amp; setup help</small></span></button>' +
+      '<div class="frcc-scrim" hidden></div>' +
+      '<section class="frcc-panel" id="frcc-panel" role="dialog" aria-label="Fierce RC Solutions help chat" hidden>' +
+        '<header class="frcc-head"><span class="frcc-mark" aria-hidden="true">' + ICON.chat + '</span>' +
+        '<div class="frcc-ht"><strong>Ask Fierce RC <i class="frcc-ai">AI</i></strong><span class="frcc-status"><i class="frcc-led" aria-hidden="true"></i><em></em></span></div>' +
+        '<button type="button" class="frcc-ib frcc-reset" aria-label="Start a new chat" title="New chat">' + ICON.reset + '</button>' +
+        '<button type="button" class="frcc-ib frcc-x" aria-label="Close chat">' + ICON.close + '</button></header>' +
+        '<div class="frcc-log" role="log" aria-live="polite" aria-relevant="additions"></div>' +
+        '<div class="frcc-toast" hidden role="status"></div>' +
+        '<form class="frcc-form" autocomplete="off"><label class="frcc-sr" for="frcc-input">Type a part name or a question</label>' +
+        '<div class="frcc-field"><input class="frcc-input" id="frcc-input" type="text" inputmode="text" enterkeyhint="send" maxlength="200" placeholder="Ask about parts, fitment or setup" autocapitalize="off" autocorrect="off" spellcheck="false">' +
+        '<button type="submit" class="frcc-send" aria-label="Send" disabled>' + ICON.send + '</button></div></form>' +
+        '<p class="frcc-foot">AI assistant. It can make mistakes, so check fit in your kit manual before you buy. Help: <a href="tel:' + esc(String(CFG.phone).replace(/\D/g, '')) + '">' + esc(CFG.phone) + '</a></p>' +
+      '</section>';
+    document.body.appendChild(host);
+    els = {
+      root: host, launch: $('.frcc-launch', host), panel: $('.frcc-panel', host), log: $('.frcc-log', host), scrim: $('.frcc-scrim', host),
+      form: $('.frcc-form', host), input: $('.frcc-input', host), send: $('.frcc-send', host), close: $('.frcc-x', host), reset: $('.frcc-reset', host),
+      status: $('.frcc-status em', host), toast: $('.frcc-toast', host), teaser: $('.frcc-teaser', host)
+    };
+    renderStatus();
+    els.launch.addEventListener('click', function () { setOpen(true); });
+    els.teaser.addEventListener('click', function (e) {
+      if (e.target.closest('.frcc-teaser-x')) { hideTeaser(true); return; }
+      setOpen(true);
+    });
+    els.close.addEventListener('click', function () { setOpen(false); });
+    els.scrim.addEventListener('click', function () { setOpen(false); });
+    els.reset.addEventListener('click', resetChat);
+    els.input.addEventListener('input', function () { els.send.disabled = !els.input.value.trim(); });
+    els.form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (busy) return; // keep what they typed until the last answer is done
+      var v = els.input.value;
+      els.input.value = ''; els.send.disabled = true;
+      ask(v);
+    });
+    els.log.addEventListener('click', function (e) {
+      var t = e.target;
+      var chip = t.closest && t.closest('.frcc-chip, .frcc-tile');
+      if (chip && !chip.hasAttribute('data-why')) {
+        if (chip.hasAttribute('data-q')) { if (!busy) ask(chip.getAttribute('data-q')); return; }
+        chipClick(chip.getAttribute('data-chip'), chip.classList.contains('frcc-tile') ? (chip.querySelector('b') || chip).textContent : chip.textContent); return;
+      }
+      var add = t.closest && t.closest('.frcc-add[data-ix]');
+      if (add) { addToCart(CARD_ITEMS[+add.getAttribute('data-ix')], add); return; }
+      var fb = t.closest && t.closest('.frcc-fbb');
+      if (fb) {
+        var box = fb.parentNode, up = fb.getAttribute('data-fb') === 'up';
+        if (up) {
+          sendFeedback('up', box.getAttribute('data-kind'));
+          box.className = 'frcc-fb is-done';
+          box.innerHTML = '<span>Thanks, glad that helped.</span>';
+        } else {
+          box.className = 'frcc-fb is-why';
+          box.innerHTML = '<span>Sorry about that. What was wrong?</span><div class="frcc-why">' + FB_REASONS.map(function (r) { return '<button type="button" class="frcc-chip" data-why="' + r[0] + '">' + esc(r[1]) + '</button>'; }).join('') + '</div>';
+        }
+        showEl(box);
+        return;
+      }
+      var why = t.closest && t.closest('[data-why]');
+      if (why) {
+        var wbox = why.closest('.frcc-fb');
+        sendFeedback('down', wbox.getAttribute('data-kind'), why.getAttribute('data-why'));
+        wbox.className = 'frcc-fb is-done';
+        wbox.innerHTML = '<span>Thanks. That goes to our team so we can fix it. A person can help right now:</span>';
+        wbox.insertAdjacentHTML('afterend', linksHtml(['contact'], true));
+        showEl(wbox.nextElementSibling || wbox);
+        return;
+      }
+      var more = t.closest && t.closest('[data-more]');
+      if (more) {
+        var hid = more.parentNode.querySelector('.frcc-morerows');
+        if (hid) hid.hidden = false;
+        more.parentNode.removeChild(more);
+        return;
+      }
+      var tr = t.closest && t.closest('[data-track]');
+      if (tr) track(tr.getAttribute('data-track'), { item_id: tr.getAttribute('data-sku') || undefined });
+    });
+    els.panel.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
+    root.addEventListener('resize', sizeToViewport);
+    if (root.visualViewport) root.visualViewport.addEventListener('resize', sizeToViewport);
+    setInterval(function () { if (opened) renderStatus(); }, 60000);
+    maybeTeaser();
+  }
+
+  function init(opts) {
+    if (els || typeof document === 'undefined') return api;
+    CFG = Object.assign({}, DEFAULTS, root.FRCCHAT_CONFIG || {}, opts || {});
+    if (CFG.hideOn && CFG.hideOn.test(String(root.location && root.location.pathname || ''))) return api;
+    var go = function () { if (!els) build(); };
+    if (document.body) go(); else document.addEventListener('DOMContentLoaded', go);
+    return api;
+  }
+
+  var api = {
+    init: init,
+    open: function () { if (els) setOpen(true); },
+    close: function () { if (els) setOpen(false); },
+    ask: function (t) { if (els) { if (!opened) setOpen(true); ask(t); } },
+    // for tests
+    route: route, topics: TOPICS, cleanQuery: cleanQuery, topicScores: topicScores, phonesOpen: phonesOpen, openLine: openLine,
+    fmt: fmt, norm: norm, looksLikeCard: looksLikeCard, redact: redact, money: money, MANUAL_LINE: MANUAL_LINE,
+    statusLine: statusLine, parseReply: parseReply, mdHtml: mdHtml, runTool: runTool,
+    parseKitPage: parseKitPage, parseFaq: parseFaq, faqMatches: faqMatches, findKitItem: findKitItem, findVehicles: findVehicles, saleInfo: saleInfo, topicText: topicText,
+    _set: function (o) { var c = {}, k; for (k in CFG) c[k] = CFG[k]; for (k in o) c[k] = o[k]; CFG = c; }
+  };
+
+  if (typeof document !== 'undefined' && !root.FRCCHAT_MANUAL) {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { init(); });
+    else init();
+  }
+  return api;
+});

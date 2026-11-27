@@ -1,0 +1,106 @@
+# Fierce RC chat assistant
+
+An "Ask us" chat on the store with two modes that share one window:
+
+- **Free mode (works today, $0).** Part lookups from the live product list, plus verified answers for shipping, returns, warranty, coupons, payment, tracking, contact and more. Product results are a swipeable carousel with an **Add to cart** button on each part.
+- **AI mode (optional, pay per use).** Typed questions go to Claude, which can search the catalog, read the **kit manual parts lists and your catalog's fitment tags**, and quote the approved policy text. It understands things like "front arms for my MT48 2.0" or "I crashed my truggy, what do I need?". If the AI is off, busy or erroring, the chat quietly falls back to free mode, so it never goes dead.
+
+## What changed on 11/27 (version 3)
+
+- **Look:** rebuilt to match the new store theme. Colors and fonts come from the theme's own variables, so the chat follows Everyday, Black Friday, Cyber Monday and Holiday by itself. No fonts are downloaded.
+- **Parts display:** a short stacked list with "Show more". Nothing slides sideways.
+- **Fitment:** `kit_parts` now reads the kit's own product page (the Replacement Parts and Option Parts tabs), so every kit with those tabs is covered without loading manuals by hand. The three hand-loaded Tekno manuals and the catalog's vehicle tags stay as back-ups.
+- **Setup questions:** new `kit_docs` tool finds the kit's instruction manual and setup sheets (from the kit page) and the answer shows buttons to open them. The AI cannot read the numbers inside the PDFs yet.
+- **Policies:** the built-in answers were rewritten to the Help & FAQ page wording (11/27), with new topics for pre-orders, price match, drop ship and sold-out-during-a-sale. With the AI on, `store_policy` also reads the live Help & FAQ page, so answers follow that page when it changes.
+- **Sales:** when the theme is in a sale skin (Black Friday, Cyber Monday, Holiday) the chat says the sale applies at checkout and that monthly coupon codes are paused. It does not offer codes.
+- **Disclaimer:** always visible under the message box: "AI assistant. It can make mistakes, so check fit in your kit manual before you buy."
+- **Feedback:** thumbs up/down under every answer. Thumbs down asks for a reason. With the Worker on, the question, the answer and the reason are saved (D1 table `chat_feedback` when a database is bound to the Worker as `DB`, otherwise KV, and always the Worker log). No IP address is kept.
+- **Model choice:** `MODEL` is the everyday model. Optional `MODEL_SMART` is used only for setup, tuning and fitment questions.
+- **Site speed:** the loader waits until the page has finished loading and the browser is idle. Download is about 36 KB compressed (script 31 KB, styles 5 KB). The manuals file loads only when the AI first needs it.
+- **Not built yet:** looking up a customer's own order (needs a small read-only feed from the hub), reading setup sheet numbers, coupon nudges by cart total.
+
+## Files
+
+| File | What it is |
+|---|---|
+| `site/frc-chat.js` | The chat window, the free answers, and the AI tool loop |
+| `site/frc-chat.css` | Look and feel (light and dark, phone sheet, desktop panel) |
+| `site/fonts/` | Inter, hosted with the chat so no outside font service is used |
+| `site/manuals.json` | The manual brain, built from `data/manuals/*.txt` |
+| `data/manuals/*.txt` | One text file per kit: its parts list from the manufacturer manual |
+| `scripts/build-manuals.js` | `node scripts/build-manuals.js` rebuilds `manuals.json` |
+| `worker/chat-worker.js` | The AI connection (runs on Cloudflare). Holds the key and the assistant's instructions |
+| `chat-snippet.html` | The small loader pasted into the Shift4Shop Global Footer |
+| `test/chat.test.js`, `test/worker.test.mjs` | `node test/chat.test.js` and `node test/worker.test.mjs` |
+
+Everything in `site/` is published by the existing workflow on every push and every 4 hours.
+
+## Costs
+
+- Free mode: $0.
+- AI mode: Claude Haiku 5.5 is $0.10 per million input tokens and $0.50 per million output tokens (prompts under 100,000 tokens). A typical question is a few thousand tokens, so about **0.1 to 0.3 cents per question, roughly 1 cent per conversation**, about $5 to $15 per 1,000 conversations.
+- This is billed by Anthropic's API (console.anthropic.com), **separate from a Claude subscription** (including the $100 plan). A subscription can't power a website bot.
+- Cloudflare Worker: free tier (100,000 requests a day).
+- Safety nets: set a monthly spend limit in the Anthropic console (suggest $20). The Worker also stops after 2,500 AI calls a day (all visitors) and 60 per visitor per hour. Worst case at the daily cap is about $2 to $3 a day.
+- Quick answers (greetings, short policy questions like "do you ship to Canada", bare part numbers) use free mode even when AI is on, so they cost nothing.
+
+## Turning on AI mode (about 15 minutes, one time)
+
+1. **Anthropic account:** console.anthropic.com, add a card or $10 credit, then Settings, Limits, set a monthly limit. Settings, API Keys, create a key named `frc-chat`. Copy it somewhere safe.
+2. **Cloudflare Worker:** dash.cloudflare.com, Workers & Pages, Create, Worker, name it `frc-chat`, Deploy, then Edit code. Replace everything with the contents of `worker/chat-worker.js` and Deploy.
+3. **Add the key:** the Worker's Settings, Variables and Secrets, Add, type **Secret**, name `ANTHROPIC_API_KEY`, paste the key, Deploy.
+4. **Connect the chat:** copy the Worker's address (it ends in `.workers.dev`) into `chat-snippet.html` where it says `aiUrl: ''`, and update the snippet in the Shift4Shop Global Footer.
+5. **Check:** open the Worker's address in a browser. It should show `{"ok":true,"ready":true}`. Then try the chat on your preview.
+
+Optional: add a KV namespace binding named `KV` to the Worker so the daily and hourly limits are exact across all of Cloudflare's servers.
+
+## Hobby questions ("what's the best shock oil for my 1/10 buggy?")
+
+The assistant answers general RC questions (tuning, setup, gearing, batteries and charging, tires, troubleshooting) from the AI's own hobby knowledge. It leads with a starting point, says what changes it, then shows matching in-stock products from your catalog. Guardrails (set in `worker/chat-worker.js`):
+
+- Products, prices, stock, fit and policy only ever come from your catalog, the manuals and your approved policy text, never from the AI's memory.
+- It frames "best" as a good starting point, never puts down a brand, and says plainly when you don't carry the right thing.
+- Oil and similar numbering differs by brand (Mugen #300, PT 10K, Tekno CST), so it uses the scale printed in your product name.
+- It points to the kit's manual or setup sheet for exact settings, and asks at most one clarifying question.
+- Off-topic chat gets one friendly line steering back to RC.
+
+These answers run a little longer than parts answers, so cost per chat is slightly higher (still about 1 to 2 cents on Haiku). Sonnet gives noticeably better judgment on tuning questions at roughly 20 times the price.
+
+## How the assistant knows what fits
+
+Two sources, used together:
+
+1. **Your catalog's own vehicle tags.** Every part is already tagged with the vehicles it fits (75 vehicles today: all the Tekno models, Team Associated, Mugen, HB Racing, Agama, PR Racing, Sparko). This covers every car you carry parts for, with live price and stock, and it picks up option parts a manual doesn't list (pinions, springs, hop-ups). If a name fits several versions ("EB48"), the assistant asks which one.
+2. **Manuals, the manufacturer's own parts list.** Loaded now: Tekno MT48 2.0, EB48 2.2 and ET48 2.2 (`data/manuals/*.txt`, built into `site/manuals.json`). A part found in a manual is the strongest answer. Parts whose own name says a different model are marked and never presented as a fit.
+
+Check done on 11/6: 99% of the part numbers read from the three manuals exist in your catalog, and the catalog tags agree with the manuals on 87–100% of parts. The rest are items the tags missed (so the manual adds value) or items you don't carry.
+
+Anything the tags alone settle, the assistant still ends with your standard line: "Please use the instruction manual for the kit(s) listed to verify compatibility and no additional items are necessary before purchasing."
+
+To add a kit: send the manual PDF (or its link) and I'll add it, or copy the format of an existing file and run `node scripts/build-manuals.js`. Brands other than Tekno work the same way. Tekno's other public manuals (EB48 2.0, NB48 2.0, NT48 2.0, ET48 2.0 and the older models) can be added the same way.
+
+The parts lists are read from the manuals by an automated pass, so spot-check a few entries when a new one is added.
+
+## Changing what it says
+
+- **Policy answers:** `site/frc-chat.js`, the `TOPICS` list near the top (keys, `text`, `links`, `follow`). The AI quotes this same text, so one edit changes both modes.
+- **How the AI behaves:** the instructions at the top of `worker/chat-worker.js`.
+- **Phone, hours, button position, teaser:** `DEFAULTS` at the top of `site/frc-chat.js`.
+
+Run both test files after any edit.
+
+## Preview first, then go live
+
+1. Paste `chat-snippet.html` into Shift4Shop: Settings, Design, Header & Footer, Global Footer (visual editor off).
+2. Open the store with `?frcchat=on` on the end of the address. The "Ask us" button appears in that browser only. `?frcchat=off` turns it off.
+3. To go live for everyone, change the snippet so it no longer waits for `?frcchat=on`. The search project's `live-snippet.html` shows the pattern, with a `?frcchat=off` emergency switch.
+
+The chat hides itself on checkout and payment pages. Keep your own browsers out of the analytics by opening the store once with `?frcs_owner=1`.
+
+## Privacy
+
+It never asks for personal details. A message that looks like a card number is not shown or kept. The conversation lives in the shopper's browser tab only. In AI mode the question text goes to Anthropic through your Worker (nothing is stored by the Worker). Analytics events carry only the topic or search words, with emails and phone numbers removed: `chat_open`, `chat_topic`, `chat_search`, `chat_no_result`, `chat_ai_answer`, `chat_ai_error`, `chat_feedback`, `add_to_cart`, `chat_call_click`, `chat_product_click`. `chat_no_result` and thumbs-down `chat_feedback` show what to improve next.
+
+## Rollback
+
+Open the store with `?frcchat=off`, or delete the snippet from the Global Footer. To remove everything, delete the files listed above and push.

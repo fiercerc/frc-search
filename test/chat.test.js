@@ -1,0 +1,236 @@
+// Checks for the chat assistant: it sends each kind of question to the right answer, finds parts with the real search,
+// and keeps the store's policy facts in its answers. Run: node test/chat.test.js
+const path = require('path');
+global.window = global;
+require(path.resolve(__dirname, '../data/frc-index.js'));
+const data = global.FRCS_INDEX;
+const S = require('../site/frc-search.js');
+const C = require('../site/frc-chat.js');
+
+let fails = 0, n = 0;
+function ok(cond, msg) { n++; if (!cond) { fails++; console.error('FAIL: ' + msg); } }
+
+// 1. Questions that should get a ready answer.
+const topics = {
+  'how much is shipping': 'shipping',
+  'do you offer free shipping?': 'shipping',
+  'what are your shipping rates': 'shipping',
+  'how long does shipping take': 'delivery',
+  'when will my order ship': 'delivery',
+  'do you ship on saturday': 'delivery',
+  'where is my order': 'tracking',
+  'I have not received my package': 'tracking',
+  'what is the tracking number': 'tracking',
+  'what is your return policy': 'returns',
+  'can I get a refund': 'returns',
+  'does tekin have a warranty': 'warranty',
+  'it arrived damaged': 'warranty',
+  'do you have any coupons': 'coupons',
+  'is there a promo code': 'coupons',
+  'military discount': 'military',
+  'do you give a discount to veterans': 'military',
+  'I can\'t find the part I need': 'special',
+  'do you do special orders': 'special',
+  'when will it be back in stock': 'stock',
+  'do you ship to canada': 'international',
+  'do you ship to alaska': 'international',
+  'do you charge sales tax': 'tax',
+  'do you take paypal': 'payment',
+  'do you take affirm': 'payment',
+  'what are your hours': 'contact',
+  'what is your phone number': 'contact',
+  'can I pick up my order': 'contact',
+  'I need to cancel my order': 'cancel',
+  'wrong address on my order': 'cancel',
+  'do you sell gift cards': 'giftcert',
+  'what brands do you carry': 'brands',
+  'I forgot my password': 'account',
+  'will it fit': 'fitment',
+  'can I talk to a person': 'contact',
+  'thanks, where is my order': 'tracking'
+};
+Object.keys(topics).forEach((q) => {
+  const r = C.route(q);
+  ok(r.kind === 'topic' && r.id === topics[q], `"${q}" should answer topic ${topics[q]}, got ${JSON.stringify(r)}`);
+});
+
+// 2. Small talk.
+[['hi', 'greet'], ['hello there', 'greet'], ['thanks', 'thanks'], ['thank you so much', 'thanks'], ['are you a robot?', 'bot'], ['is this a real person', 'bot'], ['bye', 'bye']].forEach(([q, id]) => {
+  const r = C.route(q);
+  ok(r.kind === 'smalltalk' && r.id === id, `"${q}" should be small talk ${id}, got ${JSON.stringify(r)}`);
+});
+
+// 3. Parts: these go to the search (a policy topic may sit behind as a fallback).
+['EB48 2.2 shock tower', 'tkr6252', 'Hobbywing 3652', 'do you have the tekno nb48 2.2 front shock tower in stock?', 'will the tkr6252 fit my nb48',
+ 'when will the nb48 2.2 kit be back in stock', 'servo'].forEach((q) => {
+  const r = C.route(q);
+  ok(r.kind === 'search', `"${q}" should be a part search, got ${JSON.stringify(r)}`);
+});
+ok(C.route('do you have the tekno nb48 2.2 front shock tower in stock?').ask === true, 'a stock question should be marked as one');
+ok(C.route('when will the nb48 2.2 kit be back in stock').fallback === 'stock', 'a named kit "back in stock" falls back to the stock topic');
+
+// 4. The cleaned-up search text still finds the right parts in the real product list.
+const E = new S.Engine(data);
+global.FRCSearch = { engine: E, search: (q, o) => E.search(q, o) };
+const cq = C.cleanQuery('Do you have the Tekno NB48 2.2 front shock tower in stock?');
+ok(/tekno/.test(cq) && /nb48/.test(cq) && /shock tower/.test(cq) && !/do you|in stock/.test(cq), 'cleanQuery keeps the part words and drops the chat words: ' + cq);
+const r1 = E.search(C.cleanQuery('tkr6252'));
+ok(r1.exactSku && r1.exactSku.s === 'TKR6252', 'tkr6252 finds part TKR6252');
+const r2 = E.search(cq);
+ok(r2.hits.length > 0 && /shock tower/i.test(r2.hits[0].n), 'a shock tower question finds a shock tower first: ' + (r2.hits[0] && r2.hits[0].n));
+const r3 = E.search(C.cleanQuery('Do you carry Hobbywing ESCs?'));
+ok(r3.hits.length > 0, 'a Hobbywing ESC question finds products');
+
+// 5. The store's policy facts must stay in the answers (taken from the store's own pages).
+const text = (id) => C.topics.find((t) => t.id === id).text.join(' ');
+ok(/\$100 or more ship free by ground/.test(text('shipping')) && /lower 48/.test(text('shipping')) && /Canada Post/.test(text('shipping')), 'free ground shipping at $100 or more to the lower 48, Canada Post option');
+ok(/1:00 PM/.test(text('delivery')) && /2 to 4 days/.test(text('delivery')) && /complete order is ready/.test(text('delivery')), 'same-day processing, 1:00 PM cutoff, 2 to 4 days, ships when complete');
+ok(/30 days/.test(text('returns')) && /15%/.test(text('returns')) && /unopened/.test(text('returns')), 'returns: 30 days, up to 15% restocking, unopened');
+ok(/manufacturers handle warranty directly/.test(text('warranty')) && !/\d+ days/.test(text('warranty')), 'warranty: manufacturer first, no day counts quoted from memory');
+ok(/708-737-7615|\{phone\}/.test(text('contact')), 'phone number');
+ok(C.MANUAL_LINE === 'Please use the instruction manual for the kit(s) listed to verify compatibility and no additional items are necessary before purchasing.', 'the approved instruction-manual line is unchanged');
+ok(!/military/i.test(text('coupons')), 'coupon answer does not mention military pricing');
+// every follow-up chip and link points at something real
+const ids = new Set(C.topics.map((t) => t.id));
+C.topics.forEach((t) => (t.follow || []).forEach((f) => ok(ids.has(f), `${t.id} follows up with unknown topic ${f}`)));
+C.topics.forEach((t) => ok(t.chip && t.text.length, `${t.id} has a chip label and text`));
+
+// 6. Phone hours (Central time; daylight time ended Nov 1, 2026).
+ok(C.phonesOpen(new Date('2026-11-02T16:00:00Z')) === true, 'Monday 10:00 AM Central is open');
+ok(C.phonesOpen(new Date('2026-11-02T14:00:00Z')) === true, 'Monday 8:00 AM Central is open');
+ok(C.phonesOpen(new Date('2026-11-02T13:59:00Z')) === false, 'Monday 7:59 AM Central is closed');
+ok(C.phonesOpen(new Date('2026-11-02T22:59:00Z')) === true, 'Monday 4:59 PM Central is open');
+ok(C.phonesOpen(new Date('2026-11-02T23:00:00Z')) === false, 'Monday 5:00 PM Central is closed');
+ok(C.phonesOpen(new Date('2026-11-07T16:00:00Z')) === false, 'Saturday is closed (by appointment)');
+ok(C.phonesOpen(new Date('2026-07-15T14:00:00Z')) === true, 'Wednesday 9:00 AM Central daylight time is open');
+
+// 7. Card numbers are never processed; part numbers are not mistaken for cards.
+ok(C.looksLikeCard('my card is 4111 1111 1111 1111'), 'a card number is caught');
+ok(!C.looksLikeCard('tkr6252'), 'a part number is not a card');
+ok(!C.looksLikeCard('asc91803 and 1234'), 'a short number list is not a card');
+ok(C.redact('call me 708-555-1212 or a@b.com').indexOf('708') < 0, 'redact hides phone numbers and emails');
+
+// 8. Money and text safety.
+ok(C.money(699.99) === '$699.99' && C.money(1234.5) === '$1,234.50', 'money formatting');
+ok(C.fmt('a <b>x</b> **bold** {phone}').indexOf('<b>x') < 0 && /<strong>bold<\/strong>/.test(C.fmt('**bold**')), 'text is escaped, **bold** works');
+
+
+// ---- v2: the AI helper tools, reply parsing, hours line ----
+{
+  const manuals = require('../site/manuals.json');
+  const kit = (input) => C.runTool('kit_parts', input, E, manuals);
+  const k1 = kit({ kit: 'Tekno MT48 2.0', part: 'suspension arms' });
+  ok(k1.vehicle && /MT48 2\.0/.test(k1.vehicle) && k1.manual_on_file === true, 'kit_parts finds the MT48 2.0 kit by a loose name');
+  const skus = k1.parts.map((x) => x.sku);
+  ok(skus.indexOf('TKR9616') >= 0 && skus.indexOf('TKR9430B') >= 0, 'MT48 2.0 arms: front TKR9616 and rear TKR9430B come from the manual list');
+  ok(k1.parts.every((x) => x.in_catalog === true || x.in_catalog === false), 'kit_parts says whether each part is in the catalog');
+  ok(k1.parts.find((x) => x.sku === 'TKR9616').in_stock === true || k1.parts.find((x) => x.sku === 'TKR9616').in_stock === false, 'kit_parts carries live stock');
+  const k2 = kit({ kit: 'mt48-2.0', part: 'wheelie bar' });
+  ok(k2.parts.length === 1 && k2.parts[0].other_model === true, 'a part labelled for another model (MT410) is flagged other_model');
+  const k3 = kit({ kit: 'Traxxas Slash' });
+  ok(k3.error && Array.isArray(k3.known_kits), 'an unknown kit says no manual is on file');
+  const k4 = kit({ kit: 'MT48 2.0', part: 'zzzz nothing' });
+  ok(k4.matched === 0 && Array.isArray(k4.sections), 'no match lists the manual sections instead');
+  const sp = C.runTool('search_parts', { query: 'tkr6252' }, E, manuals);
+  ok(sp.count >= 1 && sp.results[0].sku === 'TKR6252' && typeof sp.results[0].in_stock === 'boolean', 'search_parts returns compact products');
+  ok(!('q' in sp.results[0]) && !('qty' in sp.results[0]), 'search_parts never exposes stock counts');
+  const pol = C.runTool('store_policy', { topic: 'returns' }, E, manuals);
+  ok(/30 days/.test(pol.text.join(' ')), 'store_policy returns the approved returns wording');
+  ok(C.runTool('store_policy', { topic: 'nope' }, E, manuals).error, 'unknown policy topic is an error');
+
+  // Fitment from the catalog's own vehicle tags (any vehicle we carry parts for), not just kits with a manual.
+  {
+    const vk = (input) => C.runTool('kit_parts', input, E, manuals);
+    const b = vk({ kit: 'Team Associated B6.4', part: 'arm' });
+    ok(/B6\.4/.test(b.vehicle) && b.manual_on_file === false, 'a vehicle with no manual is still found from the catalog tags (B6.4)');
+    ok(b.parts.length > 0 && b.parts.every((x) => x.fit === 'catalog_tag' && /arm/i.test(x.name)), 'catalog-tag rows are labelled catalog_tag and match the part words');
+    const amb = vk({ kit: 'eb48' });
+    ok(amb.ambiguous === true && amb.matches.length >= 3 && amb.matches.some((m) => /EB48 2\.2/.test(m)), 'a name that fits several versions asks which one (EB48)');
+    const mb = vk({ kit: 'mbx8', part: 'arm' });
+    ok(mb.vehicle === 'Mugen Seiki MBX8' && Array.isArray(mb.other_matches) && mb.other_matches.length > 0, 'the plain model wins over its ECO / Worlds variants and the others are listed');
+    const eb = vk({ kit: 'EB48 2.2', part: 'suspension arms' });
+    const ebs = eb.parts.map((x) => x.sku);
+    ok(eb.manual_on_file && ebs.indexOf('TKR9284C') >= 0 && ebs.indexOf('TKR9286B') >= 0, 'EB48 2.2 rear TKR9284C and front TKR9286B arms come from its manual');
+    ok(vk({ kit: 'ET48 2.2', part: 'suspension arms' }).parts.map((x) => x.sku).indexOf('TKR9436B') >= 0, 'ET48 2.2 front arms TKR9436B come from its manual');
+    const pin = vk({ kit: 'MT48 2.0', part: 'pinion' });
+    ok(pin.parts.some((x) => x.sku === 'TKR4177' && x.fit === 'catalog_tag') && pin.parts.some((x) => x.fit === 'manual'), 'parts the manual does not list (motor pinions) still come back from the catalog tags, next to the manual rows');
+    const big = vk({ kit: 'MT48 2.0' });
+    ok(big.parts.length === 14 && big.matched > 150 && /Narrow/.test(big.note), 'a broad ask is capped at 14 rows with a note');
+    ok(vk({ kit: 'mt482.0', part: 'arms' }).manual_on_file === true, 'run-together names still find the manual (mt482.0)');
+    const f = C.runTool('search_parts', { query: 'suspension arms', vehicle: 'ET48 2.2' }, E, manuals);
+    const fid = E.veh.indexOf('Tekno RC ET48 2.2');
+    ok(f.vehicle === 'Tekno RC ET48 2.2' && f.count > 0 && f.results.every((r) => (E.items.find((it) => it.s === r.sku).v || []).indexOf(fid) >= 0), 'search_parts with a vehicle only returns parts tagged for that vehicle');
+    const fz = C.runTool('search_parts', { query: 'suspension arms', vehicle: 'Traxxas Slash' }, E, manuals);
+    ok(fz.vehicle_note && fz.count > 0, 'an unknown vehicle leaves the search unfiltered and says so');
+    ok(C.runTool('kit_parts', { kit: 'zzzz' }, E, manuals).error, 'nonsense vehicle names are an error');
+  }
+
+  // ---- Kit pages: the store's own Replacement / Option Parts tabs, manual and setup sheets ----
+  {
+    const page = '<ul><li><a href="#tab-7" class="r-tabs-anchor">Instruction Manual</a></li><li><a href="#tab-8">Setup Sheets</a></li><li><a href="#tab-9">Replacement Parts</a></li><li><a href="#tab-10">Option Parts</a></li></ul>' +
+      '<div id="tab-7" class="r-tabs-panel"><div class="info"><a href="/assets/images/MT48-20-Instructions-REV01.pdf">&#128196; Click for Instruction Manual</a></div></div>' +
+      '<div id="tab-8" class="r-tabs-panel"><div class="info"><div class="frc-setup-sheets"><p>Factory baseline setup</p><a href="/assets/images/FRC-Tekno-MT48-2.0-Factory-Baseline-Setup-Sheet.pdf" target="_blank"><span style="x">&#128221; Tekno Factory Baseline Setup</span><span>Factory baseline</span></a><a href="/assets/images/blank.pdf"><span>Blank Setup Sheet</span></a></div></div></div>' +
+      '<div id="tab-9" class="r-tabs-panel"><div class="frcp" data-feed="1"><table class="frcp-t"><tr data-sku="TKR9616" data-cid="14612" data-in="1"><td class="ph"><img alt="x"></td><td class="pn"><a href="/p">TKR9616</a></td><td class="ds">Suspension Arms (front, 2pcs, MT48 2.0)</td><td class="av">In stock</td></tr>' +
+      '<tr data-sku="TKR9430B" data-cid="1" data-in="0"><td class="pn">TKR9430B</td><td class="ds">Suspension Arms (rear, 2pcs, ET/NT48 2.2)</td></tr><tr data-sku="ZZZ0001" data-cid="2" data-in="0"><td class="ds">Mystery Arms &amp; Pins</td></tr></table></div></div>' +
+      '<div id="tab-10" class="r-tabs-panel"><div class="frcp" data-feed="1"><table class="frcp-t"><tr data-sku="TKR9415" data-cid="3" data-in="1"><td class="ds">Aluminum Arms Option (front)</td></tr></table></div></div><table><tr data-sku="NOPE1"><td class="ds">not a part list</td></tr></table>';
+    const kp = C.parseKitPage(page);
+    ok(kp.replacement.length === 3 && kp.replacement[0].s === 'TKR9616' && kp.replacement[0].q === true && kp.replacement[1].q === false, 'kit page: replacement parts rows are read with their stock flag');
+    ok(kp.option.length === 1 && kp.option[0].s === 'TKR9415', 'kit page: option parts are kept apart from replacement parts, and other tables are ignored');
+    ok(kp.replacement[2].n === 'Mystery Arms & Pins', 'kit page: HTML entities in part names are cleaned');
+    ok(kp.manual === '/assets/images/MT48-20-Instructions-REV01.pdf', 'kit page: instruction manual link found');
+    ok(kp.sheets.length === 2 && kp.sheets[0].title === 'Tekno Factory Baseline Setup' && /Baseline/.test(kp.sheets[0].url), 'kit page: setup sheets listed with clean titles');
+    kp.sku = 'TKR9603'; kp.name = 'Tekno RC MT48 2.0 Kit'; kp.url = '/kit.html';
+    const r = C.runTool('kit_parts', { kit: 'MT48 2.0', part: 'arms' }, E, { kits: {} }, { kit: kp });
+    const by = Object.fromEntries(r.parts.map((x) => [x.sku, x]));
+    ok(by.TKR9616 && by.TKR9616.fit === 'manual' && by.TKR9616.price > 0 && by.TKR9430B.fit === 'manual', 'kit_parts: replacement-tab parts come back as manual fits with live catalog price');
+    ok(by.TKR9415 && by.TKR9415.fit === 'option', 'kit_parts: option-tab parts are labelled option');
+    ok(by.ZZZ0001 && by.ZZZ0001.in_catalog === false && r.parts.indexOf(by.ZZZ0001) > r.parts.indexOf(by.TKR9616), 'kit_parts: parts we do not carry sort last');
+    ok(r.manual_on_file === true && r.docs && r.docs.kit_page === '/kit.html' && r.docs.setup_sheets === 2, 'kit_parts: says a parts list is on file and reports the kit documents');
+    const d = C.runTool('kit_docs', { kit: 'MT48 2.0' }, E, null, { kit: kp });
+    ok(d.kit_sku === 'TKR9603' && d.setup_sheets.length === 2 && d.instruction_manual, 'kit_docs: lists the manual and setup sheets for the kit');
+    ok(C.runTool('kit_docs', { kit: 'MT48 2.0' }, E, null, {}).error, 'kit_docs: says so when a kit page has no documents');
+    const vi = C.findVehicles(E, 'MT48 2.0').pick, kit = C.findKitItem(E, vi);
+    ok(kit && kit.s === 'TKR9603', 'the MT48 2.0 kit product (TKR9603) is found from the vehicle name');
+    ok(C.findKitItem(E, C.findVehicles(E, 'ET48 2.2').pick).s === 'TKR9605', 'the ET48 2.2 kit product is found');
+    ok(C.parseReply('See the sheet.\n[[docs]]').docs === true && C.parseReply('x').docs === false, '[[docs]] marker is read and removed');
+  }
+  // ---- Help & FAQ page wording, and sale mode ----
+  {
+    const faqHtml = '<section id="frcq-coupons"><h2>Coupons</h2><details class="frcq-cpn"><summary>Where do I find coupon codes?</summary><div class="frcq-a"><p>All current codes are on our <a href="/c.html">Discount Coupons</a> page.</p></div></details>' +
+      '<details><summary>Do you price match?</summary><div class="frcq-a"><p>We will consider matching a price from a mainstream store.</p></div></details>' +
+      '<details><summary>How do I track my order?</summary><div class="frcq-a"><p>When your order ships, tracking information is emailed to you.</p></div></details></section>';
+    const faq = C.parseFaq(faqHtml);
+    ok(faq.length === 3 && faq[0].cpn === true && faq[1].cpn === false && /Discount Coupons page/.test(faq[0].a), 'Help page: questions and answers are read, coupon entries are flagged');
+    const p1 = C.runTool('store_policy', { topic: 'pricematch', question: 'do you price match amain' }, E, null, { faq });
+    ok(p1.help_page && /price match/i.test(p1.help_page[0].question), 'store_policy: returns the matching Help page answer');
+    const p2 = C.runTool('store_policy', { question: 'how can I track my order' }, E, null, { faq });
+    ok(!p2.error && /track/i.test(p2.help_page[0].question), 'store_policy: a question alone is enough when the Help page covers it');
+    ok(C.runTool('store_policy', { topic: 'nope' }, E, null, { faq }).error, 'store_policy: unknown topic with nothing on the Help page is an error');
+    ok(C.saleInfo() === null && /every month/.test(C.topicText(C.topics.find((t) => t.id === 'coupons')).join(' ')), 'no sale: coupon answer talks about monthly codes');
+    C._set({ sale: { id: 'blackfriday', name: 'Black Friday Sale' } });
+    const sp = C.runTool('store_policy', { topic: 'coupons', question: 'where are the coupon codes' }, E, null, { faq });
+    ok(/Black Friday Sale/.test(sp.text[0]) && /paused/.test(sp.text[1]) && /no code/.test(sp.text[0]), 'sale on: coupon answer says the sale applies at checkout and codes are paused');
+    ok(sp.sale_now && (!sp.help_page || !sp.help_page.some((h) => /coupon codes/i.test(h.question))), 'sale on: the Help page coupon answers are left out and the AI is told not to offer codes');
+    C._set({ sale: null });
+  }
+  ok(C.route('what shock oil for my b7 on carpet').kind !== 'smalltalk', 'setup questions are not small talk');
+  ok(C.topics.find((t) => t.id === 'setup').soft === true && C.topics.find((t) => t.id === 'fitment').soft === true, 'setup and fitment are soft topics (the AI answers them when it is on)');
+  ok(!/rewards points/.test(text('returns')) && /Add New RMA/.test(text('returns')), 'returns: RMA steps, no rewards points');
+  ok(/Apple Pay/.test(text('payment')) && /affirm\.com\/lenders/.test(text('payment')), 'payment: current list and the Affirm disclosure');
+
+  const pr = C.parseReply('Front is **TKR9616**.\n\n[[show: tkr9616, TKR9430B, TKR9616]]\n[[call]]\n[[link: returns]] [[link: nope]]');
+  ok(pr.skus.join() === 'TKR9616,TKR9430B', 'parseReply collects unique SKUs');
+  ok(pr.call === true && pr.links.join() === 'returns', 'parseReply reads call and known link markers');
+  ok(!/\[\[/.test(pr.body), 'parseReply removes every marker from the text');
+  ok(C.parseReply('x [[show: TKR1001,TKR1002,TKR1003,TKR1004,TKR1005,TKR1006,TKR1007,TKR1008]]').skus.length === 6, 'at most 6 products are shown');
+  const md = C.mdHtml('Hello <b>x</b>\n- one\n- two');
+  ok(!/<b>x/.test(md) && /<ul/.test(md) && /&lt;b&gt;/.test(md), 'mdHtml escapes HTML and builds bullet lists');
+
+  const at = (iso) => C.statusLine(new Date(iso));
+  ok(at('2026-11-05T18:00:00Z').open === true && /5:00 PM/.test(at('2026-11-05T18:00:00Z').text), 'Thursday noon Central: phones open');
+  ok(at('2026-11-05T07:00:00Z').open === false && /opens 8:00 AM Central/.test(at('2026-11-05T07:00:00Z').text) && !/tomorrow|Mon/.test(at('2026-11-05T07:00:00Z').text), 'Thursday 1 AM Central: opens at 8:00 AM today');
+  ok(/tomorrow/.test(at('2026-11-05T23:30:00Z').text), 'Thursday evening: opens tomorrow');
+  ok(/Mon/.test(at('2026-11-07T18:00:00Z').text), 'Saturday: opens Monday');
+}
+console.log(n + ' checks, ' + fails + ' failed');
+process.exit(fails ? 1 : 0);
