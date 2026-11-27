@@ -452,7 +452,7 @@
 
   var STORE_KEY = 'frcc2', AI_KEY = 'frcc2m', TEASE_KEY = 'frcc2t';
   var els = null, history = [], opened = false, busy = false, started = false;
-  var aiMsgs = [], aiFails = 0, aiDown = false, aiDownAt = 0, turnTools = [];
+  var aiMsgs = [], aiFails = 0, aiDown = false, aiDownAt = 0, turnTools = [], lastAsk = '';
   var CARD_ITEMS = [], cartQty = {};
   var SCRIPT_BASE = (function () { try { var s = document.currentScript; return s && s.src ? s.src.replace(/[^\/]*$/, '').replace(/\?.*$/, '') : ''; } catch (e) { return ''; } })() || 'https://fiercerc.github.io/frc-search/';
 
@@ -1122,6 +1122,29 @@
 
   function partWords(s) { return String(s || '').toLowerCase().split(/[^a-z0-9]+/).filter(function (w) { return w.length > 1; }).map(function (w) { return w.replace(/s$/, ''); }); }
   // What the assistant's tools return. Pure data in, plain objects out, so it is easy to test.
+  // Keeps a tuning guide inside a size budget. Topics that match the customer's words come first; the names of the ones left out are
+  // listed so the assistant knows the guide covers them and can ask for them on the next question.
+  var TOOL_MAX = 8800, GUIDE_STOP = { car: 1, buggy: 1, truggy: 1, truck: 1, kit: 1, what: 1, how: 1, the: 1, and: 1, for: 1, with: 1, doe: 1, should: 1, can: 1, you: 1, your: 1, more: 1, les: 1, get: 1, set: 1, setup: 1, need: 1, want: 1, have: 1, that: 1, thi: 1, are: 1, too: 1, much: 1, when: 1 };
+  function fitGuide(tg, ask, budget) {
+    var keys = Object.keys(tg.topics || {}), size = function (o) { return JSON.stringify(o).length; };
+    if (size(tg) <= budget) return tg;
+    var qw = partWords(ask).filter(function (w) { return w.length > 2 && !GUIDE_STOP[w]; });
+    var scored = keys.map(function (k, i) {
+      var kw = partWords(k.replace(/_/g, ' ')), text = String(tg.topics[k]).toLowerCase(), sc = 0;
+      qw.forEach(function (w) { if (kw.indexOf(w) >= 0) sc += 4; else if (text.indexOf(w) >= 0) sc += 1; });
+      return { k: k, i: i, sc: sc };
+    }).sort(function (a, b) { return b.sc - a.sc || a.i - b.i; });
+    var out = { source: tg.source, topics: {}, more_topics: [] };
+    if (tg.caution) out.caution = tg.caution;
+    var room = budget - size(out) - keys.join('", "').length - 220;
+    scored.forEach(function (x) {
+      var cost = x.k.length + String(tg.topics[x.k]).length + 8;
+      if (cost <= room) { out.topics[x.k] = tg.topics[x.k]; room -= cost; } else out.more_topics.push(x.k);
+    });
+    if (out.more_topics.length) out.more_note = 'The guide also covers the topics in more_topics. They were left out for length: say the guide covers them and ask which the customer wants, then call kit_docs again.';
+    else delete out.more_topics;
+    return out;
+  }
   function runTool(name, input, E, manuals, extra) {
     input = input || {}; extra = extra || {};
     if (name === 'search_parts') {
@@ -1167,12 +1190,15 @@
         });
       }
       if (!kd) return { error: 'no kit page with documents found for that name', advice: 'Give general guidance, say the factory setup sheet in the kit manual is the baseline, and offer the phone.' };
-      return { vehicle: kd.name, kit: kd.name, kit_sku: kd.sku, kit_page: kd.url, instruction_manual: kd.manual || null,
+      var res = { vehicle: kd.name, kit: kd.name, kit_sku: kd.sku, kit_page: kd.url, instruction_manual: kd.manual || null,
         setup_sheets: (kd.sheets || []).map(function (x) { return x.title; }),
         factory_setup: fs || undefined,
-        tuning_guide: tg || undefined,
+        tuning_guide: undefined,
         note: fs ? 'factory_setup holds the box-stock numbers from the manufacturer\'s baseline sheet: you may state them, as the factory starting point. You cannot read the other sheets. Add [[docs]] to show buttons for the manual and setup sheets.'
           : 'These are documents the customer can open. You cannot read the numbers inside them. Add [[docs]] to show buttons for the manual and setup sheets.' };
+      // A long guide is cut to the topics that fit the customer's question, so the answer stays inside the size limit.
+      if (tg) res.tuning_guide = fitGuide(tg, extra.ask, TOOL_MAX - 200 - JSON.stringify(res).length);
+      return res;
     }
     if (name === 'kit_parts') {
       var kits = manuals && manuals.kits ? manuals.kits : {}, k = keyOf(input.kit), found = null;
@@ -1242,7 +1268,7 @@
       var pre = Promise.resolve({});
       if ((name === 'kit_parts' || name === 'kit_docs') && E) pre = Promise.all([loadKitPage(E, findVehicles(E, String(input && input.kit || '')).pick, String(input && input.kit || '')), name === 'kit_docs' ? loadSetups() : Promise.resolve(null)]).then(function (r) { if (r[0]) lastKit = r[0]; return { kit: r[0], setups: r[1] }; });
       else if (name === 'store_policy') pre = loadFaq().then(function (f) { return { faq: f }; });
-      var run = function (extra) { try { return runTool(name, input, E, a[1], extra); } catch (e) { return { error: 'tool failed' }; } };
+      var run = function (extra) { extra = extra || {}; extra.ask = lastAsk; try { return runTool(name, input, E, a[1], extra); } catch (e) { return { error: 'tool failed' }; } };
       return pre.then(run, function () { return run({}); });
     });
   }
@@ -1321,7 +1347,7 @@
     var typing = showTyping(function () { }, 1 << 30); // stays until the answer is ready
     busy = true;
     aiMsgs.push({ role: 'user', content: raw });
-    turnTools = [];
+    turnTools = []; lastAsk = String(raw || '');
     var convo = aiMsgs.slice(-10).map(function (m) { return { role: m.role, content: m.content }; });
     var done = false;
     var stop = function () { done = true; if (typing.parentNode) typing.parentNode.removeChild(typing); busy = false; };
@@ -1382,7 +1408,7 @@
           dropLive(); typing.style.display = '';
           status(toolStatus(uses));
           uses.forEach(function (u) { var i = u.input || {}; turnTools.push(u.name + ' ' + String(i.kit || i.query || i.topic || '').slice(0, 40)); });
-          Promise.all(uses.map(function (u) { return runToolAsync(u.name, u.input).then(function (out) { return { type: 'tool_result', tool_use_id: u.id, content: JSON.stringify(out).slice(0, 8800) }; }); }))
+          Promise.all(uses.map(function (u) { return runToolAsync(u.name, u.input).then(function (out) { return { type: 'tool_result', tool_use_id: u.id, content: JSON.stringify(out).slice(0, TOOL_MAX) }; }); }))
             .then(function (results) { convo.push({ role: 'user', content: results }); status('Writing your answer…'); loop(n + 1); }, fail);
           return;
         }
@@ -1662,7 +1688,7 @@
     route: route, topics: TOPICS, cleanQuery: cleanQuery, topicScores: topicScores, phonesOpen: phonesOpen, openLine: openLine,
     fmt: fmt, norm: norm, looksLikeCard: looksLikeCard, redact: redact, money: money, MANUAL_LINE: MANUAL_LINE,
     statusLine: statusLine, parseReply: parseReply, mdHtml: mdHtml, runTool: runTool,
-    parseKitPage: parseKitPage, docsHtml: docsHtml, orderResultHtml: orderResultHtml, trackUrl: trackUrl, parseFaq: parseFaq, faqMatches: faqMatches, findKitItem: findKitItem, findVehicles: findVehicles, saleInfo: saleInfo, topicText: topicText,
+    parseKitPage: parseKitPage, docsHtml: docsHtml, orderResultHtml: orderResultHtml, trackUrl: trackUrl, parseFaq: parseFaq, faqMatches: faqMatches, findKitItem: findKitItem, findVehicles: findVehicles, fitGuide: fitGuide, saleInfo: saleInfo, topicText: topicText,
     _set: function (o) { var c = {}, k; for (k in CFG) c[k] = CFG[k]; for (k in o) c[k] = o[k]; CFG = c; }
   };
 

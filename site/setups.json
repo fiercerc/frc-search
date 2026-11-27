@@ -1,5 +1,5 @@
 {
- "about": "Box-stock numbers read from each manufacturer's own factory setup sheet (the sheets on our kit pages, or the setup sheet page in the kit's manual), 11/27/2026. A starting point only: track, temperature and driving style change it. Units are as printed on each sheet: Tekno shock oil in cSt, Team Associated shock fluid in wt and springs by color; diff oil in cSt (7k = 7,000); lengths in mm. Some springs are used at both ends, so a spring can appear front and rear.",
+ "about": "Box-stock numbers read from each manufacturer's own factory setup sheet (the sheets on our kit pages, or the setup sheet page in the kit's manual), 11/27/2026. A starting point only: track, temperature and driving style change it. Units are as printed on each sheet: Tekno shock oil in cSt, Team Associated shock fluid in wt and springs by color; diff oil in cSt (7k = 7,000); lengths in mm. Some springs are used at both ends, so a spring can appear front and rear. HB Racing sheets print shock oil in wt, springs by color (1/8) or number (1/10), and some camber and toe values without a plus or minus sign: pass those on exactly as printed and say the sheet shows no sign. Mugen oils are Mugen's own numbers (#550 shock oil, #5,000 diff oil).",
  "kits": {
   "TKR9005": {
    "name": "Tekno EB48 2.2",
@@ -821,12 +821,396 @@
     "clutch_bell": "13T"
    },
    "clutch": "shoes 2 composite + 2 aluminum; springs 2 x 0.95 + 2 x 1.0"
+  },
+  "HBS204576": {
+   "name": "HB Racing E8T Evo3 (electric truggy)",
+   "sheet": "HB Racing Standard Set-Up (manual page 33)",
+   "front": {
+    "shock_oil": "35 wt",
+    "piston": "6 x 1.3 mm",
+    "bladder": "Std",
+    "spring": "Gold",
+    "ride_height": "37 mm",
+    "camber": "2 deg (printed without a sign)",
+    "toe": "1 deg (printed without a sign)",
+    "sway_bar": "2.6 mm",
+    "droop": "+6 mm",
+    "shock_length": "114 mm",
+    "caster": "12.5 deg",
+    "shock_tower": "Standard"
+   },
+   "rear": {
+    "shock_oil": "27.5 wt",
+    "piston": "6 x 1.3 mm",
+    "bladder": "Std",
+    "spring": "Orange",
+    "ride_height": "40 mm",
+    "camber": "3 deg (printed without a sign)",
+    "toe": "3 deg",
+    "sway_bar": "2.8 mm",
+    "droop": "+3 mm",
+    "shock_length": "133 mm",
+    "shock_tower": "Standard",
+    "wing": "HB Molded, wing stay High"
+   },
+   "diff_oil": {
+    "front": "7,000",
+    "center": "7,000",
+    "rear": "4,000"
+   },
+   "gearing": {
+    "spur": "50",
+    "pinion": "16",
+    "motor_on_the_sheet": "Performa 2100"
+   }
+  },
+  "HBS204575": {
+   "name": "HB Racing D8T Evo3 (nitro truggy)",
+   "sheet": "HB Racing Standard Set-Up (manual page 37)",
+   "front": {
+    "shock_oil": "35 wt",
+    "piston": "6 x 1.3 mm",
+    "bladder": "Std",
+    "spring": "Gold",
+    "ride_height": "37 mm",
+    "camber": "2 deg (printed without a sign)",
+    "toe": "1 deg (printed without a sign)",
+    "sway_bar": "2.6 mm",
+    "droop": "+6 mm",
+    "shock_length": "114 mm",
+    "caster": "12.5 deg",
+    "shock_tower": "Standard"
+   },
+   "rear": {
+    "shock_oil": "27.5 wt",
+    "piston": "6 x 1.3 mm",
+    "bladder": "Std",
+    "spring": "Orange",
+    "ride_height": "40 mm",
+    "camber": "3 deg (printed without a sign)",
+    "toe": "3 deg",
+    "sway_bar": "2.8 mm",
+    "droop": "+3 mm",
+    "shock_length": "133 mm",
+    "shock_tower": "Standard",
+    "wing": "HB Molded, wing stay High"
+   },
+   "diff_oil": {
+    "front": "7,000",
+    "center": "7,000",
+    "rear": "4,000"
+   },
+   "gearing": {
+    "spur": "50",
+    "clutch_bell": "13"
+   },
+   "clutch": "shoes ALU (aluminum); clutch springs 3 x 1 as printed",
+   "engine_on_the_sheet": "Performa engine, BT4 glow plug, CRF 2143 exhaust"
+  },
+  "HBS204850": {
+   "name": "HB Racing D8 World Spec (nitro buggy)",
+   "sheet": "HB Racing Standard Set-Up (manual page 37)",
+   "front": {
+    "shock_oil": "45 wt",
+    "piston": "5 x 1.5 mm",
+    "bladder": "Std",
+    "spring": "Yellow",
+    "ride_height": "26 mm",
+    "camber": "1.5 deg (printed without a sign)",
+    "toe": "-2 deg",
+    "sway_bar": "2.0 mm",
+    "droop": "0 mm",
+    "caster": "22.5 deg",
+    "shock_tower": "Stock",
+    "arm_caps": "Carbon"
+   },
+   "rear": {
+    "shock_oil": "40 wt",
+    "piston": "5 x 1.6 mm",
+    "bladder": "Std",
+    "spring": "Blue",
+    "ride_height": "28 mm",
+    "camber": "-2 deg",
+    "toe": "3 deg",
+    "sway_bar": "2.4 mm",
+    "droop": "-5 mm",
+    "arm_caps": "Carbon",
+    "wing": "HB Molded, wing stay High"
+   },
+   "diff_oil": {
+    "front": "7,000",
+    "center": "5,000",
+    "rear": "2,000"
+   },
+   "gearing": {
+    "spur": "48",
+    "clutch_bell": "13"
+   },
+   "clutch": "shoes Aluminum; clutch springs 4 x 1.0"
+  },
+  "HBS204855": {
+   "name": "HB Racing E8 World Spec (electric buggy)",
+   "sheet": "HB Racing Standard Set-Up (manual page 33)",
+   "front": {
+    "shock_oil": "45 wt",
+    "piston": "5 x 1.5 mm",
+    "bladder": "Std",
+    "spring": "Gold",
+    "ride_height": "26 mm",
+    "camber": "-2 deg",
+    "toe": "-2 deg",
+    "sway_bar": "2.3 mm",
+    "droop": "0 mm",
+    "shock_stroke": "34 mm",
+    "caster": "22.5 deg",
+    "shock_tower": "World Spec",
+    "arm_caps": "Carbon"
+   },
+   "rear": {
+    "shock_oil": "40 wt",
+    "piston": "5 x 1.6 mm",
+    "bladder": "Std",
+    "spring": "Yellow",
+    "ride_height": "28 mm",
+    "camber": "-2 deg",
+    "toe": "3 deg",
+    "sway_bar": "2.6 mm",
+    "droop": "-5 mm",
+    "shock_stroke": "43 mm",
+    "arm_caps": "Carbon",
+    "wing": "HB Molded, wing stay High"
+   },
+   "diff_oil": {
+    "front": "7,000",
+    "center": "7,000",
+    "rear": "4,000",
+    "note": "the sheet prints these as 7 / 7 / 4 (thousands)"
+   },
+   "gearing": {
+    "spur": "48",
+    "pinion": "16"
+   }
+  },
+  "HBS204900": {
+   "name": "HB Racing D8 RS (nitro buggy)",
+   "sheet": "HB Racing Standard Set-Up (manual page 37)",
+   "front": {
+    "shock_oil": "35 wt",
+    "piston": "6 x 1.3 mm",
+    "bladder": "Std",
+    "spring": "Gold",
+    "ride_height": "24 mm",
+    "camber": "1 deg (printed without a sign)",
+    "toe": "1 deg (printed without a sign)",
+    "sway_bar": "2.2 mm",
+    "droop": "107 mm, measured as shock length",
+    "shock_length": "107 mm",
+    "shock_stroke": "35 mm",
+    "caster": "17.5 deg",
+    "shock_tower": "Std",
+    "arms": "Hard",
+    "arm_caps": "Plastic"
+   },
+   "rear": {
+    "shock_oil": "30 wt",
+    "piston": "6 x 1.3 mm",
+    "bladder": "Std",
+    "spring": "Blue",
+    "ride_height": "26 mm",
+    "camber": "2 deg (printed without a sign)",
+    "toe": "3 deg",
+    "sway_bar": "2.6 mm",
+    "droop": "129 mm, measured as shock length",
+    "shock_length": "129 mm",
+    "shock_stroke": "45 mm",
+    "shock_tower": "Std",
+    "arms": "Hard",
+    "arm_caps": "Plastic",
+    "wing": "HB Molded, wing stay High"
+   },
+   "diff_oil": {
+    "front": "7,000",
+    "center": "5,000",
+    "rear": "2,000",
+    "note": "the sheet prints these as 7 / 5 / 2 (thousands); the manual's diff build steps show #7,000, #5,000 and #2,000"
+   },
+   "gearing": {
+    "spur": "48",
+    "clutch_bell": "13"
+   },
+   "clutch": "shoes Std Alu (standard aluminum); clutch springs 0.9 - 1.0 as printed"
+  },
+  "HBS204240": {
+   "name": "HB Racing D2 Evo (1/10 2WD buggy)",
+   "sheet": "HB Racing Base Set-Up (manual page 30)",
+   "front": {
+    "shock_oil": "50 wt",
+    "piston": "1.6 x 2",
+    "bladder": "Emulsion",
+    "spring": "75",
+    "ride_height": "17 mm",
+    "camber": "-1 deg",
+    "toe": "0 deg",
+    "sway_bar": "none listed",
+    "shock_length": "76 mm",
+    "caster": "27.5 deg total: stock 27.5 deg front arm mount with the 0 deg caster block insert",
+    "shock_tower": "Standard",
+    "arm_caps": "Carbon"
+   },
+   "rear": {
+    "shock_oil": "40 wt",
+    "piston": "1.7 x 2",
+    "bladder": "Emulsion",
+    "spring": "45",
+    "ride_height": "18 mm",
+    "camber": "-1.5 deg",
+    "toe": "3 deg",
+    "sway_bar": "none listed",
+    "shock_length": "91 mm",
+    "shock_tower": "Standard",
+    "arm_caps": "Carbon",
+    "wing_mount": "Low wing",
+    "driveshafts": "CVD, Medium length"
+   },
+   "diff": {
+    "type": "gear diff, internal ratio 2.6:1",
+    "oil": "3K",
+    "height": "second position up from the lowest of four"
+   },
+   "gearing": {
+    "spur": "78",
+    "pinion": "23",
+    "motor_on_the_sheet": "5.5T"
+   },
+   "slipper": "setting 4.8 as printed on the sheet",
+   "battery_position": "5"
+  },
+  "HBS204820": {
+   "name": "HB Racing D4 Evo3 (1/10 4WD buggy)",
+   "sheet": "HB Racing Base Set-Up (manual page 27)",
+   "front": {
+    "shock_oil": "75 (printed under Oil wt.)",
+    "piston": "1.6 x 2",
+    "bladder": "Emulsion",
+    "spring": "75",
+    "ride_height": "15 mm",
+    "camber": "2 deg (printed without a sign)",
+    "toe": "-1 deg",
+    "sway_bar": "1.8 mm",
+    "shock_length": "79 mm",
+    "caster": "12.5 deg (stock)",
+    "driveshafts": "DCJ (stock)",
+    "arm_caps": "Standard"
+   },
+   "rear": {
+    "shock_oil": "50 (printed under Oil wt.)",
+    "piston": "1.7 x 2",
+    "bladder": "Emulsion",
+    "spring": "45",
+    "ride_height": "15 mm",
+    "camber": "2 deg (printed without a sign)",
+    "toe": "3.5 deg (rear/front mount 0.5 mm, rear/rear mount 2.0 mm)",
+    "sway_bar": "1.8 mm",
+    "shock_length": "90 mm",
+    "driveshafts": "Universal (stock)",
+    "arm_caps": "Standard"
+   },
+   "diff_oil": {
+    "front": "30",
+    "center": "200",
+    "rear": "15",
+    "note": "printed as 30 / 200 / 15 (thousands) on the Base Set-Up sheet. The manual's build steps on pages 7 and 8 show the oil for the kit build as #10,000 front, #100,000 center and #10,000 rear. Give both and say which is which."
+   },
+   "gearing": {
+    "note": "the Base Set-Up sheet leaves spur and pinion blank. Final ratio = spur / pinion x 3.3077."
+   },
+   "center_diff_position": "1",
+   "battery_position": "2"
+  },
+  "MUGE2027": {
+   "name": "Mugen Seiki MBX8R (nitro buggy)",
+   "sheet": "Mugen Seiki instruction manual build steps. We have no separate Mugen factory setup sheet on file, so only the oils and shock lengths the manual gives are listed.",
+   "front": {
+    "shock_oil": "#550 (same oil front and rear)",
+    "shock_rod_end_length": "32 mm"
+   },
+   "rear": {
+    "shock_oil": "#550 (same oil front and rear)",
+    "shock_rod_end_length": "40 mm"
+   },
+   "diff_oil": {
+    "front": "#5,000",
+    "center": "#5,000",
+    "rear": "#2,000"
+   },
+   "not_listed": "ride height, camber, toe, pistons, springs and gearing are not given as kit numbers in the manual. Do not guess them: point to the manual and add [[docs]]."
+  },
+  "MUGE2028": {
+   "name": "Mugen Seiki MBX8R ECO (electric buggy)",
+   "sheet": "Mugen Seiki instruction manual build steps. We have no separate Mugen factory setup sheet on file, so only the oils and shock lengths the manual gives are listed.",
+   "front": {
+    "shock_oil": "#550 (same oil front and rear)",
+    "shock_rod_end_length": "32 mm"
+   },
+   "rear": {
+    "shock_oil": "#550 (same oil front and rear)",
+    "shock_rod_end_length": "40 mm"
+   },
+   "diff_oil": {
+    "front": "#5,000",
+    "center": "#5,000",
+    "rear": "#2,000"
+   },
+   "not_listed": "ride height, camber, toe, pistons, springs and gearing are not given as kit numbers in the manual. Do not guess them: point to the manual and add [[docs]].",
+   "gearing": {
+    "spur": "48T center spur in the kit"
+   }
+  },
+  "MUGE2029": {
+   "name": "Mugen Seiki MBX8TR (nitro truggy)",
+   "sheet": "Mugen Seiki instruction manual build steps. We have no separate Mugen factory setup sheet on file, so only the oils and shock lengths the manual gives are listed.",
+   "front": {
+    "shock_oil": "#600 (same oil front and rear)",
+    "shock_rod_end_length": "32 mm"
+   },
+   "rear": {
+    "shock_oil": "#600 (same oil front and rear)",
+    "shock_rod_end_length": "45 mm"
+   },
+   "diff_oil": {
+    "front": "#10,000",
+    "center": "#10,000",
+    "rear": "#7,000"
+   },
+   "not_listed": "ride height, camber, toe, pistons, springs and gearing are not given as kit numbers in the manual. Do not guess them: point to the manual and add [[docs]].",
+   "shared_manual": "Mugen prints one manual for the MBX8TR nitro (E2029) and MBX8TR ECO (E2030); these numbers come from its shared build steps."
+  },
+  "MUGE2030": {
+   "name": "Mugen Seiki MBX8TR ECO (electric truggy)",
+   "sheet": "Mugen Seiki instruction manual build steps. We have no separate Mugen factory setup sheet on file, so only the oils and shock lengths the manual gives are listed.",
+   "front": {
+    "shock_oil": "#600 (same oil front and rear)",
+    "shock_rod_end_length": "32 mm"
+   },
+   "rear": {
+    "shock_oil": "#600 (same oil front and rear)",
+    "shock_rod_end_length": "45 mm"
+   },
+   "diff_oil": {
+    "front": "#10,000",
+    "center": "#10,000",
+    "rear": "#7,000"
+   },
+   "not_listed": "ride height, camber, toe, pistons, springs and gearing are not given as kit numbers in the manual. Do not guess them: point to the manual and add [[docs]].",
+   "shared_manual": "Mugen prints one manual for the MBX8TR nitro (E2029) and MBX8TR ECO (E2030); these numbers come from its shared build steps."
   }
  },
  "held_for_pete": [
-  "Team Associated caster block settings were left out (the tick boxes are hard to read reliably)."
+  "Team Associated caster block settings were left out (the tick boxes are hard to read reliably).",
+  "HB D4 Evo3: the Base Set-Up sheet lists diff oil 30/200/15 while the manual's build steps show #10,000/#100,000/#10,000; both are stored. Its shock oil prints as 75 front and 50 rear under 'Oil wt.'.",
+  "Mugen: no factory setup sheet on file (mugenracing.com blocks reading). Kits carry only the oils and shock lengths from the manual build steps."
  ],
- "checked": "Pete checked the Tekno kits and the twelve Team Associated kits 11/27/2026 and said they look correct. He confirmed the carpet B84 has no center diff (it uses a slipper).",
+ "checked": "Pete checked the Tekno kits and the twelve Team Associated kits 11/27/2026 and said they look correct. He confirmed the carpet B84 has no center diff (it uses a slipper). HB Racing and Mugen were read 11/27/2026 and are waiting for Pete's check.",
  "guides": {
   "tekno": {
    "source": "Tekno's own Setup Information pages (EB48 2.2 instruction manual, pages 27 to 29), put in our words. Part numbers and starting numbers here are for the EB48 2.2.",
@@ -971,6 +1355,198 @@
     "clutch": "The kit's 4-shoe clutch uses two composite shoes (81402) on the green 0.95 mm springs (81366) and two hard aluminum shoes (81375) on the gold 1.0 mm springs (81367), placed so matching shoes sit opposite each other. The short end of each spring goes into the flywheel and the long end into the shoe. Use a small amount of blue threadlock on the crank and keep it out of the bearing. If the clutch bell does not spin freely after assembly, the manual's shimming steps on page 24 say which shim to move.",
     "brake_linkage": "The manual gives a recommended starting position for the brake linkage on page 21: a rear brake gap of 7.75 mm, with the front gap shown beside it. Point the customer to that page for the picture and add [[docs]].",
     "engine_tuning": "This manual covers the clutch, linkage and fuel tank, not carburetor or needle settings. Engine break-in and needle tuning come from the engine maker's own manual."
+   }
+  },
+  "hb_d8": {
+   "source": "HB Racing D8 World Spec and D8 RS instruction manuals (Rear Settings page 22, clutch page 26, throttle linkage page 30), put in our words. Both manuals carry the same pages.",
+   "written_for": [
+    "HBS204850",
+    "HBS204900"
+   ],
+   "topics": {
+    "rear_roll_center": "The rear arm mount pills set the roll center. 3 UP is the highest roll center and 3 DOWN is the lowest. The 1, 2, 3, 4 numbers molded on the pills are only for telling them apart.",
+    "rear_anti_squat": "Anti-squat comes from the height of the C-mount pill against the D-mount pill. Both at the same height gives 2.0 deg. Each step raises or lowers it by 0.5 deg: C lower than D adds anti-squat, C higher than D takes it away. The range is -0.5 deg (C 3 up, D 3 down) to 4.5 deg (C 3 down, D 3 up). Examples: C 1 up with D 1 down is 1.5 deg; C 1 down with D 1 up is 2.5 deg. The full table is on page 22 of the manual.",
+    "rear_toe_in": "Total rear toe-in is the C-mount value plus the D-mount value. C-mount pills: 2 notches out 0.00, 1 notch out -0.25, 1 notch in -0.50, 2 notches in -0.75 deg. D-mount pills: 2 notches out 3.00, 1 notch out 3.25, 1 notch in 3.50, 2 notches in 3.75 deg. Example from the manual: C 2 notches out (0.00) with D 1 notch out (3.25) is 3.25 deg total; C 2 notches in (-0.75) with D 1 notch in (3.50) is 2.75 deg.",
+    "clutch": "The engine is not in the kit. Depending on the engine, add or remove the 5x8x0.5 mm washers until the clutch bell spins smoothly. HB lists a 4-shoe clutch kit (204700) with 0.9 mm (204701) and 1.1 mm (204703) springs as options, and recommends the clutch spring tool (204708). Put air filter oil on the filter foam before running.",
+    "engine_tuning": "This manual covers the clutch, linkage and brakes, not needle settings. Break-in and needle tuning come from the engine maker's own manual.",
+    "throttle_linkage": "From the manual's Throttle Linkage Setup page (page 30). With the radio on, the throttle servo arm sits at neutral, square to the linkage and parallel to the servo case. Neutral: no brake drag, and the carburetor open about 1 mm (0.04 in). Full throttle: pull the trigger all the way and adjust until the carburetor is fully open. Full brake: push the trigger to full brake and try to push the car to check the brakes hold. The front and rear brakes each have their own adjustment dial."
+   }
+  },
+  "hb_e8ws": {
+   "source": "HB Racing E8 World Spec instruction manual (Rear Settings page 22), put in our words.",
+   "written_for": [
+    "HBS204855"
+   ],
+   "topics": {
+    "rear_roll_center": "The rear arm mount pills set the roll center. 3 UP is the highest roll center and 3 DOWN is the lowest. The 1, 2, 3, 4 numbers molded on the pills are only for telling them apart.",
+    "rear_anti_squat": "Anti-squat comes from the height of the C-mount pill against the D-mount pill. Both at the same height gives 2.0 deg. Each step raises or lowers it by 0.5 deg: C lower than D adds anti-squat, C higher than D takes it away. The range is -0.5 deg (C 3 up, D 3 down) to 4.5 deg (C 3 down, D 3 up). Examples: C 1 up with D 1 down is 1.5 deg; C 1 down with D 1 up is 2.5 deg. The full table is on page 22 of the manual.",
+    "rear_toe_in": "Total rear toe-in is the C-mount value plus the D-mount value. C-mount pills: 2 notches out 0.00, 1 notch out -0.25, 1 notch in -0.50, 2 notches in -0.75 deg. D-mount pills: 2 notches out 3.00, 1 notch out 3.25, 1 notch in 3.50, 2 notches in 3.75 deg. Example from the manual: C 2 notches out (0.00) with D 1 notch out (3.25) is 3.25 deg total; C 2 notches in (-0.75) with D 1 notch in (3.50) is 2.75 deg.",
+    "build_tip": "The battery strap posts use M4 flanged lock nuts (Z684). The manual shows running each nut on and off a post once to break it in before final assembly, so it is easier to use at the track."
+   }
+  },
+  "hb_d8t": {
+   "source": "HB Racing D8T Evo3 instruction manual (clutch page 26, engine mount page 27, throttle linkage page 30), put in our words.",
+   "written_for": [
+    "HBS204575"
+   ],
+   "topics": {
+    "clutch": "The engine is not in the kit. Depending on the engine, add or remove the 5x8x0.5 mm washers until the clutch bell spins smoothly. The kit clutch is a 3-shoe type; the manual's picture shows which way the shoes and springs face, so follow it when fitting them.",
+    "gear_mesh": "The engine mount uses cam adjusters to set the mesh. The #1 adjusters (204466) are in the kit; #2 (204467) and #3 (204468) are options. Loose position (notch toward the center of the car) is for new gears and works with the gears in the kit. After 2 to 4 tanks of fuel, once the gears have bedded in, flip the cams to Tight (notch toward the outside of the car). Re-check the mesh after those first tanks so the gears do not strip.",
+    "engine_tuning": "This manual covers the clutch, engine mount, linkage and brakes, not needle settings. Break-in and needle tuning come from the engine maker's own manual.",
+    "throttle_linkage": "From the manual's Throttle Linkage Setup page (page 30). With the radio on, the throttle servo arm sits at neutral, square to the linkage and parallel to the servo case. Neutral: no brake drag, and the carburetor open about 1 mm (0.04 in). Full throttle: pull the trigger all the way and adjust until the carburetor is fully open. Full brake: push the trigger to full brake and try to push the car to check the brakes hold. The front and rear brakes each have their own adjustment dial."
+   }
+  },
+  "hb_d2": {
+   "source": "HB Racing D2 Evo instruction manual (pages 13, 14, 16, 18 and 20), put in our words.",
+   "written_for": [
+    "HBS204240"
+   ],
+   "topics": {
+    "kickup_and_caster": "Total caster is the front arm mount kickup plus the caster block insert. The stock front arm mount (204515) gives 27.5 deg either way round. The optional mount (204798) gives 25 or 30 deg depending on direction. Caster block inserts: 2 dots up +6, 1 dot up +3, no dot 0, 1 dot down -3, 2 dots down -6 deg. Examples: stock 27.5 with a 1 dot up insert is 30.5 deg; the optional mount at 30 with 2 dots down is 24 deg.",
+    "rear_toe_and_anti_squat": "The rear arm mount pills set rear toe and anti-squat. With the center holes in both the C-mount and D-mount the car has 3 deg toe and 1 deg anti-squat. Each mount's pill can add or remove 1 deg of toe and 1 deg of anti-squat, and the two mounts add together. Example from the manual: C-mount +1 toe with D-mount +1 toe and -1 anti-squat gives 5 deg toe and 0 deg anti-squat. The pill tables are on page 16.",
+    "diff_height": "The included diff pill set gives four diff heights, from lower to higher. The dots and the direction of the pills set which one you have; the picture is on page 18.",
+    "slipper_clutch": "Starting point: tighten the slipper nut until the end of the shaft is even with the end of the locknut. After a run, tighten or loosen in 1/8 turn steps until the slip suits the track.",
+    "driveshaft_length": "The rear CVDs can be built Long, Medium or Short by which hole the pin goes in (page 20). The Base Set-Up uses Medium."
+   }
+  },
+  "hb_d4": {
+   "source": "HB Racing D4 Evo3 instruction manual (pages 7, 8 and 20) and its Base Set-Up sheet (page 27), put in our words.",
+   "written_for": [
+    "HBS204820"
+   ],
+   "topics": {
+    "diff_oil": "The build steps show #10,000 in the front and rear diffs and #100,000 in the center diff, and say to fill to the top of the cross shafts. The Base Set-Up sheet on page 27 lists 30 front, 200 center and 15 rear (thousands). Tell the customer both and which is which.",
+    "rear_toe_in": "Rear toe-in comes from the rear arm mount spacing. From the sheet's table, with the rear/front mount at 0.5 mm: rear/rear 0.5 mm is 2.0 deg, 1.0 mm is 2.5 deg, 1.5 mm is 3.0 deg and 2.0 mm is 3.5 deg. The Base Set-Up uses 3.5 deg.",
+    "gear_ratio": "Final gear ratio = spur divided by pinion, times 3.3077 (the internal ratio).",
+    "rear_hub_mount": "The rear hub carrier mount (204803) is not symmetrical. It can be turned around to give optional ball stud positions; the manual shows the stock way round on page 20."
+   }
+  },
+  "mugen_mbx8r": {
+   "source": "Mugen Seiki Racing (MSR) off-road tuning guide, put in our words. It applies to Mugen's off-road cars in general; the starting numbers come from the kit manual. Engine, clutch and care notes are from the MBX8R nitro instruction manual (Engine step, Starting Engine, Troubleshooting Guide and Caution pages).",
+   "written_for": [
+    "MUGE2027"
+   ],
+   "topics": {
+    "before_tuning": "Mugen's kit setup is the place to start and the place to go back to if you get lost. Tires come first: the right tread and compound matter more than any other change, so look at what the fast cars at your track run. A new car, or new outdrives and driveshafts, rolls a lot and is a little loose on throttle; run it 45 to 60 minutes before changing setup. Change one thing at a time.",
+    "ride_height": "Set it before every run on a flat board, with the body on (and a full tank on nitro). Mugen recommends the front 1 to 2 mm lower than the rear.",
+    "front_diff_oil": "Thinner: more off-power steering, less on-power steering; too thin makes the car twitchy. Thicker: smoother off-power steering and more on-power steering; too thick can make the rear loose on throttle.",
+    "center_diff_oil": "Thinner: more on-power traction and more off-power steering, but less acceleration. Thicker: more acceleration, more on-power steering and smoother off-power steering.",
+    "rear_diff_oil": "Thinner: more rotation mid-turn and a looser rear on throttle. Thicker: slightly more off-power steering, smoother mid-turn steering and more rear traction on throttle.",
+    "shock_oil": "Lighter oil: more traction, better in bumps, more responsive. Thicker oil: less traction and slower to change direction, but easier to drive on smooth high-bite tracks. If the temperature moves about 20 degrees, go lighter when it gets colder and thicker when it gets hotter.",
+    "springs": "Stiffer front: more support, less steering. Softer front: more roll, more steering. Stiffer rear: more support but less rear traction on exit. Softer rear: more initial grip and forward traction. High grip: stiffer at both ends for corner speed and stability. Low grip: softer at both ends for grip and bump handling.",
+    "pistons": "Smaller holes (more pack) need LIGHTER oil: slower weight transfer, less responsive, better on big jump landings. Larger holes (less pack) need HEAVIER oil: more weight transfer, more traction, more responsive, better over bumps.",
+    "shock_position": "In on the tower: softer initial damping, less responsive, more forgiving. Out on the tower: more responsive, jumps better, better on technical tracks. In on the arm: softer suspension and more grip. Outer holes on the arm: more stable and easier to drive.",
+    "ackermann": "Forward position: more responsive at first, then smoother on exit. Back position: smoother off-power steering and more on-power steering.",
+    "front_lower_arm": "The lower arm position sets the front roll center. Lower roll center: more overall grip and steering. Higher: more support, less steering. More kick-up: more steering into the turn, more forward traction, better in bumps. Less kick-up: less off-power steering, more on-power steering, less forgiving in bumps.",
+    "front_upper_arm": "Lower: more off-power steering, softer feel, more camber gain, better in bumps (low grip tracks). Higher: smoother off-power steering and more on-power steering (high grip tracks). Further forward: less caster, more steering mid-turn and on exit. Further back: more caster, less on-power steering, better on low-grip bumpy tracks.",
+    "droop": "Mugen calls it rebound stop. Measure with the shocks on the car, from the center of the top shock screw to the center of the bottom shock screw. More front travel: more on-power steering. More rear travel: more off-power steering. More at both ends: lands better and is easier on rough tracks. Too much can make the car traction roll on bumps and ruts mid-turn. Less travel: less grip, and the car slides over small bumps.",
+    "sway_bars": "Thinner front: more off-power steering, less on-power steering. Thicker front: less off-power steering, smoother entry, more on-power steering. Thinner rear: more rear traction, less on-power steering. Thicker rear: more mid-turn stability and more on-power steering. Thicker bars suit fast, high-traction tracks.",
+    "camber": "More negative front camber: less steering, smoother in bumps. Less negative front: more steering. More negative rear: less forward traction, more on-power steering, better in bumps. Less negative rear: more forward traction, but the car can traction roll. Mugen's camber gauge is part MUGB0510.",
+    "rear_camber_link": "Longer link: less roll, more stability and traction. Shorter link: more roll, more steering, better in bumps. Shorter position on the hub: more rotation into the turn, less steering on exit. Link set deeper toward the wheel: more stable on entry, more steering on exit.",
+    "track_width": "Standard wheel hubs suit low grip and dust. +1 or +2 mm hubs give slightly less initial grip but more stability on high grip.",
+    "wheelbase": "Shorter (spacers behind the rear hubs): more on-power traction and off-power steering; good on tight or slick tracks. Longer (spacers in front of the hubs): less off-power steering, more stable, better in bumps, more on-power steering.",
+    "anti_squat": "Less: less off-power steering and less support on throttle. More: more support, more forward traction, and it jumps better.",
+    "brake_bias": "Start at 50% front, 50% rear. Too aggressive under braking: more front brake or less rear. Lazy into the turn and you want more rotation: less front brake or more rear.",
+    "clutch": "Softer clutch springs engage at lower rpm and give a smoother powerband. Stiffer springs engage at higher rpm and add low-end punch, so go stiffer if the engine lacks low-end power. Too stiff and the clutch slips and the car gets hard to drive.",
+    "clutch_break_in": "After new clutch shoes or a new clutch bell: warm the engine to running temperature, set the car on the ground and hold it down firmly, and give half throttle for 2 to 3 seconds. Do that three times.",
+    "starting_the_engine": "From the MBX8R manual. Transmitter on first, then the receiver, and check the carburetor sits at neutral and the steering and throttle move smoothly (if not, check the batteries). Fill the tank with glow fuel made for model engines and close the cap. Heat the glow plug, line the flywheel up with the starter box wheel and push the car down onto it. Raising the throttle trim 2 or 3 clicks helps it start; once it runs, blip the throttle until the idle settles, then put the trim back. Keep all four wheels off the ground on a stand and do not rev to full throttle with the wheels in the air. A new engine has to be broken in by the engine maker's instructions first.",
+    "stopping_the_engine": "At idle, cover the exhaust tip with a rag, or stop the flywheel from under the chassis. The exhaust is hot, so wear a glove.",
+    "engine_wont_start": "Check in this order: fuel in the tank and the carburetor primed; a good glow plug and a charged igniter; fuel line, air filter and muffler not clogged; a flooded engine (take the plug out, clear the fuel, check the plug, try again); idle and needle screws set back to the engine maker's standard starting position; throttle servo at neutral and the linkage adjusted.",
+    "engine_starts_then_stalls": "Check for an empty tank, a clogged fuel line, air filter or muffler, and the idle and needle settings. If it overheated, let it cool completely and open the main needle about 30 degrees before restarting.",
+    "poor_throttle_response": "Readjust the main and slow needles, and check the pressure line from the muffler to the fuel tank is on properly and has no holes.",
+    "after_running": "Do not leave fuel in the tank. Drain the oil out of the muffler, clean off dirt, oil the moving parts and bearings, and put after-run oil in the engine. Always run an oiled air filter; a dirty one can stop the engine starting.",
+    "kit_clutch": "Take up clutch bell play with the 5x8x0.1 mm shims. The clutch shoe springs go on following the picture on the manual's Engine page: build them to the side marked with dots; the manual notes the side without dots gives stronger spring tension.",
+    "build_notes": "Fill each diff only to where the cross shafts sit, not to the top, and retighten the diff case screws after the first run.",
+    "engine_tuning": "Needle starting positions and break-in steps are not in the Mugen manual. They come from the engine maker's own manual."
+   }
+  },
+  "mugen_mbx8r_eco": {
+   "source": "Mugen Seiki Racing (MSR) off-road tuning guide, put in our words. It applies to Mugen's off-road cars in general; the starting numbers come from the kit manual. Running and troubleshooting notes are from the MBX8R ECO instruction manual.",
+   "written_for": [
+    "MUGE2028"
+   ],
+   "topics": {
+    "before_tuning": "Mugen's kit setup is the place to start and the place to go back to if you get lost. Tires come first: the right tread and compound matter more than any other change, so look at what the fast cars at your track run. A new car, or new outdrives and driveshafts, rolls a lot and is a little loose on throttle; run it 45 to 60 minutes before changing setup. Change one thing at a time.",
+    "ride_height": "Set it before every run on a flat board, with the body on (and a full tank on nitro). Mugen recommends the front 1 to 2 mm lower than the rear.",
+    "front_diff_oil": "Thinner: more off-power steering, less on-power steering; too thin makes the car twitchy. Thicker: smoother off-power steering and more on-power steering; too thick can make the rear loose on throttle.",
+    "center_diff_oil": "Thinner: more on-power traction and more off-power steering, but less acceleration. Thicker: more acceleration, more on-power steering and smoother off-power steering.",
+    "rear_diff_oil": "Thinner: more rotation mid-turn and a looser rear on throttle. Thicker: slightly more off-power steering, smoother mid-turn steering and more rear traction on throttle.",
+    "shock_oil": "Lighter oil: more traction, better in bumps, more responsive. Thicker oil: less traction and slower to change direction, but easier to drive on smooth high-bite tracks. If the temperature moves about 20 degrees, go lighter when it gets colder and thicker when it gets hotter.",
+    "springs": "Stiffer front: more support, less steering. Softer front: more roll, more steering. Stiffer rear: more support but less rear traction on exit. Softer rear: more initial grip and forward traction. High grip: stiffer at both ends for corner speed and stability. Low grip: softer at both ends for grip and bump handling.",
+    "pistons": "Smaller holes (more pack) need LIGHTER oil: slower weight transfer, less responsive, better on big jump landings. Larger holes (less pack) need HEAVIER oil: more weight transfer, more traction, more responsive, better over bumps.",
+    "shock_position": "In on the tower: softer initial damping, less responsive, more forgiving. Out on the tower: more responsive, jumps better, better on technical tracks. In on the arm: softer suspension and more grip. Outer holes on the arm: more stable and easier to drive.",
+    "ackermann": "Forward position: more responsive at first, then smoother on exit. Back position: smoother off-power steering and more on-power steering.",
+    "front_lower_arm": "The lower arm position sets the front roll center. Lower roll center: more overall grip and steering. Higher: more support, less steering. More kick-up: more steering into the turn, more forward traction, better in bumps. Less kick-up: less off-power steering, more on-power steering, less forgiving in bumps.",
+    "front_upper_arm": "Lower: more off-power steering, softer feel, more camber gain, better in bumps (low grip tracks). Higher: smoother off-power steering and more on-power steering (high grip tracks). Further forward: less caster, more steering mid-turn and on exit. Further back: more caster, less on-power steering, better on low-grip bumpy tracks.",
+    "droop": "Mugen calls it rebound stop. Measure with the shocks on the car, from the center of the top shock screw to the center of the bottom shock screw. More front travel: more on-power steering. More rear travel: more off-power steering. More at both ends: lands better and is easier on rough tracks. Too much can make the car traction roll on bumps and ruts mid-turn. Less travel: less grip, and the car slides over small bumps.",
+    "sway_bars": "Thinner front: more off-power steering, less on-power steering. Thicker front: less off-power steering, smoother entry, more on-power steering. Thinner rear: more rear traction, less on-power steering. Thicker rear: more mid-turn stability and more on-power steering. Thicker bars suit fast, high-traction tracks.",
+    "camber": "More negative front camber: less steering, smoother in bumps. Less negative front: more steering. More negative rear: less forward traction, more on-power steering, better in bumps. Less negative rear: more forward traction, but the car can traction roll. Mugen's camber gauge is part MUGB0510.",
+    "rear_camber_link": "Longer link: less roll, more stability and traction. Shorter link: more roll, more steering, better in bumps. Shorter position on the hub: more rotation into the turn, less steering on exit. Link set deeper toward the wheel: more stable on entry, more steering on exit.",
+    "track_width": "Standard wheel hubs suit low grip and dust. +1 or +2 mm hubs give slightly less initial grip but more stability on high grip.",
+    "wheelbase": "Shorter (spacers behind the rear hubs): more on-power traction and off-power steering; good on tight or slick tracks. Longer (spacers in front of the hubs): less off-power steering, more stable, better in bumps, more on-power steering.",
+    "anti_squat": "Less: less off-power steering and less support on throttle. More: more support, more forward traction, and it jumps better.",
+    "before_and_after_running": "From the MBX8R ECO manual. Transmitter on first, then the car. With the wheels off the ground, check the motor does not turn at neutral and the steering works. After the run, switch the car off first, then the transmitter, and unplug the battery whenever the car is not in use.",
+    "car_wont_move": "Check the battery is charged, the wiring for a short, then the motor and the speed control, and that nothing in the drivetrain was assembled wrong.",
+    "hard_to_control": "Check transmitter and receiver batteries, the antennas, the servo linkage, and the assembly of the steering and drivetrain.",
+    "build_notes": "Fill each diff only to where the cross shafts sit, not to the top, and retighten the diff case screws after the first run."
+   }
+  },
+  "mugen_mbx8tr": {
+   "source": "Mugen Seiki Racing (MSR) off-road tuning guide, put in our words. It applies to Mugen's off-road cars in general; the starting numbers come from the kit manual.",
+   "written_for": [
+    "MUGE2029"
+   ],
+   "topics": {
+    "before_tuning": "Mugen's kit setup is the place to start and the place to go back to if you get lost. Tires come first: the right tread and compound matter more than any other change, so look at what the fast cars at your track run. A new car, or new outdrives and driveshafts, rolls a lot and is a little loose on throttle; run it 45 to 60 minutes before changing setup. Change one thing at a time.",
+    "ride_height": "Set it before every run on a flat board, with the body on (and a full tank on nitro). Mugen recommends the front 1 to 2 mm lower than the rear.",
+    "front_diff_oil": "Thinner: more off-power steering, less on-power steering; too thin makes the car twitchy. Thicker: smoother off-power steering and more on-power steering; too thick can make the rear loose on throttle.",
+    "center_diff_oil": "Thinner: more on-power traction and more off-power steering, but less acceleration. Thicker: more acceleration, more on-power steering and smoother off-power steering.",
+    "rear_diff_oil": "Thinner: more rotation mid-turn and a looser rear on throttle. Thicker: slightly more off-power steering, smoother mid-turn steering and more rear traction on throttle.",
+    "shock_oil": "Lighter oil: more traction, better in bumps, more responsive. Thicker oil: less traction and slower to change direction, but easier to drive on smooth high-bite tracks. If the temperature moves about 20 degrees, go lighter when it gets colder and thicker when it gets hotter.",
+    "springs": "Stiffer front: more support, less steering. Softer front: more roll, more steering. Stiffer rear: more support but less rear traction on exit. Softer rear: more initial grip and forward traction. High grip: stiffer at both ends for corner speed and stability. Low grip: softer at both ends for grip and bump handling.",
+    "pistons": "Smaller holes (more pack) need LIGHTER oil: slower weight transfer, less responsive, better on big jump landings. Larger holes (less pack) need HEAVIER oil: more weight transfer, more traction, more responsive, better over bumps.",
+    "shock_position": "In on the tower: softer initial damping, less responsive, more forgiving. Out on the tower: more responsive, jumps better, better on technical tracks. In on the arm: softer suspension and more grip. Outer holes on the arm: more stable and easier to drive.",
+    "ackermann": "Forward position: more responsive at first, then smoother on exit. Back position: smoother off-power steering and more on-power steering.",
+    "front_lower_arm": "The lower arm position sets the front roll center. Lower roll center: more overall grip and steering. Higher: more support, less steering. More kick-up: more steering into the turn, more forward traction, better in bumps. Less kick-up: less off-power steering, more on-power steering, less forgiving in bumps.",
+    "front_upper_arm": "Lower: more off-power steering, softer feel, more camber gain, better in bumps (low grip tracks). Higher: smoother off-power steering and more on-power steering (high grip tracks). Further forward: less caster, more steering mid-turn and on exit. Further back: more caster, less on-power steering, better on low-grip bumpy tracks.",
+    "droop": "Mugen calls it rebound stop. Measure with the shocks on the car, from the center of the top shock screw to the center of the bottom shock screw. More front travel: more on-power steering. More rear travel: more off-power steering. More at both ends: lands better and is easier on rough tracks. Too much can make the car traction roll on bumps and ruts mid-turn. Less travel: less grip, and the car slides over small bumps.",
+    "sway_bars": "Thinner front: more off-power steering, less on-power steering. Thicker front: less off-power steering, smoother entry, more on-power steering. Thinner rear: more rear traction, less on-power steering. Thicker rear: more mid-turn stability and more on-power steering. Thicker bars suit fast, high-traction tracks.",
+    "camber": "More negative front camber: less steering, smoother in bumps. Less negative front: more steering. More negative rear: less forward traction, more on-power steering, better in bumps. Less negative rear: more forward traction, but the car can traction roll. Mugen's camber gauge is part MUGB0510.",
+    "rear_camber_link": "Longer link: less roll, more stability and traction. Shorter link: more roll, more steering, better in bumps. Shorter position on the hub: more rotation into the turn, less steering on exit. Link set deeper toward the wheel: more stable on entry, more steering on exit.",
+    "track_width": "Standard wheel hubs suit low grip and dust. +1 or +2 mm hubs give slightly less initial grip but more stability on high grip.",
+    "wheelbase": "Shorter (spacers behind the rear hubs): more on-power traction and off-power steering; good on tight or slick tracks. Longer (spacers in front of the hubs): less off-power steering, more stable, better in bumps, more on-power steering.",
+    "anti_squat": "Less: less off-power steering and less support on throttle. More: more support, more forward traction, and it jumps better.",
+    "brake_bias": "Start at 50% front, 50% rear. Too aggressive under braking: more front brake or less rear. Lazy into the turn and you want more rotation: less front brake or more rear.",
+    "clutch": "Softer clutch springs engage at lower rpm and give a smoother powerband. Stiffer springs engage at higher rpm and add low-end punch, so go stiffer if the engine lacks low-end power. Too stiff and the clutch slips and the car gets hard to drive.",
+    "clutch_break_in": "After new clutch shoes or a new clutch bell: warm the engine to running temperature, set the car on the ground and hold it down firmly, and give half throttle for 2 to 3 seconds. Do that three times.",
+    "engine_tuning": "Needle starting positions and break-in steps come from the engine maker's own manual. The MBX8TR manual has the engine, clutch and linkage steps; add [[docs]]."
+   }
+  },
+  "mugen_mbx8tr_eco": {
+   "source": "Mugen Seiki Racing (MSR) off-road tuning guide, put in our words. It applies to Mugen's off-road cars in general; the starting numbers come from the kit manual.",
+   "written_for": [
+    "MUGE2030"
+   ],
+   "topics": {
+    "before_tuning": "Mugen's kit setup is the place to start and the place to go back to if you get lost. Tires come first: the right tread and compound matter more than any other change, so look at what the fast cars at your track run. A new car, or new outdrives and driveshafts, rolls a lot and is a little loose on throttle; run it 45 to 60 minutes before changing setup. Change one thing at a time.",
+    "ride_height": "Set it before every run on a flat board, with the body on (and a full tank on nitro). Mugen recommends the front 1 to 2 mm lower than the rear.",
+    "front_diff_oil": "Thinner: more off-power steering, less on-power steering; too thin makes the car twitchy. Thicker: smoother off-power steering and more on-power steering; too thick can make the rear loose on throttle.",
+    "center_diff_oil": "Thinner: more on-power traction and more off-power steering, but less acceleration. Thicker: more acceleration, more on-power steering and smoother off-power steering.",
+    "rear_diff_oil": "Thinner: more rotation mid-turn and a looser rear on throttle. Thicker: slightly more off-power steering, smoother mid-turn steering and more rear traction on throttle.",
+    "shock_oil": "Lighter oil: more traction, better in bumps, more responsive. Thicker oil: less traction and slower to change direction, but easier to drive on smooth high-bite tracks. If the temperature moves about 20 degrees, go lighter when it gets colder and thicker when it gets hotter.",
+    "springs": "Stiffer front: more support, less steering. Softer front: more roll, more steering. Stiffer rear: more support but less rear traction on exit. Softer rear: more initial grip and forward traction. High grip: stiffer at both ends for corner speed and stability. Low grip: softer at both ends for grip and bump handling.",
+    "pistons": "Smaller holes (more pack) need LIGHTER oil: slower weight transfer, less responsive, better on big jump landings. Larger holes (less pack) need HEAVIER oil: more weight transfer, more traction, more responsive, better over bumps.",
+    "shock_position": "In on the tower: softer initial damping, less responsive, more forgiving. Out on the tower: more responsive, jumps better, better on technical tracks. In on the arm: softer suspension and more grip. Outer holes on the arm: more stable and easier to drive.",
+    "ackermann": "Forward position: more responsive at first, then smoother on exit. Back position: smoother off-power steering and more on-power steering.",
+    "front_lower_arm": "The lower arm position sets the front roll center. Lower roll center: more overall grip and steering. Higher: more support, less steering. More kick-up: more steering into the turn, more forward traction, better in bumps. Less kick-up: less off-power steering, more on-power steering, less forgiving in bumps.",
+    "front_upper_arm": "Lower: more off-power steering, softer feel, more camber gain, better in bumps (low grip tracks). Higher: smoother off-power steering and more on-power steering (high grip tracks). Further forward: less caster, more steering mid-turn and on exit. Further back: more caster, less on-power steering, better on low-grip bumpy tracks.",
+    "droop": "Mugen calls it rebound stop. Measure with the shocks on the car, from the center of the top shock screw to the center of the bottom shock screw. More front travel: more on-power steering. More rear travel: more off-power steering. More at both ends: lands better and is easier on rough tracks. Too much can make the car traction roll on bumps and ruts mid-turn. Less travel: less grip, and the car slides over small bumps.",
+    "sway_bars": "Thinner front: more off-power steering, less on-power steering. Thicker front: less off-power steering, smoother entry, more on-power steering. Thinner rear: more rear traction, less on-power steering. Thicker rear: more mid-turn stability and more on-power steering. Thicker bars suit fast, high-traction tracks.",
+    "camber": "More negative front camber: less steering, smoother in bumps. Less negative front: more steering. More negative rear: less forward traction, more on-power steering, better in bumps. Less negative rear: more forward traction, but the car can traction roll. Mugen's camber gauge is part MUGB0510.",
+    "rear_camber_link": "Longer link: less roll, more stability and traction. Shorter link: more roll, more steering, better in bumps. Shorter position on the hub: more rotation into the turn, less steering on exit. Link set deeper toward the wheel: more stable on entry, more steering on exit.",
+    "track_width": "Standard wheel hubs suit low grip and dust. +1 or +2 mm hubs give slightly less initial grip but more stability on high grip.",
+    "wheelbase": "Shorter (spacers behind the rear hubs): more on-power traction and off-power steering; good on tight or slick tracks. Longer (spacers in front of the hubs): less off-power steering, more stable, better in bumps, more on-power steering.",
+    "anti_squat": "Less: less off-power steering and less support on throttle. More: more support, more forward traction, and it jumps better."
    }
   }
  }
