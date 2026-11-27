@@ -134,5 +134,13 @@ ok(c2.filter((x) => x === 429).length >= 1, 'the daily cap stops everyone: ' + c
   const b = calls[calls.length - 1].body, sys = b.system[0].text, kd = b.tools.find((t) => t.name === 'kit_docs');
   ok(/Always label each value front or rear, and diff oils as front, center and rear/.test(sys) && /if kit_docs returns factory_setup, answer with those box-stock numbers/.test(sys) && /factory_setup/.test(kd.description), 'factory setup numbers: the instructions and the kit_docs tool both explain them');
 }
+
+{
+  for (const [q, want] of [['whats a good starting camber setting for my eb48 2.2', 'claude-sonnet-5-5'], ['what diff oil comes stock', 'claude-sonnet-5-5'], ['where is my order', 'claude-haiku-5-5'], ['TKR9616', 'claude-haiku-5-5'], ['is TKR9616 in stock', 'claude-haiku-5-5']]) {
+    await post({ messages: [{ role: 'user', content: q }] }, ORIGIN, { ANTHROPIC_API_KEY: 'k', MODEL_SMART: 'claude-sonnet-5-5' }, '9.9.9.' + q.length);
+    ok(calls[calls.length - 1].body.model === want, 'model choice: "' + q + '" goes to ' + want);
+  }
+  ok(/Do not retract, doubt or apologise for an earlier answer/.test(calls[calls.length - 1].body.system[0].text), 'earlier checked answers are not second-guessed');
+}
 console.log(n + ' checks, ' + fails + ' failed');
 process.exit(fails ? 1 : 0);

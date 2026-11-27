@@ -452,7 +452,7 @@
 
   var STORE_KEY = 'frcc2', AI_KEY = 'frcc2m', TEASE_KEY = 'frcc2t';
   var els = null, history = [], opened = false, busy = false, started = false;
-  var aiMsgs = [], aiFails = 0, aiDown = false, aiDownAt = 0;
+  var aiMsgs = [], aiFails = 0, aiDown = false, aiDownAt = 0, turnTools = [];
   var CARD_ITEMS = [], cartQty = {};
   var SCRIPT_BASE = (function () { try { var s = document.currentScript; return s && s.src ? s.src.replace(/[^\/]*$/, '').replace(/\?.*$/, '') : ''; } catch (e) { return ''; } })() || 'https://fiercerc.github.io/frc-search/';
 
@@ -1203,6 +1203,7 @@
     var typing = showTyping(function () { }, 1 << 30); // stays until the answer is ready
     busy = true;
     aiMsgs.push({ role: 'user', content: raw });
+    turnTools = [];
     var convo = aiMsgs.slice(-10).map(function (m) { return { role: m.role, content: m.content }; });
     var done = false;
     var stop = function () { done = true; if (typing.parentNode) typing.parentNode.removeChild(typing); busy = false; };
@@ -1233,6 +1234,7 @@
         if (r.stop_reason === 'tool_use' && uses.length && n < 4) {
           convo.push({ role: 'assistant', content: content });
           status(toolStatus(uses));
+          uses.forEach(function (u) { var i = u.input || {}; turnTools.push(u.name + ' ' + String(i.kit || i.query || i.topic || '').slice(0, 40)); });
           Promise.all(uses.map(function (u) { return runToolAsync(u.name, u.input).then(function (out) { return { type: 'tool_result', tool_use_id: u.id, content: JSON.stringify(out).slice(0, 4800) }; }); }))
             .then(function (results) { convo.push({ role: 'user', content: results }); status('Writing your answer…'); loop(n + 1); }, fail);
           return;
@@ -1256,7 +1258,8 @@
       if (p.docs) html += docsHtml(lastKit);
       html += linksHtml(p.links, p.call);
       addBot(html, [], { a: p.body.slice(0, 600), k: p.skus }, false, { fb: 'ai' });
-      aiMsgs.push({ role: 'assistant', content: (p.body + (p.skus.length ? '\n(Showed parts: ' + p.skus.join(', ') + ')' : '')).slice(0, 1500) });
+      // Later turns only see the text of earlier answers, so note which lookups backed this one. Without it the model doubts its own earlier, checked answer.
+      aiMsgs.push({ role: 'assistant', content: (p.body + (p.skus.length ? '\n(Showed parts: ' + p.skus.join(', ') + ')' : '') + (turnTools.length ? '\n(Checked with tools: ' + turnTools.slice(0, 6).join('; ') + ')' : '')).slice(0, 1500) });
       save();
       track('chat_ai_answer', { parts_shown: items.length });
     });

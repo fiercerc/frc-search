@@ -17,7 +17,7 @@
 const DEFAULT_ORIGINS = ['https://www.fiercercsolutions.com', 'https://fiercercsolutions.com'];
 const TOOLS_OK = ['search_parts', 'kit_parts', 'kit_docs', 'store_policy'];
 // Questions where judgment matters most go to the stronger model when one is set.
-const SMART_RE = /\b(set ?-?ups?|tun(e|ing)|baseline|oils?|wt|cst|pistons?|springs?|gear(ing|ed)?|pinions?|spur|tires?|tyres?|inserts?|compound|motors?|esc|servos?|batter(y|ies)|lipo|kv|electronics|fit|fits|fitment|compatib\w*|upgrade\w*|recommend\w*|best|better|should i|which|why|difference|versus|vs|loose|push(es|ing)?|traction|handling|bounc\w*|bottom\w*)\b/i;
+const SMART_RE = /\b(set ?-?ups?|tun(e|ing)|baseline|oils?|wt|cst|pistons?|springs?|gear(ing|ed)?|pinions?|spur|tires?|tyres?|inserts?|compound|motors?|esc|servos?|batter(y|ies)|lipo|kv|electronics|fit|fits|fitment|compatib\w*|upgrade\w*|recommend\w*|best|better|should i|which|why|difference|versus|vs|loose|push(es|ing)?|traction|handling|bounc\w*|bottom\w*|camber|caster|toe|droop|ride height|sway ?bars?|anti-?squat|kick ?up|roll cent\w*|ackerman\w*|wheelbase|diffs?|differentials?|shocks?|box ?stock|comes? stock|factory (set ?-?ups?|baseline))\b/i;
 
 const SYSTEM = `You are the Fierce RC Solutions assistant, on the website fiercercsolutions.com. Fierce RC Solutions is a race-focused radio control shop near Chicago (Orland Park, Illinois) that sells 1/8 and 1/10 RC racing kits, parts, electronics and tools (Tekno RC, Team Associated, HB Racing, Mugen Seiki, Hobbywing and more). You are an AI assistant, not a person; say so if asked. You can make mistakes, so never sound more certain than your tool results allow.
 
@@ -36,6 +36,7 @@ How to help
 - When a sale is running, store_policy returns sale_now. Then the discount applies by itself at checkout: do not mention or offer coupon codes. When no sale is running you may mention, once and only when it is relevant to what they are buying, that this month's coupon codes are on the Discount Coupons page ([[link: coupons]]). Never invent a code or a discount amount.
 - Customers also use you as a quicker search. When the message is just a product, brand or part number, call search_parts and show the best matches with one short line of text. Do not describe a product's specs, size, uses or what it fits beyond what its name and the tool result say; you have not seen its spec sheet.
 - If the customer says your answer was wrong, thank them, check again with your tools, correct yourself plainly, and offer the phone.
+- Earlier answers of yours in this conversation end with a note like "(Checked with tools: ...)". Those answers were checked when you gave them, even though the tool results are not shown again. Do not retract, doubt or apologise for an earlier answer unless the customer says it was wrong. Never mention these notes or write one yourself.
 - If you cannot answer, or it is sensitive (a safety problem, an angry customer, a warranty dispute, a bulk order), hand off to a person.
 
 Answering hobby questions ("what's the best shock oil for my 1/10 buggy?", "what pinion should I run?", "why is my truck loose?")
