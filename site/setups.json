@@ -1,5 +1,5 @@
 {
- "about": "Box-stock numbers read from the Tekno Factory Baseline Setup sheets on our kit pages (11/27/2026). A starting point only: track, temperature and driving style change it. Shock oil in cSt, diff oil in cSt (7k = 7,000), lengths in mm. Springs are the part numbers printed on the sheet for that end of the car; some Tekno springs are used at both ends (confirmed by Pete 11/27), so a spring can appear front and rear even if its catalog name says one end.",
+ "about": "Box-stock numbers read from Tekno's box-stock setup sheets (the baseline sheets on our kit pages, or the setup sheet page in the kit's manual), 11/27/2026. A starting point only: track, temperature and driving style change it. Shock oil in cSt, diff oil in cSt (7k = 7,000), lengths in mm. Springs are the part numbers printed on the sheet for that end of the car; some Tekno springs are used at both ends (confirmed by Pete 11/27), so a spring can appear front and rear even if its catalog name says one end.",
  "kits": {
   "TKR9005": {
    "name": "Tekno EB48 2.2",
@@ -280,12 +280,127 @@
     "spur": "41",
     "pinion": "left blank on the sheet (depends on the motor)"
    }
+  },
+  "TKR6502": {
+   "name": "Tekno EB410.2",
+   "sheet": "Tekno box-stock setup sheet (instruction manual, page 31)",
+   "front": {
+    "shock_oil": "600 cSt",
+    "piston": "8x1.2",
+    "spring": "TKR6787",
+    "ride_height": "19 mm",
+    "camber": "-2 deg",
+    "caster": "15 deg",
+    "kick_up": "10 deg",
+    "toe": "0.5 deg out",
+    "sway_bar": "1.4 mm",
+    "droop": "78 mm",
+    "shock_stroke": "23 mm",
+    "shock_build": "emulsion, 0% rebound"
+   },
+   "rear": {
+    "shock_oil": "600 cSt",
+    "piston": "8x1.3",
+    "spring": "TKR6793",
+    "ride_height": "20 mm",
+    "camber": "-2 deg",
+    "anti_squat": "2 deg",
+    "toe": "2 deg",
+    "sway_bar": "1.7 mm",
+    "droop": "89 mm",
+    "shock_build": "emulsion, 0% rebound"
+   },
+   "diff_oil": {
+    "front": "15k",
+    "center": "30k",
+    "rear": "10k"
+   },
+   "gearing": {
+    "spur": "81",
+    "pinion": "left blank on the sheet (depends on the motor)"
+   },
+   "notes": "Servo: 180 to 200 oz-in minimum."
+  },
+  "TKR7000": {
+   "name": "Tekno SCT410SL",
+   "sheet": "Tekno box-stock setup sheet (instruction manual, page 30)",
+   "front": {
+    "shock_oil": "400 cSt",
+    "piston": "5x1.1",
+    "spring": "TKR7042",
+    "ride_height": "20 mm",
+    "camber": "-2 deg",
+    "caster": "18 deg",
+    "kick_up": "10 deg",
+    "toe": "2 deg out",
+    "sway_bar": "1.5 mm",
+    "droop": "85 mm",
+    "shock_build": "emulsion, 0% rebound"
+   },
+   "rear": {
+    "shock_oil": "400 cSt",
+    "piston": "5x1.2",
+    "spring": "TKR7247",
+    "ride_height": "20 mm",
+    "camber": "-2 deg",
+    "anti_squat": "1 deg",
+    "toe": "3.5 deg",
+    "sway_bar": "1.5 mm",
+    "droop": "103 mm",
+    "shock_build": "emulsion, 0% rebound"
+   },
+   "diff_oil": {
+    "front": "30k",
+    "center": "30k",
+    "rear": "20k"
+   },
+   "gearing": {
+    "spur": "53",
+    "pinion": "left blank on the sheet (depends on the motor)"
+   },
+   "notes": "Servo: 240 oz-in minimum."
+  },
+  "TKR9501": {
+   "name": "Tekno MT410 2.0",
+   "sheet": "Tekno box-stock setup sheet (instruction manual, page 29)",
+   "front": {
+    "shock_oil": "700 cSt",
+    "piston": "TKR6705E",
+    "spring": "TKR6107",
+    "ride_height": "chassis level",
+    "camber": "-2 deg",
+    "caster_block": "18 deg",
+    "kick_up": "10 deg",
+    "toe": "2 deg out",
+    "sway_bar": "none (N/A on the sheet)",
+    "droop": "98 mm",
+    "shock_build": "emulsion, 0% rebound"
+   },
+   "rear": {
+    "shock_oil": "600 cSt",
+    "piston": "TKR6705E",
+    "spring": "TKR6037",
+    "ride_height": "bones level",
+    "camber": "-2 deg",
+    "anti_squat": "1 deg",
+    "toe": "2.5 deg",
+    "sway_bar": "none (N/A on the sheet)",
+    "droop": "108 mm",
+    "shock_build": "emulsion, 0% rebound"
+   },
+   "diff_oil": {
+    "front": "100k",
+    "center": "100k",
+    "rear": "50k"
+   },
+   "gearing": {
+    "spur": "41",
+    "pinion": "left blank on the sheet (depends on the motor)"
+   }
   }
  },
- "held_for_pete": [
-  "No factory sheet on the kit page yet: EB410.2, SCT410SL, MT410 2.0 (baseline is in the manual)."
- ],
- "checked": "Pete looked over the table 11/27/2026 and said it looks correct.",
+ "held_for_pete": [],
+ "checked": "Pete looked over the first seven kits 11/27/2026 and said they look correct. EB410.2, SCT410SL and MT410 2.0 were added later that day from their manuals and are waiting for his look.",
  "guides": {
   "tekno": {
    "source": "Tekno's own Setup Information pages (EB48 2.2 instruction manual, pages 27 to 29), put in our words. Part numbers and starting numbers here are for the EB48 2.2.",

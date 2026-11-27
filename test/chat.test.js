@@ -197,6 +197,7 @@ ok(C.fmt('a <b>x</b> **bold** {phone}').indexOf('<b>x') < 0 && /<strong>bold<\/s
     ok(Object.values(setups.kits).every((k) => k.front && k.rear && k.front.shock_oil && k.rear.shock_oil && k.diff_oil && k.diff_oil.front && k.diff_oil.center && k.diff_oil.rear), 'setups: every kit has front and rear shock oil and front, center, rear diff oil kept apart');
     ok(setups.kits.TKR9005.front.shock_oil === '500 cSt' && setups.kits.TKR9005.rear.shock_oil === '600 cSt' && setups.kits.TKR9605.diff_oil.front === '10k' && setups.kits.TKR9605.diff_oil.rear === '5k' && setups.kits.TKR9500.front.shock_oil === '700 cSt' && setups.kits.TKR9500.rear.shock_oil === '600 cSt', 'setups: front and rear values match the sheets (EB48 2.2, ET48 2.2, SCT410 2.0)');
     ok(Object.keys(setups.kits).every((k) => E.items.some((it) => it.s === k)), 'setups: every kit number is a real kit in the catalog');
+    ok(Object.keys(setups.kits).length === 10 && setups.kits.TKR6502.diff_oil.front === '15k' && setups.kits.TKR6502.diff_oil.center === '30k' && setups.kits.TKR6502.diff_oil.rear === '10k' && setups.kits.TKR7000.rear.toe === '3.5 deg' && setups.kits.TKR9501.diff_oil.rear === '50k' && setups.kits.TKR9501.front.shock_oil === '700 cSt' && setups.kits.TKR9501.rear.shock_oil === '600 cSt', 'setups: all ten Tekno kits are in, with the three read from their manuals');
     {
       const eb = C.findKitItem(E, null, 'EB48 2.2');
       const g1 = C.runTool('kit_docs', { kit: 'EB48 2.2' }, E, null, { kit: { name: eb.n, sku: eb.s, url: '/x', manual: '/m.pdf', sheets: [] }, setups });
