@@ -586,7 +586,7 @@
       '<div class="frcc-order-out" role="status" aria-live="polite"></div></form>';
   }
   // What the customer sees for one answer from the order feed. Kept apart from the form so it can be checked on its own.
-  function orderResultHtml(d, err) {
+  function orderResultHtml(d, err, now) {
     var ph = '<a href="tel:' + esc(String(CFG.phone).replace(/\D/g, '')) + '">' + esc(CFG.phone) + '</a>';
     if (err === 'busy') return '<p>That is a lot of tries. Please call us at ' + ph + ' and we will look it up for you.</p>';
     if (err) return '<p>The order lookup is not available right now. Your order history is on your <a href="' + esc(LINKS.account[1]) + '">account page</a>, or call ' + ph + '.</p>';
@@ -597,7 +597,10 @@
       body += '<div class="frcc-ship"><span>' + label + '</span>' + (sh.tracking ? (u ? '<a class="frcc-btn" href="' + esc(u) + '" target="_blank" rel="noopener" data-track="chat_tracking_click"><span>Track ' + esc(sh.tracking) + '</span>' + ICON.arrow + '</a>' : '<span class="frcc-trk">Tracking: ' + esc(sh.tracking) + '</span>') : '') + '</div>';
     });
     if (d.status === 'cancelled') return head + '<p>This order was cancelled. Questions? Call ' + ph + '.</p>';
-    if (d.status === 'shipped') return head + (body || '<p>This order is marked shipped.</p>') + '<p>Tracking can take a day to update after the label is made.</p>';
+    // The "tracking can take a day" note only helps for a box that shipped in the last few days.
+    var newest = ships.map(function (x) { return Date.parse(x.shipped + 'T12:00:00Z'); }).filter(function (x) { return x === x; }).sort().pop();
+    var fresh = newest != null && ((now || Date.now()) - newest) < 3 * 86400000;
+    if (d.status === 'shipped') return head + (body || '<p>This order is marked shipped.</p>') + (fresh ? '<p>Tracking can take a day to update after the label is made.</p>' : '');
     if (d.status === 'partial') return head + body + '<p>Part of this order has shipped. The rest ships separately, and each box gets its own tracking email.</p>';
     if (d.status === 'new' || d.status === 'processing') return head + body + (d.pickup ? '<p>This order is marked for pickup. Questions about pickup? Call ' + ph + '.</p>' : '<p>We have your order and it has not shipped yet. You will get a tracking email for each box when it ships.</p>');
     return head + '<p>We found your order, but a person needs to check its status. Call ' + ph + '.</p>';
