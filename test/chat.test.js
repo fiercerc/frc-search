@@ -218,7 +218,9 @@ ok(C.fmt('a <b>x</b> **bold** {phone}').indexOf('<b>x') < 0 && /<strong>bold<\/s
     const sp = C.runTool('store_policy', { topic: 'coupons', question: 'where are the coupon codes' }, E, null, { faq });
     ok(/Black Friday Sale/.test(sp.text[0]) && /paused/.test(sp.text[1]) && /no code/.test(sp.text[0]), 'sale on: coupon answer says the sale applies at checkout and codes are paused');
     ok(sp.sale_now && (!sp.help_page || !sp.help_page.some((h) => /coupon codes/i.test(h.question))), 'sale on: the Help page coupon answers are left out and the AI is told not to offer codes');
+    ok(sp.links.indexOf('coupons') < 0 && sp.links.indexOf('clearance') >= 0, 'sale on: no coupons button (codes are paused), clearance button stays');
     C._set({ sale: null });
+    ok(C.runTool('store_policy', { topic: 'coupons' }, E, null, { faq }).links.indexOf('coupons') >= 0, 'no sale: the coupons button is back');
   }
   ok(C.route('what shock oil for my b7 on carpet').kind !== 'smalltalk', 'setup questions are not small talk');
   ok(C.topics.find((t) => t.id === 'setup').soft === true && C.topics.find((t) => t.id === 'fitment').soft === true, 'setup and fitment are soft topics (the AI answers them when it is on)');

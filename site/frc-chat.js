@@ -630,10 +630,15 @@
       'Monthly coupon codes are paused during the sale and come back when it ends.',
       'Marked-down items are in the Clearance section.'];
   }
+  // During a sale the monthly codes are paused, so the coupons button would point at nothing useful.
+  function topicLinks(t) {
+    var l = t.links || [];
+    return t.id === 'coupons' && saleInfo() ? l.filter(function (k) { return k !== 'coupons'; }) : l;
+  }
   function topicHtml(t) {
     var vars = { open: t.id === 'contact' ? openLine() : '' };
     var paras = topicText(t).filter(function (p) { return !(p === '{open}' && !vars.open); });
-    return bubbles(paras, vars) + linksHtml(t.links, t.call);
+    return bubbles(paras, vars) + linksHtml(topicLinks(t), t.call);
   }
 
   function showTyping(then, ms) {
@@ -1053,7 +1058,7 @@
         var vars = { open: t.id === 'contact' ? openLine() : '' };
         outP.topic = t.id;
         outP.text = topicText(t).filter(function (p) { return !(p === '{open}' && !vars.open); }).map(function (p) { return fmt(p, vars).replace(/<[^>]+>/g, ''); });
-        outP.links = t.links || [];
+        outP.links = topicLinks(t);
       }
       if (help.length) outP.help_page = help;
       if (sale) outP.sale_now = sale.name + ': discounts apply automatically at checkout, no code needed. Monthly coupon codes are paused until the sale ends. Do not offer or mention coupon codes.';
