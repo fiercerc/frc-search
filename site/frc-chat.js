@@ -1089,10 +1089,19 @@
       var vd = E && E.veh ? findVehicles(E, input.kit) : { pick: null, all: [] }, kd = extra.kit;
       if (!kd && vd.pick == null && vd.all.length > 1) return { ambiguous: true, matches: vd.all.slice(0, 8).map(function (i) { return E.veh[i]; }), advice: 'Ask the customer which one, then call again.' };
       var fs = kd && extra.setups && extra.setups.kits ? extra.setups.kits[String(kd.sku || '').toUpperCase()] || null : null;
+      // The manufacturer's own tuning guide (what each adjustment does). Written for one kit; for the brand's other kits it is passed with a caution about part numbers and starting numbers.
+      var tg = null, gd = extra.setups && extra.setups.guides ? extra.setups.guides : null;
+      if (kd && gd) Object.keys(gd).forEach(function (id) {
+        var g = gd[id], sku = String(kd.sku || '').toUpperCase();
+        if (tg || !g || !g.topics) return;
+        if ((g.written_for || []).indexOf(sku) >= 0) tg = { source: g.source, topics: g.topics };
+        else if (g.brand && new RegExp('^' + g.brand + '\\b', 'i').test(String(kd.name || ''))) tg = { source: g.source, caution: 'Written for a different ' + g.brand + ' kit. What each adjustment does still applies; the part numbers and starting numbers do not. Use factory_setup for this kit\'s numbers.', topics: g.topics };
+      });
       if (!kd) return { error: 'no kit page with documents found for that name', advice: 'Give general guidance, say the factory setup sheet in the kit manual is the baseline, and offer the phone.' };
       return { vehicle: kd.name, kit: kd.name, kit_sku: kd.sku, kit_page: kd.url, instruction_manual: kd.manual || null,
         setup_sheets: (kd.sheets || []).map(function (x) { return x.title; }),
         factory_setup: fs || undefined,
+        tuning_guide: tg || undefined,
         note: fs ? 'factory_setup holds the box-stock numbers from the manufacturer\'s baseline sheet: you may state them, as the factory starting point. You cannot read the other sheets. Add [[docs]] to show buttons for the manual and setup sheets.'
           : 'These are documents the customer can open. You cannot read the numbers inside them. Add [[docs]] to show buttons for the manual and setup sheets.' };
     }
@@ -1235,7 +1244,7 @@
           convo.push({ role: 'assistant', content: content });
           status(toolStatus(uses));
           uses.forEach(function (u) { var i = u.input || {}; turnTools.push(u.name + ' ' + String(i.kit || i.query || i.topic || '').slice(0, 40)); });
-          Promise.all(uses.map(function (u) { return runToolAsync(u.name, u.input).then(function (out) { return { type: 'tool_result', tool_use_id: u.id, content: JSON.stringify(out).slice(0, 4800) }; }); }))
+          Promise.all(uses.map(function (u) { return runToolAsync(u.name, u.input).then(function (out) { return { type: 'tool_result', tool_use_id: u.id, content: JSON.stringify(out).slice(0, 8800) }; }); }))
             .then(function (results) { convo.push({ role: 'user', content: results }); status('Writing your answer…'); loop(n + 1); }, fail);
           return;
         }

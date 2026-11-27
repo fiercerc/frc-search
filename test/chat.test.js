@@ -197,6 +197,13 @@ ok(C.fmt('a <b>x</b> **bold** {phone}').indexOf('<b>x') < 0 && /<strong>bold<\/s
     ok(Object.values(setups.kits).every((k) => k.front && k.rear && k.front.shock_oil && k.rear.shock_oil && k.diff_oil && k.diff_oil.front && k.diff_oil.center && k.diff_oil.rear), 'setups: every kit has front and rear shock oil and front, center, rear diff oil kept apart');
     ok(setups.kits.TKR9005.front.shock_oil === '500 cSt' && setups.kits.TKR9005.rear.shock_oil === '600 cSt' && setups.kits.TKR9605.diff_oil.front === '10k' && setups.kits.TKR9605.diff_oil.rear === '5k' && setups.kits.TKR9500.front.shock_oil === '700 cSt' && setups.kits.TKR9500.rear.shock_oil === '600 cSt', 'setups: front and rear values match the sheets (EB48 2.2, ET48 2.2, SCT410 2.0)');
     ok(Object.keys(setups.kits).every((k) => E.items.some((it) => it.s === k)), 'setups: every kit number is a real kit in the catalog');
+    {
+      const eb = C.findKitItem(E, null, 'EB48 2.2');
+      const g1 = C.runTool('kit_docs', { kit: 'EB48 2.2' }, E, null, { kit: { name: eb.n, sku: eb.s, url: '/x', manual: '/m.pdf', sheets: [] }, setups });
+      ok(g1.tuning_guide && /115\.5 mm front and 125 mm rear/.test(g1.tuning_guide.topics.droop) && !g1.tuning_guide.caution && g1.factory_setup.front.droop === '+4 mm', 'tuning guide: the EB48 2.2 gets Tekno\'s guide, with droop, and no caution');
+      ok(d2.tuning_guide && /part numbers and starting numbers do not/.test(d2.tuning_guide.caution), 'tuning guide: another Tekno kit gets it with a caution about part numbers and starting numbers');
+      ok(JSON.stringify(g1).length < 8800, 'kit_docs answer with setup and guide fits in one tool result (' + JSON.stringify(g1).length + ' chars)');
+    }
     const vi = C.findVehicles(E, 'MT48 2.0').pick, kit = C.findKitItem(E, vi, '');
     ok(kit && kit.s === 'TKR9603', 'the MT48 2.0 kit product (TKR9603) is found from the catalog vehicle name');
     const kitOf = (txt) => { const k = C.findKitItem(E, C.findVehicles(E, txt).pick, txt); return k ? k.s : null; };

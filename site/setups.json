@@ -285,5 +285,36 @@
  "held_for_pete": [
   "No factory sheet on the kit page yet: EB410.2, SCT410SL, MT410 2.0 (baseline is in the manual)."
  ],
- "checked": "Pete looked over the table 11/27/2026 and said it looks correct."
+ "checked": "Pete looked over the table 11/27/2026 and said it looks correct.",
+ "guides": {
+  "tekno": {
+   "source": "Tekno's own Setup Information pages (EB48 2.2 instruction manual, pages 27 to 29), put in our words. Part numbers and starting numbers here are for the EB48 2.2.",
+   "written_for": [
+    "TKR9005"
+   ],
+   "brand": "Tekno",
+   "topics": {
+    "before_tuning": "First make sure the car is mechanically right: suspension moves freely, nothing bent, worn or binding. Then sort out tires before any other change; no setup fixes the wrong tires.",
+    "ride_height": "Set it first, with the car ready to run. Measure on the flat part of the chassis (front: before the kick-up) after pushing the suspension down and letting it settle. Adjust with the shock spring collars. Tekno's starting point: 23 mm front, 25 mm rear.",
+    "camber": "Sets side-to-side grip. More negative camber front and rear makes the car rotate quicker in corners; less negative makes it easier to drive but gives up some steering. Set it at ride height. A big front camber change moves front toe, so re-check toe. Tekno's starting range: 1 to 2 degrees negative front, 1.5 to 2.5 degrees negative rear.",
+    "front_toe": "Always run some toe-out. More toe-out gives more off-power steering and less on-power steering; less toe-out does the opposite. Set at ride height with the steering links, then re-check camber. Tekno's starting point: about 0.5 to 1 degree out per side.",
+    "droop": "Droop is how far the suspension hangs down. Measure between the shock mounting points with the car on a stand and the arms hanging; set it with the droop screws in the arms. Left and right must match; front and rear can differ. It affects braking, acceleration, jumping, traction and bump handling. Tekno's starting point: 115.5 mm front and 125 mm rear, or with a block-style droop gauge +4 mm front and -4 mm rear.",
+    "ackermann": "More Ackermann gives more toe-out at full lock: smoother, less total steering, better on fast flowing tracks. Less Ackermann feels more direct with more steering, better on slower tight tracks. Tekno's starting point: forward hole on the bellcrank plate and the F plate on the spindle.",
+    "bump_steer": "Changed with washers under the steering ball stud on the spindle. Re-check it after changing camber link positions, front arm pills or spacers, or Ackermann. Tekno's starting point: zero bump steer or slight bump-out.",
+    "front_diff_oil": "Changes overall steering response. Thinner gives more off-power steering but can make the car twitchy; thicker gives more on-power steering and stability. Tekno recommends 7k.",
+    "center_diff_oil": "Changes front-to-rear drive balance. Thicker reduces off-power steering and on-power rear traction but adds on-power steering and acceleration when grip is there; thinner does the opposite. Tekno recommends 5k.",
+    "rear_diff_oil": "Thinner adds off-power steering and takes away traction into the corner, and it reduces on-power steering while adding traction out of the corner. Thicker does the opposite. Too thin or too thick makes the car inconsistent. Tekno recommends 5k.",
+    "diff_parts": "Gears: TKR9150B is the coarser gear, resists diffing out and works with lighter oil; Tekno recommends it for most conditions. TKR9150 is finer and smoother and suits heavier oil. O-rings: the tighter TKR5144B acts like thicker oil (high grip or rough tracks); the looser TKR5144 acts like thinner oil (low grip) and is used less. Shims: TKR9145 acts like the tighter o-ring, TKR5145B like the looser one. Cases: TKR9115C with TKR1261 turns in more freely than TKR9115B and stays more consistent over long nitro mains.",
+    "wheelbase": "Shorter at the rear: more steering into the turn and off power, less out of the turn and on power. Longer does the opposite. Longer suits open or bumpy tracks; shorter suits tight technical tracks.",
+    "rear_hubs": "Lower axle height (higher pin position): more roll and rear traction, slower direction change, more forgiving on power and under braking; common on US tracks. Higher axle height: less roll and usually less on-power rear traction, quicker direction change, more stable under acceleration; common on European tracks. Move the camber link on the hub the same way to keep the pin-to-link distance, and re-check up-travel and droop.",
+    "front_axle_height": "0 to +1 with TKR9141, -1 to -2 with TKR9141B, changed with the kingpin sleeves and pins (same color sleeve and pins together). Lower front axle: more steering, typical on loose low-grip tracks. Higher: less steering, typical on high grip, and it helps stop the car flipping in turns on very bumpy tracks.",
+    "rear_axles": "TKR9287 (longer stub axle, shorter driveshaft): more forward drive and on-power rear grip, less off-power rear grip and braking stability; Tekno recommends it for most tracks. TKR9087 (shorter stub axle, longer driveshaft): the opposite; only for slower, bumpier tracks.",
+    "c_block_screws": "Screws in: less torsional flex and more rear grip on power. Screws out: more flex and more rear grip off power. Tekno says in is better in almost all cases.",
+    "pistons_and_oil": "Smaller piston holes suit smoother tracks with big jumps; larger holes suit rougher tracks with fewer jumps. Smaller holes usually pair with thinner oil. Temperature matters: a change of about 10 F (5 C) can call for a different oil.",
+    "springs": "Softer springs add traction through turns by allowing more roll, slow the car's response and can be better in bumps. Stiffer springs add corner speed when grip is there and jump and land better. Most drivers only change springs for very different track conditions.",
+    "sway_bars": "A thicker bar reduces roll. More roll means more grip, less roll less grip. The front bar mostly changes off-power steering at corner entry; the rear bar mostly changes on-power steering and stability mid-corner and at exit. Deadband bushings: more deadband (larger bushing) for rough tracks, less for smooth; usually 0.3 to 0.6 mm larger than the bar.",
+    "radio": "A lot can be tuned from the radio first. Set steering end points for full lock on the ground without straining the servo. If the car hits pipes or loses traction on exit, lower dual rate. Expo: start around -10 percent, more negative if it is twitchy around center. Servo speed: start around -10. Brakes: dual rate at 80 percent, then set the end point so full brake just holds the car on the bench, and fine-tune on the track."
+   }
+  }
+ }
 }
