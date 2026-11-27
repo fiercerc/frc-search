@@ -212,7 +212,10 @@ ok(C.fmt('a <b>x</b> **bold** {phone}').indexOf('<b>x') < 0 && /<strong>bold<\/s
       const mk = (sku, name) => C.runTool('kit_docs', { kit: name }, { items: [{ s: sku, n: name + ' Team Kit', p: 400, u: 'k.html' }], veh: [] }, null, { kit: { name: name + ' Team Kit', sku, url: '/x', manual: '/m.pdf', sheets: [] }, setups });
       const b841 = mk('ASC90058', 'Team Associated RC10B84.1'), t84 = mk('ASC90057', 'Team Associated RC10T84'), b71 = mk('ASC90046', 'Team Associated RC10B7.1');
       ok(b841.tuning_guide && /kick-up 10 degrees/.test(b841.tuning_guide.topics.front_standard_position) && !b841.tuning_guide.caution && b841.factory_setup.front.shock_fluid === '42.5wt', 'tuning guide: the B84.1 gets Team Associated\'s pill insert page with its factory setup');
-      ok(t84.tuning_guide && t84.tuning_guide.caution && !b71.tuning_guide && b71.factory_setup.rear.camber === '-2 deg', 'tuning guide: the T84 gets it with a caution; the 2WD B7.1 does not get the 4WD pill page');
+      ok(t84.tuning_guide && t84.tuning_guide.caution && !b71.tuning_guide.topics.front_standard_position && b71.factory_setup.rear.camber === '-2 deg', 'tuning guide: the T84 gets it with a caution; the 2WD B7.1 does not get the 4WD front pill page');
+      const t7g = mk('ASC70005', 'Team Associated RC10T7'), b71d = mk('ASC90047', 'Team Associated RC10B7.1D'), sc7 = mk('ASC70010', 'Team Associated RC10SC7');
+      ok(/17\.5: 29\/72 \(6\.45:1\)/.test(b71.tuning_guide.topics.gearing) && !b71.tuning_guide.caution && /17\.5 Reedy S-Plus: 27\/81 \(7\.80:1\)/.test(t7g.tuning_guide.topics.gearing) && !t7g.tuning_guide.topics.caster, 'tuning guide: the B7.1 and T7 each get their own gear ratio chart');
+      ok(b71d.tuning_guide && b71d.tuning_guide.caution && !sc7.tuning_guide, 'tuning guide: the B7.1D gets the B7.1 pages with a caution; the SC7 gets nothing until its own manual is read');
       ok(/Tekno/.test(g1.tuning_guide.source) && !g1.tuning_guide.topics.arm_mount_inserts && /Team Associated/.test(b841.tuning_guide.source) && !b841.tuning_guide.topics.droop, 'tuning guide: Tekno and Team Associated guides never mix');
       ok(JSON.stringify(g1).length < 8800, 'kit_docs answer with setup and guide fits in one tool result (' + JSON.stringify(g1).length + ' chars)');
     }

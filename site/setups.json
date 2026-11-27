@@ -876,6 +876,39 @@
     "rear_toe": "More angle is more toe-in, less angle is less toe-in. The chart moves in 1 degree steps from the standard 3 degrees.",
     "which_pill_goes_where": "The exact insert position for each value is a picture chart on page 23 of the manual. Point the customer to that page and add [[docs]] so they can open the manual; do not describe insert positions from memory."
    }
+  },
+  "ae_b7": {
+   "source": "Team Associated's Tuning Tips pages (RC10B7.1 instruction manual, pages 22 and 23), put in our words.",
+   "written_for": [
+    "ASC90046"
+   ],
+   "like": "^Team Associated RC10B7",
+   "topics": {
+    "gear_mesh": "You should be able to rock the spur gear back and forth in the pinion's teeth without the pinion moving. If it is tight, loosen the motor screws, move the motor away a little and try again. A mesh that is too tight or too loose costs power and damages the gear teeth.",
+    "diff_height": "Diff height tunes the car for grip level. High grip with a low ride height: a higher diff height is the better choice. Lower grip with a higher ride height: a lower diff height is better.",
+    "gearing": "Team Associated's starting gear ratios for the B7 (internal ratio 2.60:1), as motor: pinion/spur (final drive). 21.5 Reedy S-Plus: 33/72 (5.67:1). 17.5: 29/72 (6.45:1). 13.5: 27/75 (7.22:1); the 75T spur, part 92294, is not in the kit. 10.5 Reedy 540-M4: 24/78 (8.45:1). 9.5: 23/78 (8.82:1). 8.5: 22/78 (9.22:1). 7.5: 21/78 (9.65:1). 6.5: 20/78 (10.14:1). Ratios vary with motor brand, wind and speed control, so check the motor and speed control maker's advice too.",
+    "slipper_clutch": "Base setting from the build: turn the nut until the end of the top shaft is even with the outside of the nut. At the track, tighten or loosen in 1/8 turn steps until you hear a faint slip for 1 to 2 feet on takeoff. Another check: hold both rear tires and give short bursts of throttle; set right, the front tires lift slightly.",
+    "caster": "The kit has three caster block inserts: 0, 2.5 and +5 degrees. Total caster is the kick-up angle plus the caster block angle; the manual gives the standard total as 30 degrees (25 kick-up plus the +5 insert). For less steering into the corner and more on the way out, try the 0 degree insert.",
+    "front_camber": "Negative camber means the tire leans in at the top. A good starting point is -1 degree. Positive camber is not recommended. A camber gauge sets it more accurately.",
+    "rear_camber": "A good starting point is -1 degree. A small amount of positive camber tends to help straight-line acceleration on loose tracks.",
+    "rear_arm_mount_inserts": "The aluminum rear arm mounts take eccentric pill inserts (part 92014) for fine changes to anti-squat, toe, pin height and pin width. Standard position (C and D mounts): toe 3 degrees, anti-squat 2 degrees, roll center +0, pivot width +0. The center-dot hole is 0; the other holes move the pin 0.5 degree (0.35 mm) or 1.0 degree (0.7 mm).",
+    "pin_width": "More distance is a wider pivot, less is narrower. Steps: +1.4, +0.7, 0, -0.7, -1.4 mm. For -1.4 mm pin width use 67mm CVA driveshafts.",
+    "pin_height_roll_center": "A higher pin gives a higher roll center, a lower pin a lower one. Steps: +0.7, +0.35, 0, -0.35, -0.7 mm.",
+    "anti_squat_and_toe": "More angle is more anti-squat; more angle is more toe-in. Both charts move in 1 degree steps from the standard 2 degrees anti-squat and 3 degrees toe.",
+    "which_pill_goes_where": "The exact insert position for each value is a picture chart on page 22 of the manual. Point the customer to that page and add [[docs]]; do not describe insert positions from memory.",
+    "for_beginners": "Get around the track consistently before changing the setup. Then change ONE thing at a time and test it. Faster lap: write it on the setup sheet. Slower: go back and try something else. Keep the suspension clean and moving freely, because binding causes poor and inconsistent handling."
+   }
+  },
+  "ae_t7": {
+   "source": "Team Associated's Tuning Tips page (RC10T7 instruction manual, page 23), put in our words. Only the gearing, gear mesh and diff height parts have been read in so far.",
+   "written_for": [
+    "ASC70005"
+   ],
+   "topics": {
+    "gear_mesh": "You should be able to rock the spur gear back and forth in the pinion's teeth without the pinion moving. If it is tight, loosen the motor screws, move the motor away a little and try again. A mesh that is too tight or too loose costs power and damages the gear teeth.",
+    "diff_height": "Diff height tunes the car for grip level. High grip with a low ride height: a higher diff height is the better choice. Lower grip with a higher ride height: a lower diff height is better.",
+    "gearing": "Team Associated's starting gear ratios for the T7 (internal ratio 2.60:1), as motor: pinion/spur (final drive). 17.5 Reedy S-Plus: 27/81 (7.80:1). 13.5: 24/78 (8.45:1); the 78T spur is not in the kit. 10.5 Reedy 540-M4: 24/81 (8.78:1). 9.5: 23/81 (9.16:1). 8.5: 22/81 (9.57:1). 7.5: 21/81 (10.03:1). 6.5: 20/81 (10.53:1). Ratios vary with motor brand, wind and speed control, so check the motor and speed control maker's advice too."
+   }
   }
  }
 }
