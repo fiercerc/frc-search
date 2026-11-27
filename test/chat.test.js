@@ -193,7 +193,9 @@ ok(C.fmt('a <b>x</b> **bold** {phone}').indexOf('<b>x') < 0 && /<strong>bold<\/s
     const d2 = C.runTool('kit_docs', { kit: 'MT48 2.0' }, E, null, { kit: kp, setups });
     ok(d2.factory_setup && d2.factory_setup.front.shock_oil === '850 cSt' && d2.factory_setup.diff_oil.rear === '100k' && /may state them/.test(d2.note), 'kit_docs: returns the box-stock factory setup when we have the sheet read in');
     ok(!d.factory_setup && /cannot read the numbers/.test(d.note), 'kit_docs: no factory numbers when the sheet is not read in');
-    ok(setups.kits.TKR9005.front.camber === '-2 deg' && setups.kits.TKR9005.rear.camber === '-2 deg' && !setups.kits.TKR9005.front.spring, 'setups: EB48 2.2 camber is in; the front spring is held until Pete confirms');
+    ok(setups.kits.TKR9005.front.camber === '-2 deg' && setups.kits.TKR9005.rear.camber === '-2 deg' && setups.kits.TKR9005.front.spring === 'TKR6032B' && setups.kits.TKR9605.rear.spring === 'TKR6090', 'setups: EB48 2.2 camber is in; springs are as printed on the sheet (Pete: some fit both ends)');
+    ok(Object.values(setups.kits).every((k) => k.front && k.rear && k.front.shock_oil && k.rear.shock_oil && k.diff_oil && k.diff_oil.front && k.diff_oil.center && k.diff_oil.rear), 'setups: every kit has front and rear shock oil and front, center, rear diff oil kept apart');
+    ok(setups.kits.TKR9005.front.shock_oil === '500 cSt' && setups.kits.TKR9005.rear.shock_oil === '600 cSt' && setups.kits.TKR9605.diff_oil.front === '10k' && setups.kits.TKR9605.diff_oil.rear === '5k' && setups.kits.TKR9500.front.shock_oil === '700 cSt' && setups.kits.TKR9500.rear.shock_oil === '600 cSt', 'setups: front and rear values match the sheets (EB48 2.2, ET48 2.2, SCT410 2.0)');
     ok(Object.keys(setups.kits).every((k) => E.items.some((it) => it.s === k)), 'setups: every kit number is a real kit in the catalog');
     const vi = C.findVehicles(E, 'MT48 2.0').pick, kit = C.findKitItem(E, vi, '');
     ok(kit && kit.s === 'TKR9603', 'the MT48 2.0 kit product (TKR9603) is found from the catalog vehicle name');

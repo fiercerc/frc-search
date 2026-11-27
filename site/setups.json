@@ -1,5 +1,5 @@
 {
- "about": "Box-stock numbers read from the Tekno Factory Baseline Setup sheets on our kit pages (11/27/2026). A starting point only: track, temperature and driving style change it. Shock oil in cSt, diff oil in cSt (7k = 7,000), lengths in mm.",
+ "about": "Box-stock numbers read from the Tekno Factory Baseline Setup sheets on our kit pages (11/27/2026). A starting point only: track, temperature and driving style change it. Shock oil in cSt, diff oil in cSt (7k = 7,000), lengths in mm. Springs are the part numbers printed on the sheet for that end of the car; some Tekno springs are used at both ends (confirmed by Pete 11/27), so a spring can appear front and rear even if its catalog name says one end.",
  "kits": {
   "TKR9005": {
    "name": "Tekno EB48 2.2",
@@ -7,6 +7,7 @@
    "front": {
     "shock_oil": "500 cSt",
     "piston": "TKR6138",
+    "spring": "TKR6032B",
     "ride_height": "23 mm",
     "camber": "-2 deg",
     "caster_block": "21 deg",
@@ -51,6 +52,7 @@
    "front": {
     "shock_oil": "500 cSt",
     "piston": "TKR6138",
+    "spring": "TKR6032B",
     "ride_height": "24 mm",
     "camber": "-2 deg",
     "caster_block": "21 deg",
@@ -105,6 +107,7 @@
    "rear": {
     "shock_oil": "650 cSt",
     "piston": "TKR6137",
+    "spring": "TKR6090",
     "ride_height": "38 mm",
     "camber": "-2 deg",
     "anti_squat": "3 deg",
@@ -146,6 +149,7 @@
    "rear": {
     "shock_oil": "650 cSt",
     "piston": "TKR6137",
+    "spring": "TKR6090",
     "ride_height": "38 mm",
     "camber": "-2 deg",
     "anti_squat": "3 deg",
@@ -258,6 +262,7 @@
    "rear": {
     "shock_oil": "600 cSt",
     "piston": "TKR6705E",
+    "spring": "TKR6037",
     "ride_height": "24 mm",
     "camber": "-2 deg",
     "anti_squat": "1 deg",
@@ -278,9 +283,7 @@
   }
  },
  "held_for_pete": [
-  "EB48 2.2 and NB48 2.2 FRONT spring: the sheet prints TKR6032B, which our catalog names a rear spring (83 mm). Left out until Pete confirms.",
-  "ET48 2.2 and NT48 2.2 REAR spring: the sheet prints TKR6090, which our catalog names a front spring (80 mm). Left out until Pete confirms.",
-  "SCT410 2.0 REAR spring: the sheet prints TKR6037, which our catalog names a front spring (70 mm). Left out until Pete confirms.",
   "No factory sheet on the kit page yet: EB410.2, SCT410SL, MT410 2.0 (baseline is in the manual)."
- ]
+ ],
+ "checked": "Pete looked over the table 11/27/2026 and said it looks correct."
 }

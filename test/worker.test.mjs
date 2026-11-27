@@ -132,7 +132,7 @@ ok(c2.filter((x) => x === 429).length >= 1, 'the daily cap stops everyone: ' + c
 
 {
   const b = calls[calls.length - 1].body, sys = b.system[0].text, kd = b.tools.find((t) => t.name === 'kit_docs');
-  ok(/if kit_docs returns factory_setup, answer with those box-stock numbers/.test(sys) && /factory_setup/.test(kd.description), 'factory setup numbers: the instructions and the kit_docs tool both explain them');
+  ok(/Always label each value front or rear, and diff oils as front, center and rear/.test(sys) && /if kit_docs returns factory_setup, answer with those box-stock numbers/.test(sys) && /factory_setup/.test(kd.description), 'factory setup numbers: the instructions and the kit_docs tool both explain them');
 }
 console.log(n + ' checks, ' + fails + ' failed');
 process.exit(fails ? 1 : 0);
