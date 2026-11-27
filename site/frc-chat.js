@@ -856,7 +856,7 @@
         track('chat_no_result', { search_term: plan.q });
         var q = /\?|^(what|why|how|when|where|who|can|could|do|does|is|are|will|should)\b/i.test(userText) ? 'I’m not sure about that one.' : 'I couldn’t find “' + plan.q + '”.';
         addBot(bubbles([q + ' Try a part number, a brand, or fewer words. If it’s something we don’t list, we take **special orders**, and a person can help: call {phone}.']) +
-          linksHtml(['contact'], true), followChips(['shipping', 'returns', 'special']), { s: plan.q, n: 1 });
+          linksHtml(['contact'], true), followChips(['shipping', 'returns', 'special']), { s: plan.q, n: 1 }, false, { fb: 'noresult' });
         return;
       }
       var shown = hits.slice(0, Math.max(1, +CFG.maxCards || 8));
@@ -871,7 +871,7 @@
       if (plan.fallback === 'fitment' || /\b(fit|fits|compatib)/i.test(userText)) note = noteHtml('info', esc(MANUAL_LINE));
       else if (plan.advice) note = noteHtml('info', fmt('I can show you what we carry, but I can’t pick the best one for you. For a personal recommendation, call {phone} or send us a message.'));
       else if (shown[0] && !(shown[0].q > 0)) note = noteHtml('warn', fmt('Out of stock? On the product page, click **Put me on the Waiting List** and we will email you when it is available.'));
-      addBot('<div class="frcc-bubble">' + fmt(intro) + '</div>' + rail + note, [{ id: 'findpart', label: 'Search again' }, { id: 'contact', label: 'Talk to a person' }], { s: plan.q });
+      addBot('<div class="frcc-bubble">' + fmt(intro) + '</div>' + rail + note, [{ id: 'findpart', label: 'Search again' }, { id: 'contact', label: 'Talk to a person' }], { s: plan.q }, false, { fb: 'search' });
       track('chat_search', { search_term: plan.q, search_results: hits.length });
     };
     showTyping(function () {
