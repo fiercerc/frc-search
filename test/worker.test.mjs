@@ -124,7 +124,7 @@ ok(c2.filter((x) => x === 429).length >= 1, 'the daily cap stops everyone: ' + c
 
 {
   const sys = calls[calls.length - 1].body.system[0].text;
-  ok(/Never suggest or show a 2\.2" \(1\/10\) tire for a 1\/8 vehicle/.test(sys) && /Pink \(-010\) medium/.test(sys) && /carpet and astroturf only/.test(sys) && /Silver \(-06\) super soft \(softer than Gold\)/.test(sys) && /Aqua A2 \(-03\) medium soft/.test(sys) && /Black \(-07\) mega soft/.test(sys) && /MC: clay/.test(sys), 'tire size rule and the compound guide (JConcepts 2026 chart, Pro-Line families) are in the instructions');
+  ok(/Never suggest or show a 2\.2" \(1\/10\) tire for a 1\/8 vehicle/.test(sys) && /Pink \(-010\) medium/.test(sys) && /carpet and astroturf only/.test(sys) && /Silver \(-06\) super soft \(softer than Gold\)/.test(sys) && /Aqua A2 \(-03\) medium soft/.test(sys) && /Black \(-07\) mega soft/.test(sys) && /MC clay, indoor clay/.test(sys) && /S5 ultra soft, dry surface, below 70 F/.test(sys) && /M3 soft, indoor or outdoor, 70 to 90 F/.test(sys) && /CR4 soft, black carpet/.test(sys), 'tire size rule and the compound guide (JConcepts 2026 chart, Pro-Line families) are in the instructions');
   const nPuts = puts.length;
   const fr = await fb({ value: 'down', reason: 'not_found', q: 'x', a: 'y' }, { KV }, ORIGIN, '8.8.8.1');
   ok(fr.status === 200 && puts.length === nPuts + 1 && puts[puts.length - 1][1].reason === 'not_found', 'the "could not find what I need" reason is saved as its own reason');

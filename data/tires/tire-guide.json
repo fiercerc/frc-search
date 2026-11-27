@@ -1,5 +1,5 @@
 {
-  "status": "2026-11-27. In the chat's instructions (worker/chat-worker.js). JConcepts section read from JConcepts' own 2026 compound chart (link from Pete).",
+  "status": "2026-11-27. In the chat's instructions (worker/chat-worker.js). JConcepts from their 2026 compound chart; Pro-Line from their Tire Compound Guide. Both links from Pete.",
   "rule": "Always a recommendation. Track surface, moisture, temperature and driving style change the answer. Ask what the fast local drivers run.",
   "brands": {
     "JConcepts": {
@@ -117,51 +117,91 @@
       }
     },
     "Pro-Line": {
-      "how_to_read": "Letter is the family, number is the softness: 2 medium, 3 soft, 4 super soft. In each family use the firmer one for higher temperatures and the softer one for lower.",
+      "how_to_read": "The compound is the mark in the product name. Read from Pro-Line's Tire Compound Guide (current version).",
       "compounds": [
         {
-          "code": "M3 / M4",
-          "name": "M compound",
-          "feel": "M3 soft, M4 super soft",
-          "use": "Most grip on low-bite surfaces; medium wear on wet surfaces.",
-          "source": [
-            "pl-positron-sc",
-            "pl-buckshot"
-          ]
+          "mark": "G8",
+          "hardness": "rock",
+          "use": "rock terrain",
+          "temp": ">70 F"
         },
         {
-          "code": "MC",
-          "name": "Clay",
-          "feel": "firm tread and carcass",
-          "use": "Clay; low wear on clay. Also popular for drag.",
-          "source": [
-            "pl-positron-sc",
-            "pl-bigdaddy"
-          ]
+          "mark": "PR (Predator)",
+          "hardness": "super soft rock",
+          "use": "slick rock terrain",
+          "temp": "<70 F",
+          "wet": true
         },
         {
-          "code": "S2 / S3 / S4",
-          "name": "S compound",
-          "feel": "S2 medium, S3 soft",
-          "use": "Long wear; dry and slick conditions; stays stable through long mains.",
-          "source": [
-            "pl-positron-sc",
-            "pl-buckshot"
-          ]
+          "mark": "UB (Ultra Blue)",
+          "hardness": "super soft",
+          "use": "no prep surface",
+          "temp": "all"
         },
         {
-          "code": "G8",
-          "name": "G8",
-          "feel": "rock crawling",
-          "use": "General rock crawling, long lasting, warmer temperatures.",
-          "source": [
-            "pl-hyrax"
-          ]
+          "mark": "MC",
+          "hardness": "clay",
+          "use": "indoor clay",
+          "temp": "all",
+          "wet": true
+        },
+        {
+          "mark": "M2",
+          "hardness": "medium",
+          "use": "outdoor",
+          "temp": ">80 F",
+          "wet": true
+        },
+        {
+          "mark": "M3",
+          "hardness": "soft",
+          "use": "indoor/outdoor",
+          "temp": "70-90 F",
+          "wet": true
+        },
+        {
+          "mark": "M4",
+          "hardness": "super soft",
+          "use": "indoor/outdoor",
+          "temp": "<70 F",
+          "wet": true
+        },
+        {
+          "mark": "S3",
+          "hardness": "soft",
+          "use": "dry surface / high wear",
+          "temp": ">80 F"
+        },
+        {
+          "mark": "S4",
+          "hardness": "super soft",
+          "use": "dry surface",
+          "temp": "70-90 F"
+        },
+        {
+          "mark": "S5",
+          "hardness": "ultra soft",
+          "use": "dry surface",
+          "temp": "<70 F"
+        },
+        {
+          "mark": "CR3",
+          "hardness": "medium carpet",
+          "use": "carpet (gray) / astro",
+          "temp": "70-90 F"
+        },
+        {
+          "mark": "CR4",
+          "hardness": "soft carpet",
+          "use": "carpet (black) / astro",
+          "temp": "70-90 F"
         }
       ],
-      "gaps": [
-        "Pro-Line's own compound chart still to be read (their site did not allow reading from the browser tool); family notes above are from their product pages"
-      ]
+      "gaps": [],
+      "source": [
+        "pl-guide-current"
+      ],
+      "earlier_chart_differences": "The earlier guide lists S2 medium (dry surface/high wear, >90 F), S3 soft (dry, 70-90 F), S4 super soft (dry, <70 F), M2 >90 F, G8 >60 F, PR <60 F, and Z3/Z4 for carpet. The chat follows the current guide and only takes S2 from the earlier one."
     }
   },
   "sources": {
@@ -174,6 +214,8 @@
     "pl-buckshot": "https://teams.prolineracing.com/tires/buck-shot-1-8-buggy-tires.asp",
     "pl-bigdaddy": "https://teams.prolineracing.com/tires/big-daddy-wide-drag-slick-sc-2.2-3.0-mc-clay-drag-racing-tires.asp",
     "pl-hyrax": "https://teams.prolineracing.com/tires/hyrax-1.9-rock-terrain-truck-tires.asp",
-    "jc-2026-chart": "https://jconcepts.net/Tires_c_15.html (image: /assets/images/support/JConcepts_2026_tire_compound_chart-2.jpg)"
+    "jc-2026-chart": "https://jconcepts.net/Tires_c_15.html (image: /assets/images/support/JConcepts_2026_tire_compound_chart-2.jpg)",
+    "pl-guide-current": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/dw250b848d/Manuals/PL-Tire-Compound-Chart.pdf (Pro-Line Tire Compound Guide, with UB, S5, CR3/CR4; link from Pete)",
+    "pl-guide-earlier": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/dw9f107f32/Manuals/Pro-Line%20Tire%20Compound.pdf (earlier version, with S2, Z3/Z4; link from Pete)"
   }
 }
