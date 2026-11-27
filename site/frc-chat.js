@@ -937,7 +937,8 @@
     var starts = [], bre = /<div\b[^>]*class="frcp"[^>]*>/gi, bm;
     while ((bm = bre.exec(html))) starts.push(bm.index);
     starts.forEach(function (at, i) {
-      var end = html.indexOf('</table>', at), seg = html.slice(at, end > 0 ? end : (starts[i + 1] || html.length));
+      var nextTab = html.indexOf('r-tabs-panel', at), nav = html.indexOf('</nav>', at);
+      var end = Math.min(starts[i + 1] || html.length, nextTab > 0 ? nextTab : html.length, nav > 0 ? nav : html.length), seg = html.slice(at, end);
       // which tab is this list in? (the tab menu links to #tab-N)
       var before = html.slice(0, at), ids = before.match(/id="(tab-\d+)"/g), kind = i === 0 ? 'replacement' : 'option';
       if (ids && ids.length) {
@@ -977,34 +978,54 @@
       return { f: f, sc: sc };
     }).filter(function (x) { return x.sc >= Math.min(3, qw.length * 2); }).sort(function (a, b) { return b.sc - a.sc; }).slice(0, 3).map(function (x) { return { question: x.f.q, answer: x.f.a }; });
   }
-  // Which product is the kit itself? Its page holds the lists. Only an unmistakable match is used.
-  function findKitItem(E, vi) {
-    if (!E || vi == null || !E.items) return null;
-    var vt = vtoks(E.veh[vi]), best = null, bestExtra = 1e9, tie = false;
+  // Which product is the kit itself? Its page holds the lists. Kits are matched by model name ("MT48 2.0", "RC10B7.1D" or "B7.1D",
+  // "MBX8TR ECO"), and only an exact model match is used, so a near miss never shows another car's parts list.
+  var KIT_BRAND = /^\s*(tekno rc|tekno|team associated|associated|mugen seiki|mugen|hb racing|hb|sparko rc|sparko)\s+/i;
+  var KIT_TAIL = /^(1\/\d+(th)?|team|classic|kit|4wd|2wd|4x4|competition|performance|electric|nitro|pro|lightweight|w\/.*)$/i;
+  function modelKeys(text) {
+    var k = keyOf(String(text || '').replace(KIT_BRAND, '').replace(/\b(my|the|a|an|for|kit|rc car|car|buggy|truggy|truck)\b/gi, ' '));
+    var out = k ? [k] : [];
+    if (/^rc10/.test(k) && k.length > 5) out.push(k.slice(4));
+    return out;
+  }
+  var kitList = null, kitListFor = null;
+  function kitItems(E) {
+    if (kitListFor === E.items && kitList) return kitList;
+    kitList = []; kitListFor = E.items;
     E.items.forEach(function (it) {
-      if (!/\bkit\b/i.test(it.n) || !(it.p >= 150)) return;
-      var nt = vtoks(it.n);
-      if (!vt.every(function (t) { return nt.indexOf(t) >= 0; })) return;
-      var extra = nt.length - vt.length;
-      if (extra < bestExtra) { best = it; bestExtra = extra; tie = false; } else if (extra === bestExtra) tie = true;
+      if (!/\bkit\b/i.test(it.n) || !(it.p >= 150) || !KIT_BRAND.test(it.n)) return;
+      var toks = String(it.n).replace(KIT_BRAND, '').split(/\s+/), model = [];
+      while (toks.length && /^1\/\d+/.test(toks[0])) toks.shift();
+      for (var i = 0; i < toks.length && !KIT_TAIL.test(toks[i]); i++) model.push(toks[i]);
+      var keys = modelKeys(model.join(' '));
+      if (keys.length) kitList.push({ it: it, keys: keys });
     });
-    return tie ? null : best;
+    return kitList;
+  }
+  function findKitItem(E, vi, text) {
+    if (!E || !E.items) return null;
+    var want = modelKeys(text);
+    if (vi != null && E.veh && E.veh[vi]) want = want.concat(modelKeys(E.veh[vi]));
+    if (!want.length) return null;
+    var hits = kitItems(E).filter(function (k) { return k.keys.some(function (x) { return want.indexOf(x) >= 0; }); });
+    return hits.length ? hits[0].it : null;
   }
   var pageCache = {}, kitCache = {}, faqP = null, lastKit = null;
   function getText(url) {
     if (!pageCache[url]) pageCache[url] = (typeof fetch === 'function' ? fetch(url).then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; }) : Promise.resolve(''));
     return pageCache[url];
   }
-  function loadKitPage(E, vi) {
-    if (!CFG.kitPages || vi == null || !E) return Promise.resolve(null);
-    if (!kitCache[vi]) {
-      var it = findKitItem(E, vi);
-      kitCache[vi] = !it ? Promise.resolve(null) : getText(itemHref(it)).then(function (h) {
+  function loadKitPage(E, vi, text) {
+    if (!CFG.kitPages || !E) return Promise.resolve(null);
+    var it = findKitItem(E, vi, text);
+    if (!it) return Promise.resolve(null);
+    if (!kitCache[it.s]) {
+      kitCache[it.s] = getText(itemHref(it)).then(function (h) {
         var k = parseKitPage(h); k.sku = it.s; k.name = it.n; k.url = itemHref(it);
         return (k.replacement.length || k.option.length || k.manual || k.sheets.length) ? k : null;
       });
     }
-    return kitCache[vi];
+    return kitCache[it.s];
   }
   function loadFaq() { if (!faqP) faqP = getText(LINKS.help[1]).then(parseFaq); return faqP; }
 
@@ -1040,9 +1061,9 @@
     }
     if (name === 'kit_docs') {
       var vd = E && E.veh ? findVehicles(E, input.kit) : { pick: null, all: [] }, kd = extra.kit;
-      if (vd.pick == null && vd.all.length > 1) return { ambiguous: true, matches: vd.all.slice(0, 8).map(function (i) { return E.veh[i]; }), advice: 'Ask the customer which one, then call again.' };
+      if (!kd && vd.pick == null && vd.all.length > 1) return { ambiguous: true, matches: vd.all.slice(0, 8).map(function (i) { return E.veh[i]; }), advice: 'Ask the customer which one, then call again.' };
       if (!kd) return { error: 'no kit page with documents found for that name', advice: 'Give general guidance, say the factory setup sheet in the kit manual is the baseline, and offer the phone.' };
-      return { vehicle: vd.pick != null ? E.veh[vd.pick] : kd.name, kit: kd.name, kit_sku: kd.sku, kit_page: kd.url, instruction_manual: kd.manual || null,
+      return { vehicle: kd.name, kit: kd.name, kit_sku: kd.sku, kit_page: kd.url, instruction_manual: kd.manual || null,
         setup_sheets: (kd.sheets || []).map(function (x) { return x.title; }),
         note: 'These are documents the customer can open. You cannot read the numbers inside them. Add [[docs]] to show buttons for the manual and setup sheets.' };
     }
@@ -1093,7 +1114,7 @@
       var rank = function (o) { return (o.in_catalog ? 0 : 6) + (o.other_model ? 3 : 0) + (o.fit === 'manual' ? 0 : o.fit === 'option' ? 1 : 2); };
       rows.sort(function (a, b) { return rank(a) - rank(b); });
       var out = {
-        vehicle: vf.pick != null ? E.veh[vf.pick] : (found ? found.name : kp.name),
+        vehicle: kp ? kp.name : vf.pick != null ? E.veh[vf.pick] : found.name,
         manual_on_file: !!(found || (kp && kp.replacement.length)),
         matched: rows.length, parts: rows.slice(0, 14),
         fit_key: 'manual = in this kit’s own replacement parts list; option = listed as an option part for this kit; catalog_tag = our catalog lists it for this vehicle'
@@ -1112,7 +1133,7 @@
       var E = a[0];
       if (!E && name !== 'store_policy') return { error: 'catalog is not ready yet' };
       var pre = Promise.resolve({});
-      if ((name === 'kit_parts' || name === 'kit_docs') && E) pre = loadKitPage(E, findVehicles(E, String(input && input.kit || '')).pick).then(function (k) { if (k) lastKit = k; return { kit: k }; });
+      if ((name === 'kit_parts' || name === 'kit_docs') && E) pre = loadKitPage(E, findVehicles(E, String(input && input.kit || '')).pick, String(input && input.kit || '')).then(function (k) { if (k) lastKit = k; return { kit: k }; });
       else if (name === 'store_policy') pre = loadFaq().then(function (f) { return { faq: f }; });
       var run = function (extra) { try { return runTool(name, input, E, a[1], extra); } catch (e) { return { error: 'tool failed' }; } };
       return pre.then(run, function () { return run({}); });

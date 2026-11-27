@@ -172,7 +172,7 @@ ok(C.fmt('a <b>x</b> **bold** {phone}').indexOf('<b>x') < 0 && /<strong>bold<\/s
       '<div id="tab-8" class="r-tabs-panel"><div class="info"><div class="frc-setup-sheets"><p>Factory baseline setup</p><a href="/assets/images/FRC-Tekno-MT48-2.0-Factory-Baseline-Setup-Sheet.pdf" target="_blank"><span style="x">&#128221; Tekno Factory Baseline Setup</span><span>Factory baseline</span></a><a href="/assets/images/blank.pdf"><span>Blank Setup Sheet</span></a></div></div></div>' +
       '<div id="tab-9" class="r-tabs-panel"><div class="frcp" data-feed="1"><table class="frcp-t"><tr data-sku="TKR9616" data-cid="14612" data-in="1"><td class="ph"><img alt="x"></td><td class="pn"><a href="/p">TKR9616</a></td><td class="ds">Suspension Arms (front, 2pcs, MT48 2.0)</td><td class="av">In stock</td></tr>' +
       '<tr data-sku="TKR9430B" data-cid="1" data-in="0"><td class="pn">TKR9430B</td><td class="ds">Suspension Arms (rear, 2pcs, ET/NT48 2.2)</td></tr><tr data-sku="ZZZ0001" data-cid="2" data-in="0"><td class="ds">Mystery Arms &amp; Pins</td></tr></table></div></div>' +
-      '<div id="tab-10" class="r-tabs-panel"><div class="frcp" data-feed="1"><table class="frcp-t"><tr data-sku="TKR9415" data-cid="3" data-in="1"><td class="ds">Aluminum Arms Option (front)</td></tr></table></div></div><table><tr data-sku="NOPE1"><td class="ds">not a part list</td></tr></table>';
+      '<div id="tab-10" class="r-tabs-panel"><div class="frcp" data-feed="1"><table class="frcp-t"><tr data-sku="TKR9415" data-cid="3" data-in="1"><td class="ds">Aluminum Arms Option (front)</td></tr></table></div></div></nav><table><tr data-sku="NOPE1"><td class="ds">not a part list</td></tr></table>';
     const kp = C.parseKitPage(page);
     ok(kp.replacement.length === 3 && kp.replacement[0].s === 'TKR9616' && kp.replacement[0].q === true && kp.replacement[1].q === false, 'kit page: replacement parts rows are read with their stock flag');
     ok(kp.option.length === 1 && kp.option[0].s === 'TKR9415', 'kit page: option parts are kept apart from replacement parts, and other tables are ignored');
@@ -189,9 +189,16 @@ ok(C.fmt('a <b>x</b> **bold** {phone}').indexOf('<b>x') < 0 && /<strong>bold<\/s
     const d = C.runTool('kit_docs', { kit: 'MT48 2.0' }, E, null, { kit: kp });
     ok(d.kit_sku === 'TKR9603' && d.setup_sheets.length === 2 && d.instruction_manual, 'kit_docs: lists the manual and setup sheets for the kit');
     ok(C.runTool('kit_docs', { kit: 'MT48 2.0' }, E, null, {}).error, 'kit_docs: says so when a kit page has no documents');
-    const vi = C.findVehicles(E, 'MT48 2.0').pick, kit = C.findKitItem(E, vi);
-    ok(kit && kit.s === 'TKR9603', 'the MT48 2.0 kit product (TKR9603) is found from the vehicle name');
-    ok(C.findKitItem(E, C.findVehicles(E, 'ET48 2.2').pick).s === 'TKR9605', 'the ET48 2.2 kit product is found');
+    const vi = C.findVehicles(E, 'MT48 2.0').pick, kit = C.findKitItem(E, vi, '');
+    ok(kit && kit.s === 'TKR9603', 'the MT48 2.0 kit product (TKR9603) is found from the catalog vehicle name');
+    const kitOf = (txt) => { const k = C.findKitItem(E, C.findVehicles(E, txt).pick, txt); return k ? k.s : null; };
+    ok(kitOf('ET48 2.2') === 'TKR9605' && kitOf('tekno eb48 2.2') === 'TKR9005' && kitOf('NT48 2.2') === 'TKR9401', 'Tekno kits are found by model name');
+    ok(kitOf('B7.1') === 'ASC90046' && kitOf('RC10B7.1D') === 'ASC90047' && kitOf('team associated b7.1d') === 'ASC90047', 'Team Associated kits are found with or without the RC10 prefix, and B7.1 is not mixed up with B7.1D');
+    ok(kitOf('MBX8TR ECO') === 'MUGE2030' && kitOf('mugen mbx8tr') === 'MUGE2029' && kitOf('MBX8R ECO') === 'MUGE2028', 'Mugen kits are found, ECO and nitro kept apart');
+    ok(kitOf('B84') === 'ASC90050' && kitOf('B84D') === 'ASC90051' && kitOf('RC8B4.2e') === 'ASC80955', 'kits with no catalog vehicle tag are still found by name');
+    ok(kitOf('B7') === null && kitOf('B74') === null && kitOf('MBX8') === null && kitOf('game changer') === null, 'a near miss (B7 vs B7.1, MBX8 vs MBX8R) or a non-vehicle kit never borrows another car\'s page');
+    const two = '<div id="tab-9"><div class="frcp"><table><tr data-sku="A1" data-in="1"><td class="ds">One</td></tr></table><h3>Group</h3><table><tr data-sku="A2" data-in="1"><td class="ds">Two</td></tr></table></div></div><div id="tab-10" class="r-tabs-panel"><table><tr data-sku="X9" data-in="1"><td class="ds">Other</td></tr></table></div>';
+    ok(C.parseKitPage(two).replacement.map((x) => x.s).join() === 'A1,A2', 'a parts tab split into several tables is read to its end, and stops at the next tab');
     ok(C.parseReply('See the sheet.\n[[docs]]').docs === true && C.parseReply('x').docs === false, '[[docs]] marker is read and removed');
   }
   // ---- Help & FAQ page wording, and sale mode ----
