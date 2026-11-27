@@ -1156,12 +1156,16 @@
       var fs = kd && extra.setups && extra.setups.kits ? extra.setups.kits[String(kd.sku || '').toUpperCase()] || null : null;
       // The manufacturer's own tuning guide (what each adjustment does). Written for one kit; for the brand's other kits it is passed with a caution about part numbers and starting numbers.
       var tg = null, gd = extra.setups && extra.setups.guides ? extra.setups.guides : null;
-      if (kd && gd) Object.keys(gd).forEach(function (id) {
-        var g = gd[id], sku = String(kd.sku || '').toUpperCase();
-        if (tg || !g || !g.topics) return;
-        if ((g.written_for || []).indexOf(sku) >= 0) tg = { source: g.source, topics: g.topics };
-        else if ((g.like && new RegExp(g.like, 'i').test(String(kd.name || ''))) || (g.brand && new RegExp('^' + g.brand + '\\b', 'i').test(String(kd.name || '')))) tg = { source: g.source, caution: 'Written for a different ' + (g.brand || 'kit of the same family') + (g.brand ? ' kit.' : '.') + ' What each adjustment does still applies; the part numbers and starting numbers do not. Use factory_setup for this kit\'s numbers.', topics: g.topics };
-      });
+      if (kd && gd) {
+        var gsku = String(kd.sku || '').toUpperCase(), gname = String(kd.name || '');
+        // A guide written for this exact kit always wins; only then a guide for the same family or brand, with a caution.
+        Object.keys(gd).forEach(function (id) { var g = gd[id]; if (!tg && g && g.topics && (g.written_for || []).indexOf(gsku) >= 0) tg = { source: g.source, topics: g.topics }; });
+        Object.keys(gd).forEach(function (id) {
+          var g = gd[id];
+          if (tg || !g || !g.topics) return;
+          if ((g.like && new RegExp(g.like, 'i').test(gname)) || (g.brand && new RegExp('^' + g.brand + '\\b', 'i').test(gname))) tg = { source: g.source, caution: 'Written for a different ' + (g.brand || 'kit of the same family') + (g.brand ? ' kit.' : '.') + ' What each adjustment does still applies; the part numbers and starting numbers do not. Use factory_setup for this kit\'s numbers.', topics: g.topics };
+        });
+      }
       if (!kd) return { error: 'no kit page with documents found for that name', advice: 'Give general guidance, say the factory setup sheet in the kit manual is the baseline, and offer the phone.' };
       return { vehicle: kd.name, kit: kd.name, kit_sku: kd.sku, kit_page: kd.url, instruction_manual: kd.manual || null,
         setup_sheets: (kd.sheets || []).map(function (x) { return x.title; }),

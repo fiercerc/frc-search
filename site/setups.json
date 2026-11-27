@@ -858,10 +858,12 @@
    }
   },
   "ae_b84": {
-   "source": "Team Associated's Tuning Tips page on arm mount pill inserts (RC10B84.1 instruction manual, page 23), put in our words. The manual page has the pictures of each insert position.",
+   "source": "Team Associated's Tuning Tips page on arm mount pill inserts (page 23 of the RC10B84.1, RC10B84 and RC10T84 instruction manuals), put in our words. The manual page has the pictures of each insert position.",
    "written_for": [
     "ASC90058",
-    "ASC90059"
+    "ASC90059",
+    "ASC90050",
+    "ASC90057"
    ],
    "like": "^Team Associated RC10(B84|T84)",
    "topics": {
@@ -922,13 +924,24 @@
    }
   },
   "ae_sc7": {
-   "source": "Team Associated's Tuning Tips page (RC10SC7 instruction manual, page 23), put in our words. Only the gearing and gear mesh parts have been read in so far.",
+   "source": "Team Associated's Tuning Tips pages (RC10SC7 instruction manual, pages 22 and 23), put in our words.",
    "written_for": [
     "ASC70010"
    ],
    "topics": {
+    "gear_mesh": "You should be able to rock the spur gear back and forth in the pinion's teeth without the pinion moving. If it is tight, loosen the motor screws, move the motor away a little and try again. A mesh that is too tight or too loose costs power and damages the gear teeth.",
+    "diff_height": "Diff height tunes the car for grip level. High grip with a low ride height: a higher diff height is the better choice. Lower grip with a higher ride height: a lower diff height is better.",
     "gearing": "Team Associated's starting gear ratios for the SC7 (internal ratio 2.60:1), as motor: pinion/spur (final drive). 17.5 Reedy S-Plus: 26/78 (7.80:1); the 78T spur is not in the kit. 13.5: 25/81 (8.42:1). 10.5 Reedy 540-M4: 24/81 (8.78:1). 9.5: 23/81 (9.16:1). 8.5: 22/81 (9.57:1). 7.5: 21/81 (10.03:1). Ratios vary with motor brand, wind and speed control, so check the motor and speed control maker's advice too.",
-    "gear_mesh": "You should be able to rock the spur gear back and forth in the pinion's teeth without the pinion moving. If it is tight, loosen the motor screws, move the motor away a little and try again. A mesh that is too tight or too loose costs power and damages the gear teeth."
+    "slipper_clutch": "Base setting from the build: turn the nut until the end of the top shaft is even with the outside of the nut. At the track, tighten or loosen in 1/8 turn steps until you hear a faint slip for 1 to 2 feet on takeoff. Another check: hold both rear tires and give short bursts of throttle; set right, the front tires lift slightly.",
+    "caster": "The kit has three caster block inserts: 0, 2.5 and +5 degrees. Total caster is the kick-up angle plus the caster block angle; the manual gives the standard total as 30 degrees (25 kick-up plus the +5 insert). For less steering into the corner and more on the way out, try the 0 degree insert.",
+    "front_camber": "Negative camber means the tire leans in at the top. A good starting point is -1 degree. Positive camber is not recommended. A camber gauge sets it more accurately.",
+    "rear_camber": "A good starting point is -1 degree. A small amount of positive camber tends to help straight-line acceleration on loose tracks.",
+    "rear_arm_mount_inserts": "The aluminum rear arm mounts take eccentric pill inserts (part 92014) for fine changes to anti-squat, toe, pin height and pin width. Standard position (C and D mounts): toe 3 degrees, anti-squat 2 degrees, roll center +0, pivot width +0. The center-dot hole is 0; the other holes move the pin 0.5 degree (0.35 mm) or 1.0 degree (0.7 mm).",
+    "pin_width": "More distance is a wider pivot, less is narrower. Steps: +1.4, +0.7, 0, -0.7, -1.4 mm.",
+    "pin_height_roll_center": "A higher pin gives a higher roll center, a lower pin a lower one. Steps: +0.7, +0.35, 0, -0.35, -0.7 mm.",
+    "anti_squat_and_toe": "More angle is more anti-squat; more angle is more toe-in. Both charts move in 1 degree steps from the standard 2 degrees anti-squat and 3 degrees toe.",
+    "which_pill_goes_where": "The exact insert position for each value is a picture chart on page 22 of the manual. Point the customer to that page and add [[docs]]; do not describe insert positions from memory.",
+    "for_beginners": "Get around the track consistently before changing the setup. Then change ONE thing at a time and test it. Faster lap: write it on the setup sheet. Slower: go back and try something else. Keep the suspension clean and moving freely, because binding causes poor and inconsistent handling."
    }
   },
   "ae_rc8": {
@@ -942,6 +955,22 @@
     "front_droop": "More front droop (loosen the droop screws) adds off-throttle steering and lets the front lift more, which gives more rear grip and less front grip on power. Less front droop (tighten the screws) gives more on-power steering and quicker response, with some loss of stability in bumps and less off-throttle steering. Never loosen the screws past the full droop setting.",
     "rear_droop": "More rear droop adds traction in bumpy sections but reduces high-speed stability. Less rear droop adds stability in fast sections but reduces it in the bumps. Never loosen the screws past the full droop setting.",
     "using_setup_sheets": "Team Associated's advice: pick a team setup run on a track and tires like yours, copy the whole sheet because each adjustment works with the others, then adjust from there. Most team drivers have a base setup they start from at most races."
+   }
+  },
+  "ae_rc8n": {
+   "source": "Team Associated RC8B4.2 nitro instruction manual (clutch page 24, linkage page 21, droop page 29), put in our words.",
+   "written_for": [
+    "ASC80954",
+    "ASC80956"
+   ],
+   "topics": {
+    "setting_droop": "Measure the overall shock length (standoff to shock pin) with the chassis lifted off the bench and the shocks fully extended. Too long: turn the droop screws clockwise. Too short: counter-clockwise. The nitro manual's Droop Settings page is page 29; the electric RC8B4.2e manual's matching page gives 101 mm front and 126 mm rear (C hole) as the kit setting, and the factory setup sheet lists 101 mm and 125 mm.",
+    "front_droop": "More front droop (loosen the droop screws) adds off-throttle steering and lets the front lift more, which gives more rear grip and less front grip on power. Less front droop (tighten the screws) gives more on-power steering and quicker response, with some loss of stability in bumps and less off-throttle steering. Never loosen the screws past the full droop setting.",
+    "rear_droop": "More rear droop adds traction in bumpy sections but reduces high-speed stability. Less rear droop adds stability in fast sections but reduces it in the bumps. Never loosen the screws past the full droop setting.",
+    "using_setup_sheets": "Team Associated's advice: pick a team setup run on a track and tires like yours, copy the whole sheet because each adjustment works with the others, then adjust from there. Most team drivers have a base setup they start from at most races.",
+    "clutch": "The kit's 4-shoe clutch uses two composite shoes (81402) on the green 0.95 mm springs (81366) and two hard aluminum shoes (81375) on the gold 1.0 mm springs (81367), placed so matching shoes sit opposite each other. The short end of each spring goes into the flywheel and the long end into the shoe. Use a small amount of blue threadlock on the crank and keep it out of the bearing. If the clutch bell does not spin freely after assembly, the manual's shimming steps on page 24 say which shim to move.",
+    "brake_linkage": "The manual gives a recommended starting position for the brake linkage on page 21: a rear brake gap of 7.75 mm, with the front gap shown beside it. Point the customer to that page for the picture and add [[docs]].",
+    "engine_tuning": "This manual covers the clutch, linkage and fuel tank, not carburetor or needle settings. Engine break-in and needle tuning come from the engine maker's own manual."
    }
   }
  }
