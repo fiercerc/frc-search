@@ -1,5 +1,5 @@
 {
- "about": "Box-stock numbers read from Tekno's box-stock setup sheets (the baseline sheets on our kit pages, or the setup sheet page in the kit's manual), 11/27/2026. A starting point only: track, temperature and driving style change it. Shock oil in cSt, diff oil in cSt (7k = 7,000), lengths in mm. Springs are the part numbers printed on the sheet for that end of the car; some Tekno springs are used at both ends (confirmed by Pete 11/27), so a spring can appear front and rear even if its catalog name says one end.",
+ "about": "Box-stock numbers read from each manufacturer's own factory setup sheet (the sheets on our kit pages, or the setup sheet page in the kit's manual), 11/27/2026. A starting point only: track, temperature and driving style change it. Units are as printed on each sheet: Tekno shock oil in cSt, Team Associated shock fluid in wt and springs by color; diff oil in cSt (7k = 7,000); lengths in mm. Some springs are used at both ends, so a spring can appear front and rear.",
  "kits": {
   "TKR9005": {
    "name": "Tekno EB48 2.2",
@@ -397,10 +397,437 @@
     "spur": "41",
     "pinion": "left blank on the sheet (depends on the motor)"
    }
+  },
+  "ASC90046": {
+   "name": "Team Associated RC10B7.1",
+   "sheet": "Team Associated Factory Kit Setup (carpet)",
+   "front": {
+    "shock_fluid": "35wt",
+    "piston": "2x1.6mm",
+    "spring": "Purple",
+    "ride_height": "13 mm",
+    "camber": "-1 deg",
+    "toe": "0 deg",
+    "anti_roll_bar": "1.1 mm",
+    "shock_stroke": "20 mm",
+    "shock_eyelet": "0",
+    "shock_limiters": "external 2",
+    "kick_up": "0 deg",
+    "caster_block_insert": "+2.5",
+    "axle_height": "+2",
+    "wheel_hex": "6.5 mm"
+   },
+   "rear": {
+    "shock_fluid": "30wt",
+    "piston": "2x1.9mm",
+    "spring": "Purple",
+    "ride_height": "13 mm",
+    "camber": "-2 deg",
+    "anti_roll_bar": "1.2 mm",
+    "shock_stroke": "29 mm",
+    "shock_eyelet": "+2",
+    "shock_limiters": "external 5",
+    "wheel_hex": "6 mm"
+   },
+   "differential": "gear diff, HTC gears, 100k oil; diff height 2",
+   "slipper": "HD, 2 x 11mm pads",
+   "notes": "Wing angle 6 degrees. Body and rear wing: RC10B7."
+  },
+  "ASC90047": {
+   "name": "Team Associated RC10B7.1D",
+   "sheet": "Team Associated Factory Kit Setup (dirt)",
+   "front": {
+    "shock_fluid": "30wt",
+    "piston": "2x1.8mm",
+    "spring": "Blue",
+    "ride_height": "19 mm",
+    "camber": "-1 deg",
+    "toe": "0 deg",
+    "anti_roll_bar": "none",
+    "shock_stroke": "22 mm",
+    "shock_eyelet": "0",
+    "kick_up": "+2.5 deg",
+    "caster_block_insert": "+2.5",
+    "wheel_hex": "5.0 mm"
+   },
+   "rear": {
+    "shock_fluid": "30wt",
+    "piston": "2x1.9mm",
+    "spring": "Gray",
+    "ride_height": "19 mm",
+    "camber": "-1 deg",
+    "anti_roll_bar": "none",
+    "shock_stroke": "28.5 mm",
+    "shock_eyelet": "+2",
+    "wheel_hex": "5.0 mm"
+   },
+   "differential": "ball diff; diff height 1",
+   "slipper": "HD, 2 x 19mm pads"
+  },
+  "ASC90050": {
+   "name": "Team Associated RC10B84",
+   "sheet": "Team Associated Factory Kit Setup (carpet)",
+   "front": {
+    "shock_fluid": "42.5wt",
+    "piston": "2x1.7",
+    "spring": "Purple",
+    "ride_height": "11 mm",
+    "camber": "-1 deg",
+    "toe": "0 deg",
+    "anti_roll_bar": "1.8 mm",
+    "shock_stroke": "21 mm",
+    "shock_eyelet": "0",
+    "shock_limiters": "internal 2, external 4",
+    "wheel_hex": "5 mm"
+   },
+   "rear": {
+    "shock_fluid": "35wt",
+    "piston": "2x1.9",
+    "spring": "Orange",
+    "ride_height": "11 mm",
+    "camber": "-1 deg",
+    "anti_roll_bar": "2.0 mm",
+    "shock_stroke": "27.5 mm",
+    "shock_eyelet": "0",
+    "shock_limiters": "internal 1, external 2",
+    "wheel_hex": "7 mm"
+   },
+   "diff_oil": {
+    "front": "30K",
+    "center": "none listed (left blank on the sheet)",
+    "rear": "100K"
+   },
+   "differential": "LTC gears, metal"
+  },
+  "ASC90055": {
+   "name": "Team Associated RC10B84 Classic",
+   "sheet": "Team Associated Factory Kit Setup (the RC10B84 carpet sheet; it is the one listed on the Classic kit page)",
+   "front": {
+    "shock_fluid": "42.5wt",
+    "piston": "2x1.7",
+    "spring": "Purple",
+    "ride_height": "11 mm",
+    "camber": "-1 deg",
+    "toe": "0 deg",
+    "anti_roll_bar": "1.8 mm",
+    "shock_stroke": "21 mm",
+    "shock_eyelet": "0",
+    "shock_limiters": "internal 2, external 4",
+    "wheel_hex": "5 mm"
+   },
+   "rear": {
+    "shock_fluid": "35wt",
+    "piston": "2x1.9",
+    "spring": "Orange",
+    "ride_height": "11 mm",
+    "camber": "-1 deg",
+    "anti_roll_bar": "2.0 mm",
+    "shock_stroke": "27.5 mm",
+    "shock_eyelet": "0",
+    "shock_limiters": "internal 1, external 2",
+    "wheel_hex": "7 mm"
+   },
+   "diff_oil": {
+    "front": "30K",
+    "center": "none listed (left blank on the sheet)",
+    "rear": "100K"
+   },
+   "differential": "LTC gears, metal"
+  },
+  "ASC90058": {
+   "name": "Team Associated RC10B84.1",
+   "sheet": "Team Associated Factory Kit Setup (carpet)",
+   "front": {
+    "shock_fluid": "42.5wt",
+    "piston": "2x1.7",
+    "spring": "Purple",
+    "ride_height": "11 mm",
+    "camber": "-1 deg",
+    "toe": "0 deg",
+    "anti_roll_bar": "1.8 mm",
+    "shock_stroke": "21 mm",
+    "shock_eyelet": "0",
+    "shock_limiters": "internal 2, external 4",
+    "wheel_hex": "5 mm",
+    "arm": "73 mm"
+   },
+   "rear": {
+    "shock_fluid": "35wt",
+    "piston": "2x1.9",
+    "spring": "Orange",
+    "ride_height": "11 mm",
+    "camber": "-1 deg",
+    "anti_roll_bar": "2.0 mm",
+    "shock_stroke": "27.5 mm",
+    "shock_eyelet": "0",
+    "shock_limiters": "internal 1, external 2",
+    "wheel_hex": "7 mm"
+   },
+   "diff_oil": {
+    "front": "30K",
+    "center": "none listed (left blank on the sheet)",
+    "rear": "100K"
+   },
+   "differential": "LTC gears, metal",
+   "notes": "T84 A and B mount."
+  },
+  "ASC90059": {
+   "name": "Team Associated RC10B84.1D",
+   "sheet": "Team Associated Factory Kit Setup (dirt)",
+   "front": {
+    "shock_fluid": "35wt",
+    "piston": "2x1.7",
+    "spring": "Red",
+    "ride_height": "17 mm",
+    "camber": "-1 deg",
+    "toe": "0 deg",
+    "anti_roll_bar": "1.3 mm",
+    "shock_stroke": "22 mm",
+    "shock_eyelet": "0",
+    "shock_limiters": "internal 2, external 1",
+    "wheel_hex": "5 mm",
+    "arm": "73 mm"
+   },
+   "rear": {
+    "shock_fluid": "30wt",
+    "piston": "2x1.9",
+    "spring": "Yellow",
+    "ride_height": "17 mm",
+    "camber": "-1 deg",
+    "anti_roll_bar": "1.4 mm",
+    "shock_stroke": "28 mm",
+    "shock_eyelet": "+2",
+    "shock_limiters": "none",
+    "wheel_hex": "6 mm"
+   },
+   "diff_oil": {
+    "front": "15K",
+    "center": "200K",
+    "rear": "15K"
+   },
+   "differential": "LTC gears, plastic",
+   "notes": "T84 A and B mount."
+  },
+  "ASC90057": {
+   "name": "Team Associated RC10T84",
+   "sheet": "Team Associated Factory Kit Setup",
+   "front": {
+    "shock_fluid": "35wt",
+    "piston": "2x1.6",
+    "spring": "Orange",
+    "ride_height": "19 mm",
+    "camber": "-1 deg",
+    "toe": "0 deg",
+    "anti_roll_bar": "1.3 mm",
+    "shock_stroke": "25 mm",
+    "shock_eyelet": "+2",
+    "shock_limiters": "external 1",
+    "wheel_hex": "5.0 mm"
+   },
+   "rear": {
+    "shock_fluid": "30wt",
+    "piston": "2x1.7",
+    "spring": "Red",
+    "ride_height": "19 mm",
+    "camber": "-1 deg",
+    "anti_roll_bar": "1.4 mm",
+    "shock_stroke": "30.25 mm",
+    "shock_eyelet": "+2",
+    "shock_limiters": "none",
+    "wheel_hex": "7.0 mm"
+   },
+   "diff_oil": {
+    "front": "30K",
+    "center": "500K",
+    "rear": "20K"
+   },
+   "differential": "HTC gears, plastic"
+  },
+  "ASC70005": {
+   "name": "Team Associated RC10T7",
+   "sheet": "Team Associated Factory Kit Setup",
+   "front": {
+    "shock_fluid": "30wt",
+    "piston": "2 x 1.7",
+    "spring": "Purple",
+    "ride_height": "23 mm (body on)",
+    "camber": "-1 deg",
+    "toe": "left blank on the sheet",
+    "anti_roll_bar": "1.4 mm",
+    "shock_stroke": "24.5 mm",
+    "shock_eyelet": "0",
+    "kick_up": "+2.5 deg",
+    "caster_block_insert": "+2.5",
+    "wheel_hex": "8.5 mm"
+   },
+   "rear": {
+    "shock_fluid": "30wt",
+    "piston": "2 x 1.9",
+    "spring": "Gray",
+    "ride_height": "23 mm (body on)",
+    "camber": "-1 deg",
+    "anti_roll_bar": "1.2 mm",
+    "shock_stroke": "30 mm",
+    "shock_eyelet": "0",
+    "wheel_hex": "7 mm"
+   },
+   "differential": "ball diff; diff height 3 mm",
+   "slipper": "Standard, 2 x 19mm pads"
+  },
+  "ASC70010": {
+   "name": "Team Associated RC10SC7",
+   "sheet": "Team Associated Factory Kit Setup",
+   "front": {
+    "shock_fluid": "30wt",
+    "piston": "2 x 1.7",
+    "spring": "Purple",
+    "ride_height": "23 mm (body on)",
+    "camber": "-1 deg",
+    "toe": "0 deg",
+    "anti_roll_bar": "1.4 mm",
+    "shock_stroke": "24.5 mm",
+    "shock_eyelet": "0",
+    "kick_up": "+2.5 deg",
+    "caster_block_insert": "+2.5",
+    "wheel_hex": "8.5 mm"
+   },
+   "rear": {
+    "shock_fluid": "30wt",
+    "piston": "2 x 1.9",
+    "spring": "Gray",
+    "ride_height": "23 mm (body on)",
+    "camber": "-1 deg",
+    "anti_roll_bar": "optional, 1.2 mm",
+    "shock_stroke": "30 mm",
+    "shock_eyelet": "0",
+    "wheel_hex": "7 mm"
+   },
+   "differential": "ball diff; diff height 3",
+   "slipper": "Standard, 2 x 19mm pads"
+  },
+  "ASC80955": {
+   "name": "Team Associated RC8B4.2e",
+   "sheet": "Team Associated Factory Team Kit Setup",
+   "front": {
+    "shock_fluid": "40wt",
+    "piston": "6 x 1.3mm",
+    "spring": "1.5mm 7.75T White",
+    "ride_height": "24 mm",
+    "camber": "not in the front box on the sheet",
+    "toe": "1 deg out",
+    "anti_roll_bar": "2.1 mm (gap 2.0 mm)",
+    "shock_length": "101 mm",
+    "shock_eyelet": "+2",
+    "shock_build": "emulsion, no rebound",
+    "wheel_hex": "+1"
+   },
+   "rear": {
+    "shock_fluid": "35wt",
+    "piston": "6 x 1.4mm",
+    "spring": "1.5mm 10.0T Green",
+    "ride_height": "26 mm",
+    "camber": "-2 deg",
+    "anti_roll_bar": "2.4 mm (gap 2.0 mm)",
+    "shock_length": "125 mm",
+    "shock_eyelet": "+2",
+    "shock_build": "emulsion, no rebound",
+    "wheel_hex": "+1"
+   },
+   "diff_oil": {
+    "front": "15k",
+    "center": "10k",
+    "rear": "5k"
+   },
+   "gearing": {
+    "spur": "47T",
+    "pinion": "left blank on the sheet (depends on the motor)"
+   },
+   "notes": "Wing angle 2 degrees."
+  },
+  "ASC80954": {
+   "name": "Team Associated RC8B4.2 (nitro)",
+   "sheet": "Team Associated Factory Team Kit Setup",
+   "front": {
+    "shock_fluid": "40wt",
+    "piston": "6 x 1.3mm",
+    "spring": "1.5mm 8.0T Green",
+    "ride_height": "24 mm",
+    "camber": "not in the front box on the sheet",
+    "toe": "1 deg out",
+    "anti_roll_bar": "2.1 mm (gap 2.0 mm)",
+    "shock_length": "101 mm",
+    "shock_eyelet": "+2",
+    "shock_build": "emulsion, no rebound",
+    "wheel_hex": "+1"
+   },
+   "rear": {
+    "shock_fluid": "35wt",
+    "piston": "6 x 1.4mm",
+    "spring": "1.5mm 10.0T Green",
+    "ride_height": "26 mm",
+    "camber": "-2 deg",
+    "anti_roll_bar": "2.4 mm (gap 2.0 mm)",
+    "shock_length": "125 mm",
+    "shock_eyelet": "+2",
+    "shock_build": "emulsion, no rebound",
+    "wheel_hex": "+1"
+   },
+   "diff_oil": {
+    "front": "10K",
+    "center": "10K",
+    "rear": "5K"
+   },
+   "gearing": {
+    "spur": "47T",
+    "clutch_bell": "13T"
+   },
+   "clutch": "shoes 2 composite + 2 aluminum; springs 2 x 0.95 + 2 x 1.0"
+  },
+  "ASC80956": {
+   "name": "Team Associated RC8B4.2 Euro Edition (nitro)",
+   "sheet": "Team Associated Factory Team Kit Setup (the RC8B4.2 nitro sheet; it is the one listed on the Euro Edition kit page)",
+   "front": {
+    "shock_fluid": "40wt",
+    "piston": "6 x 1.3mm",
+    "spring": "1.5mm 8.0T Green",
+    "ride_height": "24 mm",
+    "camber": "not in the front box on the sheet",
+    "toe": "1 deg out",
+    "anti_roll_bar": "2.1 mm (gap 2.0 mm)",
+    "shock_length": "101 mm",
+    "shock_eyelet": "+2",
+    "shock_build": "emulsion, no rebound",
+    "wheel_hex": "+1"
+   },
+   "rear": {
+    "shock_fluid": "35wt",
+    "piston": "6 x 1.4mm",
+    "spring": "1.5mm 10.0T Green",
+    "ride_height": "26 mm",
+    "camber": "-2 deg",
+    "anti_roll_bar": "2.4 mm (gap 2.0 mm)",
+    "shock_length": "125 mm",
+    "shock_eyelet": "+2",
+    "shock_build": "emulsion, no rebound",
+    "wheel_hex": "+1"
+   },
+   "diff_oil": {
+    "front": "10K",
+    "center": "10K",
+    "rear": "5K"
+   },
+   "gearing": {
+    "spur": "47T",
+    "clutch_bell": "13T"
+   },
+   "clutch": "shoes 2 composite + 2 aluminum; springs 2 x 0.95 + 2 x 1.0"
   }
  },
- "held_for_pete": [],
- "checked": "Pete looked over the first seven kits 11/27/2026 and said they look correct. EB410.2, SCT410SL and MT410 2.0 were added later that day from their manuals and are waiting for his look.",
+ "held_for_pete": [
+  "RC10B84 Classic and RC8B4.2 Euro Edition: the kit pages list the standard B84 carpet sheet and the standard RC8B4.2 nitro sheet. Confirm those are right for these two kits.",
+  "Team Associated caster block settings were left out (the tick boxes are hard to read reliably)."
+ ],
+ "checked": "Pete checked the first seven Tekno kits 11/27/2026. Waiting for his look: EB410.2, SCT410SL, MT410 2.0 and the twelve Team Associated kits.",
  "guides": {
   "tekno": {
    "source": "Tekno's own Setup Information pages (EB48 2.2 instruction manual, pages 27 to 29), put in our words. Part numbers and starting numbers here are for the EB48 2.2.",
