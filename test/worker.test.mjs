@@ -18,6 +18,7 @@ ok(r.headers.get('access-control-allow-origin') === ORIGIN, 'CORS allows the sto
 const sent = calls[0].body;
 ok(calls[0].url === 'https://api.anthropic.com/v1/messages' && calls[0].init.headers['x-api-key'] === 'k', 'calls Anthropic with the secret key');
 ok(sent.model === 'claude-haiku-5-5' && sent.max_tokens <= 800, 'uses Haiku 5.5 with a small output limit');
+ok(calls[0].init.headers['anthropic-version'] === '2026-10-21' && !('temperature' in sent) && !('top_p' in sent), 'uses API version 2026-10-21 and sends no temperature (that version rejects it)');
 ok(sent.tools.map((t) => t.name).sort().join() === 'kit_docs,kit_parts,search_parts,store_policy', 'the four tools are attached');
 ok(/Never guess/.test(sent.system[0].text) && /\[\[show:/.test(sent.system[0].text), 'the instructions come from the Worker, not the browser');
 ok(/Answering hobby questions/.test(sent.system[0].text) && /shock oil/.test(sent.system[0].text) && /Stay in the hobby/.test(sent.system[0].text), 'the instructions let it answer hobby advice questions and keep it on topic');

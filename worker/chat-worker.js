@@ -203,15 +203,21 @@ export default {
     try {
       r = await fetch('https://api.anthropic.com/v1/messages', {
         method: 'POST',
-        headers: { 'content-type': 'application/json', 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
+        headers: { 'content-type': 'application/json', 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2026-10-21' },
         body: JSON.stringify({
-          model, max_tokens: 700, temperature: 0.3,
+          model, max_tokens: 700,
           system: [{ type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } }],
           tools: TOOL_DEFS, messages
         })
       });
     } catch (e) { return reply({ error: 'upstream' }, 502, origin); }
-    if (!r.ok) return reply({ error: 'upstream', status: r.status }, 502, origin);
+    if (!r.ok) {
+      // Keep Anthropic's own error message (never the key) so a setup problem can be found from the Worker log or the reply.
+      let detail = '';
+      try { const e = await r.json(); detail = clip((e && e.error && (e.error.type + ': ' + e.error.message)) || '', 240); } catch (x) { }
+      console.log('anthropic_error ' + r.status + ' ' + model + ' ' + detail);
+      return reply({ error: 'upstream', status: r.status, detail }, 502, origin);
+    }
     const d = await r.json();
     return reply({ content: d.content || [], stop_reason: d.stop_reason, usage: d.usage, model }, 200, origin);
   }
