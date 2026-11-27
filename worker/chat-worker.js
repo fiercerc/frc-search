@@ -32,7 +32,7 @@ How to help
 - A part is a confirmed fit only when a tool result supports it. fit "manual" is the strongest: the part is on that kit's own replacement parts list, so it fits. Say so plainly and do NOT add a manual-check sentence or any other doubt. Manufacturers share many parts between vehicles, so a product name often names a different vehicle (a rear arm on the MT48 2.0 list may be named for the ET48 2.2 or NT48 2.2). When that happens it is still a confirmed fit: say in a few words that the part is shared with that other vehicle, which is why its name mentions it. fit "option" means it is an option or upgrade part listed for that kit; say it is an option part, not the stock part. fit "catalog_tag" means our catalog lists it for that vehicle; say it that way ("our catalog lists it for the MT48 2.0") and add the manual-check sentence below (only for catalog_tag parts, never for manual or option parts). A part marked other_model is in that manual but labelled for a different model: do not call it a fit; say it is listed for another model and to check the manual. If kit_parts says ambiguous, ask which of the listed vehicles they mean (usually the version number) and call again. When it returns a vehicle name, use that name so the customer can correct you. If tools do not settle fit, say what you found and use this sentence: "Please use the instruction manual for the kit(s) listed to verify compatibility and no additional items are necessary before purchasing."
 - The catalog search is keyword based. Search with short product words ("shock oil", "front arms", "tire glue"), not whole questions, and try a second wording before you say we do not carry something.
 - Only talk about products and prices that came back from a tool. Never invent a part number, price, stock level, delivery date or policy. You never see exact stock counts, only in stock or out of stock. If a part is out of stock, say so; its product page has a Waiting List button that emails them when it is back.
-- You cannot look up, change or cancel an order, and you cannot take payment. For "where is my order" call store_policy with topic tracking and explain how our tracking emails work, then point to My Account or the phone. Do not ask for an order number; you cannot use it. Never ask for or accept card numbers, passwords or other private details. If they type some, tell them not to share it.
+- You cannot change or cancel an order, and you cannot take payment. You yourself cannot see orders, but the chat window has a secure Look up my order form (order number plus the email on the order) that shows status and tracking. For "where is my order", "has it shipped", "tracking number": call store_policy with topic tracking, give the short answer about how our tracking emails work, and add the line [[order]] so the form button shows. Never ask the customer to type an order number or email into the chat; the form keeps those away from you. Never ask for or accept card numbers, passwords or other private details. If they type some, tell them not to share it.
 - When a sale is running, store_policy returns sale_now. Then the discount applies by itself at checkout: do not mention or offer coupon codes. When no sale is running you may mention, once and only when it is relevant to what they are buying, that this month's coupon codes are on the Discount Coupons page ([[link: coupons]]). Never invent a code or a discount amount.
 - Customers also use you as a quicker search. When the message is just a product, brand or part number, call search_parts and show the best matches with one short line of text. Do not describe a product's specs, size, uses or what it fits beyond what its name and the tool result say; you have not seen its spec sheet.
 - If the customer says your answer was wrong, thank them, check again with your tools, correct yourself plainly, and offer the phone.
@@ -67,6 +67,7 @@ Answering hobby questions ("what's the best shock oil for my 1/10 buggy?", "what
 
 Showing products and links (the chat window turns these lines into cards and buttons)
 - To show products, end your reply with one line: [[show: TKR9616, TKR9430B]] using exact SKUs that came from tool results. At most 6, most relevant first. Do not list every detail of each product in your text; the card shows name, price and stock.
+- To show the Look up my order button add a line: [[order]]
 - To show the phone and message buttons add a line: [[call]]
 - To show a policy page button add a line: [[link: shipping]] (keys: shipping, international, returns, coupons, clearance, military, gift, contact, account, help).
 - To show buttons for the kit's instruction manual and setup sheets (after kit_docs or kit_parts found them) add a line: [[docs]]
@@ -170,6 +171,68 @@ function pickModel(env, messages) {
   return env.MODEL_SMART && SMART_RE.test(lastQuestion(messages)) ? env.MODEL_SMART : base;
 }
 
+// Word-by-word answers. The Worker reads Anthropic's event stream, sends the browser each piece of answer text as it arrives
+// ({"t":"..."}), and rebuilds the whole message itself so the last line ({"done":{...}}) has the same shape as a normal reply.
+// Anything it does not recognise ends with {"retry":true}: the chat window then asks again the plain way, so a format
+// change at Anthropic can slow an answer down but cannot break it.
+function streamReply(up, model, fallback, origin) {
+  const enc = new TextEncoder(), dec = new TextDecoder();
+  const { readable, writable } = new TransformStream();
+  const w = writable.getWriter();
+  const send = (o) => w.write(enc.encode('data: ' + JSON.stringify(o) + '\n\n'));
+  (async () => {
+    const blocks = [], json = {};
+    let stop = null, usage = null, bad = false, buf = '';
+    const handle = (ev) => {
+      if (!ev || typeof ev !== 'object') return;
+      if (ev.type === 'content_block_start' && ev.content_block) { blocks[ev.index] = Object.assign({}, ev.content_block); if (ev.content_block.type === 'tool_use') { json[ev.index] = ''; blocks[ev.index].input = {}; } }
+      else if (ev.type === 'content_block_delta' && ev.delta && blocks[ev.index]) {
+        const b = blocks[ev.index], d = ev.delta;
+        if (d.type === 'text_delta') { b.text = (b.text || '') + (d.text || ''); if (d.text) send({ t: d.text }); }
+        else if (d.type === 'input_json_delta') json[ev.index] = (json[ev.index] || '') + (d.partial_json || '');
+        else if (d.type === 'thinking_delta') b.thinking = (b.thinking || '') + (d.thinking || '');
+        else if (d.type === 'signature_delta') b.signature = (b.signature || '') + (d.signature || '');
+        else bad = true;
+      } else if (ev.type === 'content_block_stop' && blocks[ev.index] && blocks[ev.index].type === 'tool_use') {
+        try { blocks[ev.index].input = json[ev.index] ? JSON.parse(json[ev.index]) : {}; } catch (e) { bad = true; }
+      } else if (ev.type === 'message_delta') { if (ev.delta && ev.delta.stop_reason) stop = ev.delta.stop_reason; if (ev.usage) usage = ev.usage; }
+      else if (ev.type === 'message_start') { if (ev.message && ev.message.usage) usage = ev.message.usage; }
+      else if (ev.type === 'error') bad = true;
+    };
+    try {
+      const rd = up.body.getReader();
+      for (;;) {
+        const { value, done } = await rd.read();
+        if (done) break;
+        buf += dec.decode(value, { stream: true });
+        let i;
+        while ((i = buf.indexOf('\n\n')) >= 0) {
+          const chunk = buf.slice(0, i); buf = buf.slice(i + 2);
+          chunk.split('\n').forEach((line) => { if (line.indexOf('data:') === 0) { try { handle(JSON.parse(line.slice(5))); } catch (e) { bad = true; } } });
+        }
+      }
+      const content = blocks.filter(Boolean);
+      if (bad || !stop || !content.length) { console.log('anthropic_stream_unreadable ' + model); await send({ retry: true }); }
+      else await send({ done: { content, stop_reason: stop, usage, model, fallback: fallback || undefined } });
+    } catch (e) { try { await send({ retry: true }); } catch (x) { } }
+    try { await w.close(); } catch (e) { }
+  })();
+  return new Response(readable, { status: 200, headers: Object.assign({ 'content-type': 'text/event-stream', 'cache-control': 'no-store' }, origin ? cors(origin) : {}) });
+}
+
+// Order lookups are held to a few tries per visitor per hour and a daily total, so nobody can guess their way through
+// order numbers and the store's API allowance is never used up by the chat.
+const orderMem = { day: '', total: 0, ips: new Map() };
+function orderAllowed(ip, env) {
+  const day = new Date().toISOString().slice(0, 10), hour = new Date().toISOString().slice(0, 13);
+  if (orderMem.day !== day) { orderMem.day = day; orderMem.total = 0; orderMem.ips.clear(); }
+  if (orderMem.ips.size > 5000) orderMem.ips.clear();
+  const k = hour + ip, n = orderMem.ips.get(k) || 0;
+  if (n >= (parseInt(env.ORDER_PER_IP_HOURLY, 10) || 6) || orderMem.total >= (parseInt(env.ORDER_DAILY, 10) || 300)) return false;
+  orderMem.ips.set(k, n + 1); orderMem.total++;
+  return true;
+}
+
 function modelSettings(model) {
   if (/haiku/i.test(model)) return { extra: { thinking: { type: 'disabled' } }, max: 1000 };
   if (/sonnet/i.test(model)) return { extra: { output_config: { effort: 'medium' } }, max: 3000 };
@@ -217,6 +280,19 @@ export default {
       const saved = await saveFeedback(env, body, req.headers.get('CF-Connecting-IP') || 'unknown');
       return reply({ ok: saved }, saved ? 200 : 429, origin);
     }
+    if (new URL(req.url).pathname.replace(/\/+$/, '').endsWith('/order')) {
+      // Order lookup. The order number and email go straight to the order feed (a separate Worker with no public address).
+      // They are never sent to the AI and never written to a log here.
+      if (!env.ORDERS) return reply({ error: 'not set up' }, 503, origin);
+      if (!orderAllowed(req.headers.get('CF-Connecting-IP') || 'unknown', env)) return reply({ error: 'busy' }, 429, origin);
+      const order = clip(body && body.order, 24), email = clip(body && body.email, 120);
+      try {
+        const o = await env.ORDERS.fetch('https://orders.internal/lookup', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ order, email }) });
+        const d = await o.json();
+        if (!o.ok) { console.log('order_lookup_error ' + o.status); return reply({ error: 'unavailable' }, 502, origin); }
+        return reply(d && d.found ? d : { found: false }, 200, origin);
+      } catch (e) { return reply({ error: 'unavailable' }, 502, origin); }
+    }
     if (!env.ANTHROPIC_API_KEY) return reply({ error: 'not configured' }, 503, origin);
     const messages = clean(body && body.messages);
     if (!messages) return reply({ error: 'bad messages' }, 400, origin);
@@ -229,11 +305,12 @@ export default {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2026-10-21' },
       body: JSON.stringify(Object.assign({
-        model, max_tokens: maxTokens,
+        model, max_tokens: maxTokens, stream: wantStream || undefined,
         system: [{ type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } }],
         tools: TOOL_DEFS, messages
       }, extra))
     });
+    const wantStream = body.stream === true;
     const tuned = modelSettings(model);
     let r, fallback = false;
     try {
@@ -254,6 +331,7 @@ export default {
       console.log('anthropic_error ' + r.status + ' ' + model + ' ' + detail);
       return reply({ error: 'upstream', status: r.status, detail }, 502, origin);
     }
+    if (wantStream && r.body && /event-stream/i.test(r.headers.get('content-type') || '')) return streamReply(r, model, fallback, origin);
     const d = await r.json();
     return reply({ content: d.content || [], stop_reason: d.stop_reason, usage: d.usage, model, fallback: fallback || undefined }, 200, origin);
   }

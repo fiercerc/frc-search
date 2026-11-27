@@ -80,7 +80,7 @@
         'If your order ships in more than one box, **every box gets its own tracking email** showing what is inside. The first email also lists what is still to ship.',
         'If something looks wrong, call us at {phone} with your order number and we’ll look into it.'
       ],
-      links: ['account', 'help'], call: true, follow: ['delivery', 'cancel']
+      links: ['order', 'account', 'help'], call: true, follow: ['delivery', 'cancel']
     },
     {
       id: 'returns', chip: 'Returns',
@@ -563,10 +563,72 @@
       return '<button type="button" class="frcc-chip" data-chip="' + esc(c.id) + '">' + esc(c.label) + '</button>';
     }).join('') + '</div>';
   }
+  // ---------------- order lookup (order number + the email on the order; goes to the order feed, never to the AI) ----------------
+  function orderReady() { return !!(CFG.aiUrl && CFG.orderLookup !== false); }
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function niceDay(d) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(d || '')); return m && MONTHS[+m[2] - 1] ? MONTHS[+m[2] - 1] + ' ' + (+m[3]) : ''; }
+  function trackUrl(method, num) {
+    var m = String(method || '').toLowerCase(), n = String(num || '').replace(/\s+/g, ''), q = encodeURIComponent(n);
+    if (!n) return '';
+    if (/\bups\b/.test(m) || /^1Z[0-9A-Z]{16}$/i.test(n)) return 'https://www.ups.com/track?tracknum=' + q;
+    if (/fedex/.test(m)) return 'https://www.fedex.com/fedextrack/?trknbr=' + q;
+    if (/canada post/.test(m)) return 'https://www.canadapost-postescanada.ca/track-reperage/en#/search?searchFor=' + q;
+    if (/usps|postal|priority mail|first.?class|ground advantage/.test(m) || /^9\d{19,25}$/.test(n)) return 'https://tools.usps.com/go/TrackConfirmAction?tLabels=' + q;
+    if (/^(\d{12}|\d{15})$/.test(n)) return 'https://www.fedex.com/fedextrack/?trknbr=' + q;
+    return '';
+  }
+  function orderFormHtml() {
+    return '<form class="frcc-order" novalidate><b>Look up my order</b>' +
+      '<label><span>Order number</span><input name="order" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" placeholder="FRC12345"></label>' +
+      '<label><span>Email on the order</span><input name="email" type="email" autocomplete="email" spellcheck="false" maxlength="120" placeholder="you@example.com"></label>' +
+      '<button type="submit" class="frcc-btn frcc-call"><span>Check status</span>' + ICON.arrow + '</button>' +
+      '<small>Goes straight to our order system. It is not shared with the AI.</small>' +
+      '<div class="frcc-order-out" role="status" aria-live="polite"></div></form>';
+  }
+  // What the customer sees for one answer from the order feed. Kept apart from the form so it can be checked on its own.
+  function orderResultHtml(d, err) {
+    var ph = '<a href="tel:' + esc(String(CFG.phone).replace(/\D/g, '')) + '">' + esc(CFG.phone) + '</a>';
+    if (err === 'busy') return '<p>That is a lot of tries. Please call us at ' + ph + ' and we will look it up for you.</p>';
+    if (err) return '<p>The order lookup is not available right now. Your order history is on your <a href="' + esc(LINKS.account[1]) + '">account page</a>, or call ' + ph + '.</p>';
+    if (!d || !d.found) return '<p>I could not find an order with that number and email. Check both and try again, or call ' + ph + '.</p>';
+    var head = '<p><b>Order ' + esc(d.order) + '</b>' + (niceDay(d.placed) ? ', placed ' + niceDay(d.placed) : '') + '</p>', ships = (d.shipments || []), body = '';
+    ships.forEach(function (sh, i) {
+      var u = trackUrl(sh.method, sh.tracking), label = (ships.length > 1 ? 'Box ' + (i + 1) + ': ' : '') + 'Shipped' + (niceDay(sh.shipped) ? ' ' + niceDay(sh.shipped) : '') + (sh.method ? ', ' + esc(sh.method) : '');
+      body += '<div class="frcc-ship"><span>' + label + '</span>' + (sh.tracking ? (u ? '<a class="frcc-btn" href="' + esc(u) + '" target="_blank" rel="noopener" data-track="chat_tracking_click"><span>Track ' + esc(sh.tracking) + '</span>' + ICON.arrow + '</a>' : '<span class="frcc-trk">Tracking: ' + esc(sh.tracking) + '</span>') : '') + '</div>';
+    });
+    if (d.status === 'cancelled') return head + '<p>This order was cancelled. Questions? Call ' + ph + '.</p>';
+    if (d.status === 'shipped') return head + (body || '<p>This order is marked shipped.</p>') + '<p>Tracking can take a day to update after the label is made.</p>';
+    if (d.status === 'partial') return head + body + '<p>Part of this order has shipped. The rest ships separately, and each box gets its own tracking email.</p>';
+    if (d.status === 'new' || d.status === 'processing') return head + body + (d.pickup ? '<p>This order is marked for pickup. Questions about pickup? Call ' + ph + '.</p>' : '<p>We have your order and it has not shipped yet. You will get a tracking email for each box when it ships.</p>');
+    return head + '<p>We found your order, but a person needs to check its status. Call ' + ph + '.</p>';
+  }
+  function showOrderForm() {
+    if (!els) return;
+    clearChips();
+    addBot(orderFormHtml(), [], null);
+    try { var f = els.log.querySelector('.frcc-order:last-of-type input[name=order]') || els.log.querySelectorAll('.frcc-order input[name=order]'); f = f.length != null ? f[f.length - 1] : f; if (f && f.focus) f.focus(); } catch (e) { }
+    track('chat_order_form', {});
+  }
+  function submitOrder(form) {
+    var out = form.querySelector('.frcc-order-out'), btn = form.querySelector('button[type=submit]');
+    var order = String(form.elements.order.value || '').trim(), email = String(form.elements.email.value || '').trim();
+    if (!/\d{3}/.test(order) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { out.innerHTML = '<p>Please enter your order number and the email you used on the order.</p>'; return; }
+    if (form.getAttribute('data-busy')) return;
+    form.setAttribute('data-busy', '1'); btn.disabled = true; out.innerHTML = '<p>Checking…</p>';
+    var doneFn = function (html) { form.removeAttribute('data-busy'); btn.disabled = false; out.innerHTML = html; showEl(out); };
+    fetch(String(CFG.aiUrl).replace(/\/+$/, '') + '/order', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ order: order, email: email }), credentials: 'omit' })
+      .then(function (r) { return r.json().then(function (j) { return { status: r.status, j: j }; }); })
+      .then(function (x) {
+        track('chat_order_lookup', { result: x.status === 429 ? 'busy' : x.status !== 200 ? 'error' : x.j && x.j.found ? 'found' : 'not_found' });
+        doneFn(x.status === 429 ? orderResultHtml(null, 'busy') : x.status !== 200 ? orderResultHtml(null, 'error') : orderResultHtml(x.j));
+      }, function () { doneFn(orderResultHtml(null, 'error')); });
+  }
+
   function linksHtml(keys, call) {
     var out = '';
     (keys || []).forEach(function (k) {
       var l = LINKS[k];
+      if (k === 'order') { if (orderReady()) out += '<button type="button" class="frcc-btn frcc-call" data-order="1"><span>Look up my order</span>' + ICON.arrow + '</button>'; return; }
       if (l) out += '<a class="frcc-btn" href="' + esc(l[1]) + '"><span>' + esc(l[0]) + '</span>' + ICON.arrow + '</a>';
     });
     if (call) out += '<a class="frcc-btn frcc-call" href="tel:' + esc(String(CFG.phone).replace(/\D/g, '')) + '" data-track="chat_call_click">' + ICON.phone + '<span>Call ' + esc(CFG.phone) + '</span></a>';
@@ -1180,13 +1242,14 @@
 
   // The reply is plain text plus marker lines: [[show: SKU, SKU]] [[call]] [[link: key]]
   function parseReply(text) {
-    var skus = [], links = [], call = false, docs = false;
+    var skus = [], links = [], call = false, docs = false, order = false;
     var body = String(text || '').replace(/\[\[\s*show\s*:\s*([^\]]*)\]\]/gi, function (m, s) { s.split(/[\s,]+/).forEach(function (x) { if (/^[A-Za-z0-9]{4,20}$/.test(x) && skus.indexOf(x.toUpperCase()) < 0) skus.push(x.toUpperCase()); }); return ''; })
       .replace(/\[\[\s*call\s*\]\]/gi, function () { call = true; return ''; })
       .replace(/\[\[\s*docs\s*\]\]/gi, function () { docs = true; return ''; })
+      .replace(/\[\[\s*order\s*\]\]/gi, function () { order = true; return ''; })
       .replace(/\[\[\s*link\s*:\s*([a-z]+)\s*\]\]/gi, function (m, k) { k = k.toLowerCase(); if (LINKS[k] && links.indexOf(k) < 0) links.push(k); return ''; })
       .replace(/\[\[[^\]]*\]\]/g, '').trim();
-    return { body: body, skus: skus.slice(0, 6), links: links.slice(0, 2), call: call, docs: docs };
+    return { body: body, skus: skus.slice(0, 6), links: links.slice(0, 2), call: call, docs: docs, order: order };
   }
   function mdHtml(text) {
     var out = [], list = [];
@@ -1201,11 +1264,50 @@
     return out.join('');
   }
 
-  function aiCall(convo) {
+  function aiPlain(convo) {
     var ctl = typeof AbortController === 'function' ? new AbortController() : null;
     var timer = ctl ? setTimeout(function () { ctl.abort(); }, 25000) : 0;
     return fetch(CFG.aiUrl, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: convo }), signal: ctl ? ctl.signal : undefined, credentials: 'omit' })
       .then(function (r) { clearTimeout(timer); return r.json().then(function (j) { if (!r.ok) { var e = new Error(j && j.error || 'http'); e.status = r.status; throw e; } return j; }); });
+  }
+  // Word-by-word: the Worker sends each piece of text as it is written, then the whole message. If the browser cannot read a
+  // stream, or the stream ends without a whole message, the same question is asked again the plain way.
+  var streamOff = false;
+  function aiCall(convo, onText) {
+    if (streamOff || CFG.stream === false || !onText || typeof TextDecoder !== 'function' || typeof ReadableStream !== 'function') return aiPlain(convo);
+    var ctl = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = ctl ? setTimeout(function () { ctl.abort(); }, 40000) : 0;
+    return fetch(CFG.aiUrl, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: convo, stream: true }), signal: ctl ? ctl.signal : undefined, credentials: 'omit' })
+      .then(function (r) {
+        if (!/event-stream/i.test(r.headers.get('content-type') || '') || !r.body || !r.body.getReader) {
+          clearTimeout(timer);
+          return r.json().then(function (j) { if (!r.ok) { var e = new Error(j && j.error || 'http'); e.status = r.status; throw e; } return j; });
+        }
+        var rd = r.body.getReader(), dec = new TextDecoder(), buf = '', done = null, retry = false;
+        var pump = function () {
+          return rd.read().then(function (x) {
+            if (x.value) buf += dec.decode(x.value, { stream: true });
+            var i;
+            while ((i = buf.indexOf('\n\n')) >= 0) {
+              var line = buf.slice(0, i); buf = buf.slice(i + 2);
+              if (line.indexOf('data:') !== 0) continue;
+              var o = null; try { o = JSON.parse(line.slice(5)); } catch (e) { }
+              if (!o) continue;
+              if (typeof o.t === 'string') { try { onText(o.t); } catch (e) { } }
+              else if (o.done) done = o.done;
+              else if (o.retry) retry = true;
+            }
+            if (x.done) return;
+            return pump();
+          });
+        };
+        return pump().then(function () {
+          clearTimeout(timer);
+          if (done && !retry) return done;
+          streamOff = true; onText(null);
+          return aiPlain(convo);
+        }, function () { clearTimeout(timer); streamOff = true; onText(null); return aiPlain(convo); });
+      });
   }
 
   function aiAsk(raw, fallbackFn) {
@@ -1235,13 +1337,42 @@
       if (err && err.status === 429) addBot(bubbles(['I’m getting a lot of questions right now, so here’s a quicker answer.']), [], null);
       fallbackFn();
     };
+    // The answer as it is being written. On the first pass a short line before a lookup is held back (it is not the answer);
+    // once lookups are done, or the text is clearly an answer, it shows and grows.
+    var live = null, liveText = '', liveRaf = 0;
+    var dropLive = function () { liveText = ''; if (live && live.parentNode) live.parentNode.removeChild(live); live = null; };
+    var paint = function () {
+      liveRaf = 0;
+      if (done || !liveText) return;
+      var shown = liveText.replace(/\[\[[^\]]*\]\]/g, '').replace(/\[\[[^\]]*$/, '').replace(/\[$/, '').trim();
+      if (!shown) return;
+      if (!live) {
+        live = document.createElement('div'); live.className = 'frcc-msg frcc-bot frcc-live';
+        live.innerHTML = '<span class="frcc-av" aria-hidden="true">' + ICON.chat + '</span><div class="frcc-stack"></div>';
+        els.log.insertBefore(live, typing);
+        typing.style.display = 'none';
+      }
+      live.querySelector('.frcc-stack').innerHTML = mdHtml(shown);
+    };
+    var onText = function (n) {
+      return function (t) {
+        if (done) return;
+        if (t === null) { dropLive(); typing.style.display = ''; return; }
+        liveText += t;
+        if (n === 0 && liveText.length < 140) return;
+        if (!liveRaf) liveRaf = (window.requestAnimationFrame || setTimeout)(paint, 30);
+      };
+    };
+    var stop0 = stop;
+    stop = function () { stop0(); dropLive(); };
     (function loop(n) {
-      aiCall(convo).then(function (r) {
+      aiCall(convo, onText(n)).then(function (r) {
         if (done) return;
         var content = r.content || [];
         var uses = content.filter(function (b) { return b.type === 'tool_use'; });
         if (r.stop_reason === 'tool_use' && uses.length && n < 4) {
           convo.push({ role: 'assistant', content: content });
+          dropLive(); typing.style.display = '';
           status(toolStatus(uses));
           uses.forEach(function (u) { var i = u.input || {}; turnTools.push(u.name + ' ' + String(i.kit || i.query || i.topic || '').slice(0, 40)); });
           Promise.all(uses.map(function (u) { return runToolAsync(u.name, u.input).then(function (out) { return { type: 'tool_result', tool_use_id: u.id, content: JSON.stringify(out).slice(0, 8800) }; }); }))
@@ -1265,7 +1396,7 @@
       var html = mdHtml(p.body);
       if (items.length) html += railHtml(items, '', null);
       if (p.docs) html += docsHtml(lastKit);
-      html += linksHtml(p.links, p.call);
+      html += linksHtml((p.order ? ['order'] : []).concat(p.links), p.call);
       addBot(html, [], { a: p.body.slice(0, 600), k: p.skus }, false, { fb: 'ai' });
       // Later turns only see the text of earlier answers, so note which lookups backed this one. Without it the model doubts its own earlier, checked answer.
       aiMsgs.push({ role: 'assistant', content: (p.body + (p.skus.length ? '\n(Showed parts: ' + p.skus.join(', ') + ')' : '') + (turnTools.length ? '\n(Checked with tools: ' + turnTools.slice(0, 6).join('; ') + ')' : '')).slice(0, 1500) });
@@ -1450,6 +1581,10 @@
       els.input.value = ''; els.send.disabled = true;
       ask(v);
     });
+    els.log.addEventListener('submit', function (e) {
+      var f = e.target && e.target.closest ? e.target.closest('.frcc-order') : null;
+      if (f) { e.preventDefault(); submitOrder(f); }
+    });
     els.log.addEventListener('click', function (e) {
       var t = e.target;
       var chip = t.closest && t.closest('.frcc-chip, .frcc-tile');
@@ -1457,6 +1592,8 @@
         if (chip.hasAttribute('data-q')) { if (!busy) ask(chip.getAttribute('data-q')); return; }
         chipClick(chip.getAttribute('data-chip'), chip.classList.contains('frcc-tile') ? (chip.querySelector('b') || chip).textContent : chip.textContent); return;
       }
+      var ob = t.closest && t.closest('[data-order]');
+      if (ob) { showOrderForm(); return; }
       var add = t.closest && t.closest('.frcc-add[data-ix]');
       if (add) { addToCart(CARD_ITEMS[+add.getAttribute('data-ix')], add); return; }
       var fb = t.closest && t.closest('.frcc-fbb');
@@ -1518,7 +1655,7 @@
     route: route, topics: TOPICS, cleanQuery: cleanQuery, topicScores: topicScores, phonesOpen: phonesOpen, openLine: openLine,
     fmt: fmt, norm: norm, looksLikeCard: looksLikeCard, redact: redact, money: money, MANUAL_LINE: MANUAL_LINE,
     statusLine: statusLine, parseReply: parseReply, mdHtml: mdHtml, runTool: runTool,
-    parseKitPage: parseKitPage, docsHtml: docsHtml, parseFaq: parseFaq, faqMatches: faqMatches, findKitItem: findKitItem, findVehicles: findVehicles, saleInfo: saleInfo, topicText: topicText,
+    parseKitPage: parseKitPage, docsHtml: docsHtml, orderResultHtml: orderResultHtml, trackUrl: trackUrl, parseFaq: parseFaq, faqMatches: faqMatches, findKitItem: findKitItem, findVehicles: findVehicles, saleInfo: saleInfo, topicText: topicText,
     _set: function (o) { var c = {}, k; for (k in CFG) c[k] = CFG[k]; for (k in o) c[k] = o[k]; CFG = c; }
   };
 

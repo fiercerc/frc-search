@@ -259,6 +259,20 @@ ok(C.fmt('a <b>x</b> **bold** {phone}').indexOf('<b>x') < 0 && /<strong>bold<\/s
     ok(fk('RC8B4.1') === 'ASC80950' && fk('B7.1') === 'ASC90046' && fk('B7.1D') === 'ASC90047' && fk('B7') === null, 'kit match: the electric version of the same model is accepted; other near misses are not');
     ok(fk('MBX8') === null && fk('MBX8T') === null, 'kit match: MBX8 never borrows the MBX8R page');
   }
+  {
+    // Order lookup answers.
+    const shipped = C.orderResultHtml({ found: true, order: 'FRC23579', placed: '2026-11-25', status: 'shipped', method: 'UPS Ground', shipments: [{ method: 'UPS Ground', tracking: '1Z999AA10123456784', shipped: '2026-11-26' }] });
+    ok(/Order FRC23579/.test(shipped) && /placed Nov 25/.test(shipped) && /Shipped Nov 26, UPS Ground/.test(shipped) && /ups\.com\/track\?tracknum=1Z999AA10123456784/.test(shipped), 'order lookup: a shipped order shows the ship date, method and a tracking link');
+    const two = C.orderResultHtml({ found: true, order: 'FRC1', placed: '2026-11-20', status: 'partial', shipments: [{ method: 'USPS Ground Advantage', tracking: '9400111899223344556677', shipped: '2026-11-21' }, { method: 'Supplier', tracking: 'ABC123', shipped: '2026-11-22' }] });
+    ok(/Box 1: Shipped Nov 21/.test(two) && /tools\.usps\.com/.test(two) && /Box 2: Shipped Nov 22/.test(two) && /Tracking: ABC123/.test(two) && /rest ships separately/.test(two), 'order lookup: two boxes are listed apart; an unknown carrier shows the number without a guessed link');
+    ok(/has not shipped yet/.test(C.orderResultHtml({ found: true, order: 'FRC2', placed: '2026-11-26', status: 'new', shipments: [] })) && /marked for pickup/.test(C.orderResultHtml({ found: true, order: 'FRC3', status: 'processing', pickup: true, shipments: [] })), 'order lookup: not shipped yet, and pickup orders, each get their own wording');
+    const nf = C.orderResultHtml({ found: false });
+    ok(/could not find an order with that number and email/.test(nf) && /708-737-7615/.test(nf) && /lot of tries/.test(C.orderResultHtml(null, 'busy')) && /not available right now/.test(C.orderResultHtml(null, 'error')), 'order lookup: not found, too many tries and outages all point to the phone');
+    ok(/cancelled/.test(C.orderResultHtml({ found: true, order: 'FRC4', status: 'cancelled', shipments: [] })) && /person needs to check/.test(C.orderResultHtml({ found: true, order: 'FRC5', status: 'other', shipments: [] })), 'order lookup: cancelled and unusual statuses are handled');
+    ok(C.trackUrl('FedEx Home Delivery', '123456789012').indexOf('fedex.com') > 0 && C.trackUrl('', '123456789012345').indexOf('fedex.com') > 0 && C.trackUrl('Canada Post Expedited', '1234567890123456').indexOf('canadapost') > 0 && C.trackUrl('Truck', 'X1') === '', 'order lookup: tracking links for UPS, USPS, FedEx and Canada Post only');
+    const pr = C.parseReply('Tracking emails come from us.\n[[order]]\n[[link: account]]');
+    ok(pr.order === true && pr.links[0] === 'account' && pr.body.indexOf('[[') < 0, 'order lookup: the AI can show the Look up my order button with [[order]]');
+  }
   ok(C.route('what shock oil for my b7 on carpet').kind !== 'smalltalk', 'setup questions are not small talk');
   ok(C.topics.find((t) => t.id === 'setup').soft === true && C.topics.find((t) => t.id === 'fitment').soft === true, 'setup and fitment are soft topics (the AI answers them when it is on)');
   ok(!/rewards points/.test(text('returns')) && /Add New RMA/.test(text('returns')), 'returns: RMA steps, no rewards points');

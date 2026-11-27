@@ -142,5 +142,84 @@ ok(c2.filter((x) => x === 429).length >= 1, 'the daily cap stops everyone: ' + c
   }
   ok(/Do not retract, doubt or apologise for an earlier answer/.test(calls[calls.length - 1].body.system[0].text), 'earlier checked answers are not second-guessed');
 }
+
+// Word-by-word streaming: text pieces go out as they arrive, and the last line is the whole message rebuilt.
+{
+  const realFetch = globalThis.fetch;
+  const sse = (evs) => new Response(evs.map((e) => 'event: ' + e.type + '\ndata: ' + JSON.stringify(e) + '\n\n').join(''), { status: 200, headers: { 'content-type': 'text/event-stream' } });
+  const readAll = async (resp) => (await resp.text()).split('\n\n').filter(Boolean).map((l) => JSON.parse(l.replace(/^data: /, '')));
+  let sentBody = null;
+  globalThis.fetch = async (url, init) => { sentBody = JSON.parse(init.body); return sse([
+    { type: 'message_start', message: { usage: { input_tokens: 5 } } },
+    { type: 'content_block_start', index: 0, content_block: { type: 'thinking', thinking: '', signature: '' } },
+    { type: 'content_block_delta', index: 0, delta: { type: 'signature_delta', signature: 'SIG1' } },
+    { type: 'content_block_stop', index: 0 },
+    { type: 'content_block_start', index: 1, content_block: { type: 'text', text: '' } },
+    { type: 'content_block_delta', index: 1, delta: { type: 'text_delta', text: 'Front oil is ' } },
+    { type: 'ping' },
+    { type: 'content_block_delta', index: 1, delta: { type: 'text_delta', text: '500 cSt.' } },
+    { type: 'content_block_stop', index: 1 },
+    { type: 'content_block_start', index: 2, content_block: { type: 'tool_use', id: 'tu1', name: 'kit_docs', input: {} } },
+    { type: 'content_block_delta', index: 2, delta: { type: 'input_json_delta', partial_json: '{"kit":"EB' } },
+    { type: 'content_block_delta', index: 2, delta: { type: 'input_json_delta', partial_json: '48 2.2"}' } },
+    { type: 'content_block_stop', index: 2 },
+    { type: 'message_delta', delta: { stop_reason: 'tool_use' }, usage: { output_tokens: 9 } },
+    { type: 'message_stop' }
+  ]); };
+  let rr = await post({ messages: [{ role: 'user', content: 'eb48 shock oil' }], stream: true }, ORIGIN, { ANTHROPIC_API_KEY: 'k' }, '6.6.6.1');
+  let out = await readAll(rr);
+  const last = out[out.length - 1].done;
+  ok(sentBody.stream === true && /event-stream/.test(rr.headers.get('content-type')) && rr.headers.get('access-control-allow-origin') === ORIGIN, 'stream: asks Anthropic for a stream and answers the store with one');
+  ok(out.filter((o) => o.t).map((o) => o.t).join('') === 'Front oil is 500 cSt.', 'stream: text pieces are passed on in order');
+  ok(last && last.stop_reason === 'tool_use' && last.content.length === 3 && last.content[0].signature === 'SIG1' && last.content[1].text === 'Front oil is 500 cSt.' && last.content[2].input.kit === 'EB48 2.2' && last.content[2].id === 'tu1', 'stream: the whole message is rebuilt (thinking signature, text, tool call) for the last line');
+  globalThis.fetch = async () => sse([{ type: 'content_block_start', index: 0, content_block: { type: 'text', text: '' } }, { type: 'content_block_delta', index: 0, delta: { type: 'mystery_delta', x: 1 } }, { type: 'message_delta', delta: { stop_reason: 'end_turn' } }]);
+  rr = await post({ messages: [{ role: 'user', content: 'x' }], stream: true }, ORIGIN, { ANTHROPIC_API_KEY: 'k' }, '6.6.6.2');
+  out = await readAll(rr);
+  ok(out[out.length - 1].retry === true && !out.some((o) => o.done), 'stream: anything unrecognised ends with retry so the chat asks again the plain way');
+  globalThis.fetch = realFetch;
+  rr = await post({ messages: [{ role: 'user', content: 'x' }] }, ORIGIN, { ANTHROPIC_API_KEY: 'k' }, '6.6.6.3');
+  ok(/application\/json/.test(rr.headers.get('content-type')) && !('stream' in calls[calls.length - 1].body), 'stream: off unless the chat window asks for it');
+}
+
+
+// Order lookup route and the order feed itself.
+{
+  const feed = (await import('../worker/order-status/order-worker.js'));
+  const S4S = { S4S_PRIVATE_KEY: 'pk', S4S_TOKEN: 'tok', S4S_SECURE_URL: 'https://fiercercsolutions.com' };
+  const order = { InvoiceNumberPrefix: 'FRC', InvoiceNumber: 23579, OrderDate: '2026-11-25T10:02:00', OrderStatusID: 4, BillingEmail: 'Pat@Example.com', BillingFirstName: 'Pat', BillingAddress: '1 Main St', OrderAmount: 99.5,
+    ShipmentList: [{ ShipmentMethodName: 'UPS Ground', ShipmentTrackingCode: '1Z999 AA1 0123456784', ShipmentShippedDate: '2026-11-26T00:00:00', ShipmentEmail: 'ship@example.com', ShipmentAddress: '1 Main St', ShipmentCost: 9.99 }] };
+  const realFetch = globalThis.fetch; let asked = null;
+  globalThis.fetch = async (url, init) => { asked = { url: String(url), headers: init.headers }; return /invoicenumber=23579\b/.test(String(url)) ? new Response(JSON.stringify([order]), { status: 200 }) : new Response('[]', { status: 404 }); };
+  const ask = async (b, env = S4S) => { const r = await feed.default.fetch(new Request('https://orders.internal/lookup', { method: 'POST', body: JSON.stringify(b) }), env); return { status: r.status, j: await r.json() }; };
+  let a = await ask({ order: 'FRC23579', email: ' pat@example.com ' });
+  ok(a.j.found && a.j.order === 'FRC23579' && a.j.status === 'shipped' && a.j.placed === '2026-11-25' && a.j.shipments[0].tracking === '1Z999AA10123456784' && a.j.shipments[0].shipped === '2026-11-26' && a.j.method === 'UPS Ground', 'order feed: number plus the right email gives status, dates, method and tracking');
+  ok(!/Pat|Main St|99\.5|9\.99|example\.com/.test(JSON.stringify(a.j)), 'order feed: no name, address, email, totals or shipping cost in the answer');
+  ok(asked.url.indexOf('pat') < 0 && asked.url.indexOf('%40') < 0 && asked.headers.PrivateKey === 'pk' && asked.headers.Token === 'tok' && asked.headers.SecureURL === S4S.S4S_SECURE_URL, 'order feed: the email is never put in the web address; the store keys go in headers');
+  ok((await ask({ order: '#23579', email: 'ship@example.com' })).j.found, 'order feed: the ship-to email on the order also counts');
+  const wrongEmail = await ask({ order: '23579', email: 'someone@else.com' }), wrongNo = await ask({ order: '11111', email: 'pat@example.com' });
+  ok(JSON.stringify(wrongEmail.j) === '{"found":false}' && JSON.stringify(wrongNo.j) === JSON.stringify(wrongEmail.j) && wrongNo.status === wrongEmail.status, 'order feed: a wrong email and a wrong number get the same answer');
+  ok((await ask({ order: 'abc', email: 'pat@example.com' })).j.found === false && (await ask({ order: '23579', email: 'not-an-email' })).j.found === false, 'order feed: junk input is simply not found');
+  ok((await ask({ order: '23579', email: 'pat@example.com' }, {})).status === 503, 'order feed: says so when the store keys are missing');
+  const get = await feed.default.fetch(new Request('https://orders.internal/lookup'), S4S);
+  ok(get.status === 405, 'order feed: only answers a lookup request');
+  ok(feed.orderDigits('FRC23579') === '23579' && feed.orderDigits('order # 00123') === '123' && feed.orderDigits('12') === '', 'order feed: reads the number out of what people type');
+  globalThis.fetch = realFetch;
+
+  // through the chat Worker
+  const ORDERS = { fetch: (u, init) => feed.default.fetch(new Request(u, init), S4S) };
+  globalThis.fetch = async (url) => /invoicenumber=23579\b/.test(String(url)) ? new Response(JSON.stringify([order]), { status: 200 }) : new Response('[]', { status: 404 });
+  const viaChat = (b, env, ip = '4.4.4.1', origin = ORIGIN) => worker.fetch(new Request('https://w.example/order', { method: 'POST', headers: { Origin: origin, 'content-type': 'application/json', 'CF-Connecting-IP': ip }, body: JSON.stringify(b) }), env);
+  const n0 = calls.length;
+  let rr = await viaChat({ order: 'FRC23579', email: 'pat@example.com' }, { ORDERS });
+  let jj = await rr.json();
+  ok(rr.status === 200 && jj.found && jj.shipments.length === 1 && calls.length === n0, 'order route: works without the AI key and never calls the AI');
+  ok((await viaChat({ order: 'FRC23579', email: 'pat@example.com' }, {})).status === 503, 'order route: says not set up until the feed is connected');
+  ok((await viaChat({ order: 'FRC23579', email: 'pat@example.com' }, { ORDERS }, '4.4.4.2', 'https://evil.example')).status === 403, 'order route: other websites are refused');
+  const codes = []; for (let i = 0; i < 8; i++) codes.push((await viaChat({ order: '1000' + i, email: 'x@y.com' }, { ORDERS }, '4.4.4.9')).status);
+  ok(codes.filter((c) => c === 200).length === 6 && codes.filter((c) => c === 429).length === 2, 'order route: six tries an hour per visitor, then it stops');
+  globalThis.fetch = realFetch;
+  ok(/\[\[order\]\]/.test(calls[calls.length - 1].body.system[0].text) && /Never ask the customer to type an order number or email into the chat/.test(calls[calls.length - 1].body.system[0].text), 'instructions: the AI points to the form and never asks for the order number or email itself');
+}
+
 console.log(n + ' checks, ' + fails + ' failed');
 process.exit(fails ? 1 : 0);

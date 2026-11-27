@@ -280,3 +280,21 @@ html.frcs-lock .frcc { display: none !important; }
 /* progress line beside the typing dots */
 .frcc .frcc-typing .frcc-status { margin-left: 10px; align-self: center; font-size: 13px; line-height: 1.3; color: var(--c-sub); }
 .frcc .frcc-typing .frcc-status:empty { display: none; }
+
+/* order lookup form */
+.frcc .frcc-order { display: grid; gap: 10px; padding: 14px; border: 1px solid var(--c-line); border-radius: 12px; background: var(--c-well); }
+.frcc .frcc-order > b { font: 800 15px/1.2 var(--c-font); color: var(--c-ink); }
+.frcc .frcc-order label { display: grid; gap: 4px; font: 600 12.5px/1.2 var(--c-font); color: var(--c-sub); }
+.frcc .frcc-order input { height: 44px; padding: 0 12px; border: 1.5px solid var(--c-line); border-radius: 8px; background: var(--c-bg); color: var(--c-ink); font: 400 16px/1.2 var(--c-font); -webkit-appearance: none; appearance: none; }
+.frcc .frcc-order input:focus { outline: 2px solid var(--c-ink); outline-offset: 1px; border-color: var(--c-ink); }
+.frcc .frcc-order .frcc-btn.frcc-call { justify-content: space-between; cursor: pointer; }
+.frcc .frcc-order .frcc-btn[disabled] { opacity: .6; cursor: default; }
+.frcc .frcc-order small { font-size: 12px; line-height: 1.35; color: var(--c-sub); }
+.frcc .frcc-order-out:empty { display: none; }
+.frcc .frcc-order-out { display: grid; gap: 8px; padding-top: 10px; border-top: 1px solid var(--c-line); font-size: 14px; line-height: 1.45; color: var(--c-ink); }
+.frcc .frcc-order-out p { margin: 0; }
+.frcc .frcc-order-out a:not(.frcc-btn) { color: inherit; text-decoration: underline; }
+.frcc .frcc-ship { display: grid; gap: 6px; }
+.frcc .frcc-ship > span { font-weight: 600; }
+.frcc .frcc-trk { font-weight: 400; word-break: break-all; }
+.frcc button.frcc-btn { cursor: pointer; }
