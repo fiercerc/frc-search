@@ -1551,7 +1551,7 @@
   }
  },
  "drivers": {
-  "about": "Team driver setup sheets from the kit pages, read 11/27/2026. Each is one driver's setup for one track and day. Always give the driver, event, track, date and surface with it.",
+  "about": "Team driver setup sheets from the kit pages, read 11/27/2026. Each is one driver's setup for one track and day. Always give the driver, event, track, date and surface with it. The Euro RC8B4.2 nitro kit shares the RC8B4.2 nitro sheets. The B7.1D kit page carries two of the B7.1 sheets (Chad Due and Brent Thielke); they are combined B7.1 / B7.1D forms.",
   "ASC90046": [
    {
     "driver": "Chad Due",
@@ -2183,6 +2183,646 @@
     "weight": "1613 g",
     "notes": "Driver's note: lighter front and rear diff fluid is easier to drive."
    }
+  ],
+  "ASC80955": [
+   {
+    "driver": "HyunKyu Jung",
+    "event": "Hobbywing Cup",
+    "track": "Jingshangchechang",
+    "date": "6/13/2026 to 6/14/2026",
+    "result": "TQ, qualified 1st, finished 1st",
+    "conditions": "large track, carpet, ultra high traction, dry, 35 degrees as printed",
+    "tires": "HotRace Sahara front and rear, Clay compound, HotRace inserts with foam glued to the insert",
+    "front": {
+     "ride_height": "21 mm",
+     "toe": "1.5 deg at ride height",
+     "anti_roll_bar": "2.5 mm (gap 0.2 mm)",
+     "piston": "TRC 6 x 1.2 + 2 x 1.2",
+     "shock_fluid": "55wt (#5431)",
+     "spring": "Mugen 9.25T",
+     "shock_length": "99 mm",
+     "eyelet": "+0",
+     "caster_shim": "2 mm",
+     "droop_block": "0"
+    },
+    "rear": {
+     "ride_height": "25 mm",
+     "camber": "-1 deg",
+     "anti_roll_bar": "2.6 mm (gap 0.2 mm)",
+     "piston": "TRC 7 x 1.3 + 1 x 1.3",
+     "shock_fluid": "60wt (#5436)",
+     "spring": "Mugen 10.75T",
+     "shock_length": "121 mm",
+     "eyelet": "+0",
+     "droop_block": "-8 mm"
+    },
+    "diff_oil": {
+     "front": "40K",
+     "center": "50k",
+     "rear": "30k"
+    },
+    "gearing": "spur 47T, pinion 15T, Hobbywing 2200kv",
+    "body_wing": "JConcepts body, JConcepts molded front wing, T-Works V2 rear wing at 0 deg",
+    "shock_build": "stiff bladder (#81453), no rebound"
+   },
+   {
+    "driver": "Marcus Kaerup",
+    "event": "NXC",
+    "track": "Hillerod HRCR",
+    "date": "6/12/2026 to 6/14/2026",
+    "result": "TQ, qualified 1st, finished 1st, A main",
+    "conditions": "large track, oiled surface: low grip when damp, very high grip when dry; wet and damp, drying through the event, 20 C",
+    "tires": "HotRace Sahara front and rear, Clay (Pink), HotRace Blue inserts. His note: on a damp track he ran Bangkok Wet (Orange)",
+    "front": {
+     "ride_height": "20 mm (body off)",
+     "toe": "1.5 deg toe out",
+     "anti_roll_bar": "2.4 mm (gap 1.5 mm)",
+     "piston": "FT 8 x 1.2 tapered, angled (#81210)",
+     "shock_fluid": "FT 40wt (#5476)",
+     "spring": "HB Yellow",
+     "shock_length": "102 mm",
+     "eyelet": "0",
+     "caster_shim": "0"
+    },
+    "rear": {
+     "ride_height": "27 mm (body off)",
+     "camber": "-1.5 deg",
+     "anti_roll_bar": "2.7 mm (no gap)",
+     "piston": "FT 8 x 1.3 tapered, angled (#81211)",
+     "shock_fluid": "FT 40wt (#5476)",
+     "spring": "HB Yellow",
+     "shock_length": "124 mm",
+     "eyelet": "0"
+    },
+    "diff_oil": {
+     "front": "60k",
+     "center": "80k",
+     "rear": "15k"
+    },
+    "gearing": "spur 46T, pinion 17T, Hobbywing 1900kV",
+    "body_wing": "JConcepts S15 body, JConcepts wing, JConcepts Razor rear wing at 2 deg",
+    "shock_build": "ONG bladder, minimum rebound"
+   },
+   {
+    "driver": "Brandon Rose",
+    "event": "Houston Area R/C Series",
+    "track": "Mike's Hobby Shop",
+    "date": "6/7/2026",
+    "result": "no result listed on the sheet",
+    "conditions": "small track, glued clay, very high traction, low moisture, dry black tire groove, 90 F with high humidity",
+    "tires": "JConcepts Double Bar front and rear, Silver, Dirt Tech inserts",
+    "front": {
+     "ride_height": "22 mm (body on)",
+     "toe": "1 deg toe out",
+     "anti_roll_bar": "2.3 mm (gap 1 mm)",
+     "piston": "8 x 1.2 tapered, angled (#81210)",
+     "shock_fluid": "FT 50wt (#5480)",
+     "spring": "#81223 White 1.6D/70L",
+     "shock_length": "101 mm",
+     "eyelet": "0",
+     "caster_shim": "0 mm",
+     "kpi": "16"
+    },
+    "rear": {
+     "ride_height": "25 mm (body off)",
+     "camber": "-2 deg",
+     "anti_roll_bar": "2.6 mm (gap 1 mm)",
+     "piston": "8 x 1.3 tapered, angled (#81211)",
+     "shock_fluid": "FT 55wt (#5431)",
+     "spring": "#81231 Blue 1.6D/83L",
+     "shock_length": "122 mm",
+     "eyelet": "0"
+    },
+    "diff_oil": {
+     "front": "15k",
+     "center": "15k",
+     "rear": "7k"
+    },
+    "gearing": "spur 47T, pinion 16T, Reedy Sonic 900 2100kV",
+    "body_wing": "JConcepts S15 body (standard thickness), JConcepts wing, JConcepts Lexan Razor rear wing at 2 deg",
+    "shock_build": "emulsion, minimum rebound"
+   }
+  ],
+  "ASC80954": [
+   {
+    "driver": "Davide Ongaro",
+    "event": "EFRA Championship",
+    "track": "Fuencarral",
+    "date": "6/27/2026",
+    "result": "qualified 3rd, finished 3rd, A main",
+    "conditions": "medium track, dirt, medium traction, dry, 35 C",
+    "tires": "Matrix Black Hole front and rear, Hard, Matrix inserts",
+    "front": {
+     "ride_height": "21 mm",
+     "toe": "1.5 deg toe out",
+     "anti_roll_bar": "2.3 mm (gap 0.1 mm)",
+     "piston": "TRC 6 + 2 x 1.2",
+     "shock_fluid": "45wt",
+     "spring": "Mugen 1.6mm 9.25T",
+     "shock_length": "99 mm",
+     "eyelet": "0",
+     "caster_shim": "4.0 mm"
+    },
+    "rear": {
+     "ride_height": "27 mm",
+     "camber": "-1 deg",
+     "anti_roll_bar": "2.8 mm (gap 0.1 mm)",
+     "piston": "TRC 7 + 1 x 1.3",
+     "shock_fluid": "50wt",
+     "spring": "Mugen 1.6mm 10.5T",
+     "shock_length": "122 mm",
+     "eyelet": "0"
+    },
+    "diff_oil": {
+     "front": "40K",
+     "center": "80K",
+     "rear": "10K"
+    },
+    "gearing": "spur 47T, clutch bell 13T",
+    "body_wing": "JConcepts S15 body, JConcepts Razor rear wing at 0 deg",
+    "shock_build": "ONG hard bladder, no rebound",
+    "clutch": "3 aluminum shoes, 3 x 1.0 springs (ONG clutch)",
+    "engine": "O.S. ONG V3, O.S. 2090 pipe, Energy 16% fuel, O.S. P3 plug",
+    "brake_bias": "40 front / 60 rear"
+   },
+   {
+    "driver": "Jermaine Robinson",
+    "event": "TNR Arena Cross",
+    "track": "Norco Arena",
+    "date": "6/21/2026",
+    "result": "TQ, qualified 1st, finished 1st, A main",
+    "conditions": "large track, dirt, medium-high traction, low moisture, smooth blue groove",
+    "tires": "JConcepts Relapse front and rear, Blue, Dirt Tech inserts",
+    "front": {
+     "ride_height": "22 mm (body on, full tank)",
+     "toe": "1 deg toe out",
+     "anti_roll_bar": "2.1 mm (gap 1 mm)",
+     "piston": "3 x 1.35 + 3 x 1.45",
+     "shock_fluid": "FT 42.5wt (#5477)",
+     "spring": "HB Gold (70mm)",
+     "shock_length": "100.5 mm",
+     "eyelet": "+2",
+     "caster_shim": "0 mm",
+     "kpi": "16"
+    },
+    "rear": {
+     "ride_height": "25 mm (body on, full tank)",
+     "camber": "-2 deg",
+     "anti_roll_bar": "2.5 mm (gap 1 mm)",
+     "piston": "3 x 1.45 + 3 x 1.5",
+     "shock_fluid": "FT 40wt (#5476)",
+     "spring": "HB Yellow (83mm)",
+     "shock_length": "123.5 mm",
+     "eyelet": "+2"
+    },
+    "diff_oil": {
+     "front": "15k",
+     "center": "17.5k",
+     "rear": "9k"
+    },
+    "gearing": "spur 47T, clutch bell 13T",
+    "body_wing": "JConcepts S15 body (standard thickness), JConcepts injection molded wing, JConcepts LD Razor rear wing at 2 deg",
+    "shock_build": "emulsion, no rebound",
+    "clutch": "2 hard composite shoes (#81377) + 2 aluminum (#81375); springs 2 x 0.95 mm (#81366) + 2 x 1.0 mm (#81367)",
+    "engine": "O.S. AD4, O.S. 2090 pipe, Nitrolux 30% fuel, 6.5 mm restrictor, O.S. P3 plug",
+    "brake_bias": "60 front / 40 rear"
+   },
+   {
+    "driver": "Marcus Kaerup",
+    "event": "NXC",
+    "track": "Hillerod HRCR",
+    "date": "6/19/2026",
+    "result": "qualified 3rd, finished 1st, A main",
+    "conditions": "large track, oiled surface: low grip when damp, very high grip when dry; wet and damp, drying through the event, 20 C",
+    "tires": "HotRace Bangkok V2 front and rear, Wet (Orange), HotRace Blue inserts. His note: on a dry track he ran Sahara Clay (Pink)",
+    "front": {
+     "ride_height": "20 mm (body on, full tank)",
+     "toe": "3 deg toe out",
+     "anti_roll_bar": "2.4 mm (gap 1.5 mm)",
+     "piston": "TRC 6 x 1.2 + 2 x 1.2",
+     "shock_fluid": "FT 37.5wt (#5475)",
+     "spring": "Mugen 9.0T",
+     "shock_length": "100 mm",
+     "eyelet": "0",
+     "caster_shim": "0 mm"
+    },
+    "rear": {
+     "ride_height": "26 mm (body on, full tank)",
+     "camber": "2 deg (printed without a sign)",
+     "anti_roll_bar": "2.7 mm (gap 0)",
+     "piston": "TRC 7 x 1.3 + 2 x 1.2",
+     "shock_fluid": "FT 37.5wt (#5475)",
+     "spring": "Mugen 10.5T",
+     "shock_length": "120 mm",
+     "eyelet": "0"
+    },
+    "diff_oil": {
+     "front": "50k (mixed)",
+     "center": "80k",
+     "rear": "15k"
+    },
+    "gearing": "spur 46T, T-Works clutch bell 13T",
+    "body_wing": "JConcepts S15 body, JConcepts wing, JConcepts Razor rear wing at 2 deg",
+    "shock_build": "emulsion, no rebound",
+    "clutch": "3 aluminum shoes, 3 x 1.0 black springs (ONG clutch)",
+    "engine": "O.S. B2105, O.S. 4075 pipe, Energy 16% fuel, 6.0 mm restrictor, O.S. T3 plug",
+    "brake_bias": "30 front / 70 rear"
+   },
+   {
+    "driver": "Lachlan Donnelly",
+    "event": "NSW State Titles",
+    "track": "MORRCCC, Maitland",
+    "date": "6/2026",
+    "result": "finished 1st",
+    "conditions": "medium track, oil surface, medium-high traction, no moisture, grip rose through the day with temperature, 10 to 20 C",
+    "tires": "JConcepts Relapse front and rear, Silver, Dirt Tech inserts",
+    "front": {
+     "ride_height": "23 mm",
+     "toe": "1 deg toe out",
+     "anti_roll_bar": "2.4 mm (gap 0 mm)",
+     "piston": "8 x 1.2 mm angled, tapered (#81210)",
+     "shock_fluid": "FT 40wt (#5476)",
+     "spring": "Mugen 9.0",
+     "shock_length": "101 mm",
+     "eyelet": "+2",
+     "caster_shim": "0 mm rear"
+    },
+    "rear": {
+     "ride_height": "26 mm",
+     "camber": "1.5 deg (printed without a sign)",
+     "anti_roll_bar": "2.6 mm (gap 0 mm)",
+     "piston": "8 x 1.3 mm angled, tapered (#81211)",
+     "shock_fluid": "FT 37.5wt (#5475)",
+     "spring": "Mugen 10.75",
+     "shock_length": "122 mm",
+     "eyelet": "+4"
+    },
+    "diff_oil": {
+     "front": "40k",
+     "center": "30k",
+     "rear": "15k"
+    },
+    "gearing": "spur 46T, clutch bell 13T",
+    "body_wing": "JConcepts S15 body, JConcepts Razor rear wing at 4 deg",
+    "shock_build": "emulsion, no rebound",
+    "clutch": "4 aluminium shoes; springs 2 x 1.0 mm + 2 x 0.95 mm",
+    "engine": "not given on the sheet",
+    "brake_bias": "50 / 50"
+   },
+   {
+    "driver": "HyunKyu Jung",
+    "event": "Summer practice",
+    "track": "The Track, South Korea",
+    "date": "6/2026",
+    "result": "practice day, no race result",
+    "conditions": "small indoor track, dirt, medium traction, a little wet, 35 degrees as printed",
+    "tires": "HotRace Sahara front and rear, Rain compound, HotRace inserts",
+    "front": {
+     "ride_height": "20 mm (full tank)",
+     "toe": "1.5 deg toe out",
+     "anti_roll_bar": "2.0 mm (gap 0.2 mm)",
+     "piston": "TRC 6 x 1.2 + 2 x 1.2",
+     "shock_fluid": "FT 37.5wt (#5475)",
+     "spring": "Mugen 9.25T",
+     "shock_length": "99 mm",
+     "eyelet": "+0",
+     "caster_shim": "0 mm",
+     "droop_block": "0"
+    },
+    "rear": {
+     "ride_height": "27 mm (full tank)",
+     "camber": "-2 deg",
+     "anti_roll_bar": "2.6 mm (gap 0.2 mm)",
+     "piston": "TRC 7 x 1.3 + 1 x 1.3",
+     "shock_fluid": "FT 42.5wt (#5477)",
+     "spring": "Mugen 10.75T",
+     "shock_length": "121 mm",
+     "eyelet": "+0",
+     "droop_block": "-8 mm"
+    },
+    "diff_oil": {
+     "front": "7k",
+     "center": "15k",
+     "rear": "5k"
+    },
+    "gearing": "spur 46T, clutch bell 13T",
+    "body_wing": "JConcepts S15 body, JConcepts molded front wing, T-Works Lexan V2 rear wing at 0 deg",
+    "shock_build": "stiff bladder (#81453), no rebound",
+    "clutch": "3 aluminum shoes, 1.0 springs",
+    "engine": "O.S. engine and pipe, Rapicon 25% fuel, P3 plug",
+    "brake_bias": "40 front / 60 rear"
+   },
+   {
+    "driver": "Jermaine Robinson",
+    "event": "JBRL Nitro Series Round 2",
+    "track": "Proline Raceway",
+    "date": "5/23/2026",
+    "result": "qualified 2nd, finished 1st, A main",
+    "conditions": "medium-large track, dirt, low-medium traction, watered before the main, bumpy and choppy",
+    "tires": "JConcepts Reflex front and rear, Green, Dirt Tech inserts",
+    "front": {
+     "ride_height": "24 mm",
+     "toe": "1 deg toe out",
+     "anti_roll_bar": "2.1 mm (gap 1 mm)",
+     "piston": "3 x 1.35 + 3 x 1.45",
+     "shock_fluid": "FT 37.5wt (#5475)",
+     "spring": "HB Gold (70mm)",
+     "shock_length": "101.5 mm",
+     "eyelet": "+2",
+     "caster_shim": "0 mm",
+     "kpi": "16"
+    },
+    "rear": {
+     "ride_height": "27 mm",
+     "camber": "-2 deg",
+     "anti_roll_bar": "2.4 mm (gap 1 mm)",
+     "piston": "3 x 1.45 + 3 x 1.5",
+     "shock_fluid": "FT 35wt (#5474)",
+     "spring": "HB Yellow (83mm)",
+     "shock_length": "124.5 mm",
+     "eyelet": "+2"
+    },
+    "diff_oil": {
+     "front": "12.5k",
+     "center": "12.5k",
+     "rear": "9k"
+    },
+    "gearing": "spur 47T, clutch bell 13T",
+    "body_wing": "JConcepts S15 body (standard thickness), JConcepts injection molded wing, JConcepts LD Razor rear wing at 2 deg",
+    "shock_build": "emulsion, no rebound",
+    "clutch": "2 hard composite shoes (#81377) + 2 aluminum (#81375); springs 2 x 0.95 mm (#81366) + 2 x 1.0 mm (#81367)",
+    "engine": "O.S. AD4, O.S. 2090 pipe, Nitrolux 30% fuel, 6.5 mm restrictor, O.S. P3 plug",
+    "brake_bias": "60 front / 40 rear"
+   }
+  ],
+  "ASC70005": [
+   {
+    "driver": "Alexander Landen",
+    "event": "EOS R1 2026",
+    "track": "Daun",
+    "date": "1/25/2026",
+    "result": "qualified 1st, finished 1st, A main",
+    "conditions": "large indoor track, EOS carpet, high traction, open and flowing with some large jumps, 22 C",
+    "tires": "front Schumacher Stagger Rib, Yellow, hard insert; rear Schumacher Mini Pin, Yellow, soft insert; front lugs cut down, sidewalls glued",
+    "front": {
+     "ride_height": "16 mm",
+     "camber": "-1.5 deg",
+     "toe": "0",
+     "anti_roll_bar": "1.5 mm",
+     "piston": "2 x 1.7 mm (#91933 FT 2.5 mm)",
+     "shock_fluid": "FT 42.5wt (#5477)",
+     "spring": "#91946 13mm Purple",
+     "stroke": "24.5 mm",
+     "eyelet": "0",
+     "arm": "#71210 FT carbon",
+     "caster_block_insert": "-2.5 (from his notes)",
+     "kick_up": "+2.5",
+     "axle_height": "+2"
+    },
+    "rear": {
+     "ride_height": "16 mm",
+     "camber": "-1 deg",
+     "anti_roll_bar": "1.4 mm",
+     "piston": "2 x 1.8 mm (#91934 FT 2.5 mm)",
+     "shock_fluid": "FT 40wt (#5476)",
+     "spring": "Core RC Black HR",
+     "stroke": "30 mm",
+     "eyelet": "0",
+     "arm": "#71212 FT carbon, spaced back",
+     "hub": "HRC #92519 FT carbon, spaced back",
+     "axle_height": "+3"
+    },
+    "diff": "gear diff, height 3, FT 60K (#5458), 4-gear LTC",
+    "slipper": "kit Octalock, 2 kit pads (#92288), set so the wheels just lift; he notes it worked well for the truck",
+    "gearing": "pinion 18, spur 81, Hobbywing XeRun G3 5.5T, timing 30",
+    "battery": "standard mount, position 5 (forward)",
+    "body_wing": "JConcepts Finnisher body, JConcepts rear wing with lip",
+    "weight": "1800 g",
+    "notes": "Driver's comments: the truck was fast and carried a lot of corner speed; he wanted to test 35wt rear fluid with the shocks on the C hole and a +2 eyelet."
+   },
+   {
+    "driver": "Adam Rayls",
+    "event": "JConcepts Clash of Champions",
+    "track": "Hoosier",
+    "date": "1/3/2026",
+    "result": "qualified 2nd, finished 1st, A main, 13.5 motor",
+    "conditions": "large indoor track, glued dirt, high traction, low moisture, smooth and grooved with low dust, 70 F",
+    "tires": "JConcepts Smoothie 2 front and rear, Silver, stock inserts, sidewalls glued with JConcepts sidewall stiffeners",
+    "front": {
+     "ride_height": "17 mm",
+     "camber": "-2.5 deg",
+     "toe": "0",
+     "anti_roll_bar": "none",
+     "piston": "1.7 (2.5 mm)",
+     "shock_fluid": "35",
+     "spring": "1up Pink",
+     "stroke": "24 mm",
+     "eyelet": "0",
+     "arm": "#71210 FT carbon",
+     "caster_block_insert": "+2.5",
+     "kick_up": "+2.5",
+     "axle_height": "+2"
+    },
+    "rear": {
+     "ride_height": "17 mm",
+     "camber": "-2 deg",
+     "anti_roll_bar": "none",
+     "piston": "1.9 (2.5 mm)",
+     "shock_fluid": "30",
+     "spring": "1up Yellow",
+     "stroke": "31.5 mm",
+     "eyelet": "0",
+     "arm": "#71212 FT carbon, spaced mid",
+     "hub": "standard (#92562 FT aluminum -4 rear hub), spaced mid",
+     "axle_height": "+0"
+    },
+    "diff": "ball diff, height 3, FT Diff Decoder = 255",
+    "slipper": "#92451 FT vented, 2 pads (#92286 LCF 19mm Octalock), set tight",
+    "gearing": "pinion 23, spur 81, Reedy SP5 13.5T, timing 40",
+    "battery": "standard mount, position 3, 215 g battery, no weight added",
+    "body_wing": "JConcepts Finnisher body and rear wing"
+   },
+   {
+    "driver": "Kyle Holmberg",
+    "event": "Team Associated Carpet Kick-Off",
+    "track": "Island Speedway",
+    "date": "11/9/2025",
+    "result": "qualified 1st, finished 1st, A main, 13.5 motor",
+    "conditions": "medium indoor track, black CRC carpet, medium traction, 70 F",
+    "tires": "front JConcepts Swagger, Pink, full open cell insert; rear JConcepts Fuzz Bite, Pink, full open cell insert; front sidewalls glued",
+    "front": {
+     "ride_height": "16 mm",
+     "camber": "-2 deg",
+     "toe": "-1 deg",
+     "anti_roll_bar": "1.5 mm",
+     "piston": "3 x 1.6 (Schelle 2.7 mm)",
+     "shock_fluid": "FT 37.5wt (#5475)",
+     "spring": "Willspeed Red",
+     "stroke": "22.5 mm",
+     "eyelet": "+0",
+     "arm": "#71210 FT carbon",
+     "caster_block_insert": "+2.5",
+     "kick_up": "+2.5",
+     "axle_height": "+3"
+    },
+    "rear": {
+     "ride_height": "16 mm",
+     "camber": "-2 deg",
+     "anti_roll_bar": "1.2 mm",
+     "piston": "3 x 1.7 (Schelle 2.7 mm)",
+     "shock_fluid": "FT 30wt (#5472)",
+     "spring": "Schumacher Black",
+     "stroke": "27.0 mm",
+     "eyelet": "+0",
+     "arm": "#71212 FT carbon, spaced forward",
+     "hub": "HRC #92519 carbon, spaced mid",
+     "axle_height": "+1",
+     "note": "rear shocks inverted"
+    },
+    "diff": "gear diff, height 3, 4-gear LTC, FT 80k (#5448)",
+    "slipper": "kit, 19mm Octalock pads (#92288), set tight",
+    "gearing": "pinion 24T (#1342), spur 78T Octalock, Reedy SP5 13.5T, timing 41",
+    "battery": "standard mount, position 4, 215 g battery",
+    "body_wing": "JConcepts Finnisher body and rear wing",
+    "weight": "1870 g"
+   }
+  ],
+  "ASC70010": [
+   {
+    "driver": "Nick Wautlet",
+    "event": "Mid Summer Shootout",
+    "track": "Coyote Hobbies",
+    "date": "6/8/2026",
+    "result": "qualified 3rd, finished 1st, A main, 13.5 motor",
+    "conditions": "medium track, glued and sealed dirt, very high traction, smooth and fast, 80 F",
+    "tires": "JConcepts Smoothie 2 front and rear, Silver, stock inserts glued to the wheel, JConcepts Hazard +3mm offset wheels. His note: glue the front tire sidewalls and run the glue up to about 1/4 of the tread area",
+    "front": {
+     "ride_height": "24 mm (body off)",
+     "camber": "3 deg (printed without a sign)",
+     "toe": "printed as 40.75 mm (a tie-rod measurement)",
+     "anti_roll_bar": "none",
+     "piston": "2 x 1.7 mm (2.5 mm)",
+     "shock_fluid": "500 cSt",
+     "spring": "#91946 13mm Purple",
+     "stroke": "24.50 mm",
+     "eyelet": "0",
+     "arm": "kit",
+     "caster_block_insert": "+2.5",
+     "kick_up": "+2.5",
+     "axle_height": "+2"
+    },
+    "rear": {
+     "ride_height": "24 mm",
+     "camber": "3 deg (printed without a sign)",
+     "anti_roll_bar": "none",
+     "piston": "2 x 1.9 mm (2.5 mm)",
+     "shock_fluid": "450 cSt",
+     "spring": "1up Blue Rear",
+     "stroke": "30.00 mm",
+     "eyelet": "0",
+     "arm": "kit, spaced mid",
+     "hub": "standard, spaced mid",
+     "axle_height": "+2"
+    },
+    "diff": "ball diff, height 2, set medium tight",
+    "slipper": "kit, 2 pads, 1 mm of thread showing",
+    "gearing": "pinion 24, spur 81, 13.5T motor, timing 42 deg",
+    "battery": "standard mount, position 4",
+    "body_wing": "JConcepts High Flow SC body, front body mount 1 up from lowest, rear mount lowest",
+    "weight": "2203 g"
+   }
+  ],
+  "ASC90047": [
+   {
+    "driver": "Chad Due",
+    "event": "JConcepts ONS Rd2",
+    "track": "Adrenaline RC",
+    "date": "5/30/2026",
+    "result": "qualified 4th, finished 3rd, A main",
+    "conditions": "large outdoor track, topsoil, low traction, watered overnight and between rounds, dusty and loose with a groove forming, 75 F",
+    "tires": "front JConcepts Double Dee V2, Green, Dirt-Tech insert; rear JConcepts Sprinter, Green, Dirt-Tech insert",
+    "front": {
+     "ride_height": "20 mm",
+     "camber": "-1 deg",
+     "toe": "0",
+     "anti_roll_bar": "none",
+     "piston": "3 x 1.5 (FT 2.0 mm)",
+     "shock_fluid": "FT 30wt",
+     "spring": "1 Up Red",
+     "stroke": "22.0 mm",
+     "eyelet": "+0 mm",
+     "caster_block_insert": "+5",
+     "kick_up": "+2.5",
+     "axle_height": "+0"
+    },
+    "rear": {
+     "ride_height": "20 mm",
+     "camber": "-1 deg",
+     "anti_roll_bar": "none",
+     "piston": "3 x 1.6 (FT 2.0 mm)",
+     "shock_fluid": "FT 27.5wt",
+     "spring": "13mm White",
+     "stroke": "28 mm",
+     "eyelet": "+4 mm",
+     "arm": "#92590 V2 (reversed), spaced forward",
+     "hub": "standard, spaced mid",
+     "axle_height": "+0"
+    },
+    "diff": "ball diff, height 0, FT Diff Decoder = 225",
+    "slipper": "kit slipper plates and pads, set so it is just starting to lift the front tires",
+    "gearing": "pinion 22, spur 78, Reedy 8.5 motor, timing 20",
+    "battery": "offset mount, position 1 (back)",
+    "body_wing": "JConcepts P2 body, no front wing, JConcepts rear wing at 6 deg",
+    "weight": "1524 g"
+   },
+   {
+    "driver": "Brent Thielke",
+    "event": "2026 Desert Classic",
+    "track": "Hobby Action",
+    "date": "3/8/2026",
+    "result": "qualified 1st, finished 1st, 40+ A main",
+    "conditions": "medium-large track, dirt, medium-high traction, drying to dry, misted every 4 runs and blown off every run, 70 F",
+    "tires": "front JConcepts Smoothie 2s (sidewalls glued), Silver, JConcepts insert narrowed 1 mm; rear JConcepts Smoothie 2s, Silver, JConcepts insert",
+    "front": {
+     "ride_height": "18 mm (no chassis tape)",
+     "camber": "-1.5 deg",
+     "toe": "0 deg",
+     "anti_roll_bar": "none",
+     "piston": "2 x 1.8 (#91934 FT 2.5 mm)",
+     "shock_fluid": "FT 32.5wt (#5473)",
+     "spring": "#91941 13mm Gray",
+     "stroke": "22.7 mm",
+     "eyelet": "+0",
+     "caster_block_insert": "+2.5",
+     "kick_up": "+2.5",
+     "axle_height": "+0",
+     "arm": "#91872 B6 Gullwing, carbon",
+     "tower": "#92430 kit"
+    },
+    "rear": {
+     "ride_height": "18 mm (no chassis tape)",
+     "camber": "-1.5 deg",
+     "anti_roll_bar": "none",
+     "piston": "2 x 1.9 (#92428 FT 2.5 mm)",
+     "shock_fluid": "FT 30wt (#5472)",
+     "spring": "#91948 13mm White",
+     "stroke": "27.6 mm",
+     "eyelet": "+2",
+     "arm": "#92408 B7 78mm standard, shimmed 3 mm front and 1 mm rear",
+     "hub": "standard, spaced mid",
+     "tower": "#92431 kit",
+     "axle_height": "+1"
+    },
+    "diff": "ball diff, height 1, FT Diff Decoder = 240, kit diff greases",
+    "slipper": "kit slipper plates, 2 white pads (#92288), HD spring (#91891), set so the front tires lift 2 in",
+    "gearing": "pinion 21T, spur 78T, Reedy Sonic M4 6.5T, timing 12 deg",
+    "battery": "standard mount, position 2",
+    "body_wing": "AE B7 kit body #92422, B7 front wing #92425, JConcepts 7 in Aero rear wing at 3 deg",
+    "weight": "1513 g"
+   }
   ]
+ },
+ "driver_same_as": {
+  "ASC80956": "ASC80954"
  }
 }

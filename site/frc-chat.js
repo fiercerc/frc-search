@@ -1210,10 +1210,13 @@
         note: fs ? 'factory_setup holds the box-stock numbers from the manufacturer\'s baseline sheet: you may state them, as the factory starting point. You cannot read the other sheets. Add [[docs]] to show buttons for the manual and setup sheets.'
           : 'These are documents the customer can open. You cannot read the numbers inside them. Add [[docs]] to show buttons for the manual and setup sheets.' };
       // Team driver sheets: always the short list of what we have; the full sheet only when the customer asks about drivers, a surface or a name.
-      var dl = kd && extra.setups && extra.setups.drivers ? extra.setups.drivers[String(kd.sku || '').toUpperCase()] : null;
+      var dsku = String(kd.sku || '').toUpperCase(), dsame = extra.setups && extra.setups.driver_same_as ? extra.setups.driver_same_as[dsku] : null;
+      var dl = kd && extra.setups && extra.setups.drivers ? extra.setups.drivers[dsame || dsku] : null;
       if (dl && dl.length) {
         var picked = pickDrivers(dl, extra.ask, 2);
         res.driver_sheets = dl.map(function (x) { return x.driver + ': ' + x.event + ', ' + x.track + ', ' + x.date + ' (' + String(x.conditions || '').split(',').slice(0, 3).join(',') + ')'; });
+        // Two full sheets when they fit beside the factory setup; one when they do not.
+        if (picked.length > 1 && JSON.stringify(res).length + JSON.stringify(picked).length > TOOL_MAX - 1500) picked = picked.slice(0, 1);
         if (picked.length) res.driver_setups = picked;
         res.driver_note = 'driver_sheets lists the team driver setup sheets we have read for this kit.' + (picked.length ? ' driver_setups holds the ones that fit this question: you may state their numbers, always with the driver, event, track, date and surface, as one driver\'s setup for that day and a reference to compare with the factory baseline, never as the answer.' : ' Their numbers come when the customer asks about a driver, a surface (carpet, dirt, clay, turf) or team setups: offer them.');
       }

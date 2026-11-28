@@ -1,0 +1,86 @@
+RC8B4.2e ASC80955
+1 Hyunkyu Jung | Hobbywing Cup | jingshangchechang | June 13-14 2026 | TQ, qualified 1st, main 1st, finish 1st
+ F: RH 21mm; toe 1.5 deg at ride height; ARB 2.5mm gap 0.2mm; caster shim 2mm
+ R: RH 25mm; camber -1; ARB 2.6mm gap 0.2mm
+ diff 40K/50k/30k. piston TRC 6x1.2+2x1.2 / TRC 7x1.3+1x1.3; fluid 55wt(#5431)/60wt(#5436); bladder stiff #81453; rebound none; spring Mugen 9.25T / Mugen 10.75T; length 99/121; eyelet +0/+0; droop block 0 front, -8mm rear
+ spur 47t pinion 15t, Hobbywing 2200kv. track large, carpet, ultra high traction, dry, 35 deg. tires HotRace Sahara, Clay, HotRace insert, glue foam to insert. body JConcepts, JC molded front wing, T-Works V2 rear wing 0 deg
+2 Marcus Kaerup | NXC | Hillerod HRCR | June 12-14 2026 | TQ, qualified 1st, A main, finish 1st
+ F: RH 20mm (body off); toe 1.5 toe out; ARB 2.4mm gap 1.5mm; caster shim 0
+ R: RH 27mm (body off); camber -1.5; ARB 2.7mm gap none
+ diff 60k/80k/15k. piston FT 8x1.2 tapered angled (#81210) / FT 8x1.3 tapered angled (#81211); fluid FT 40wt (#5476) both; bladder ONG; rebound minimum; spring HB Yellow / HB Yellow; length 102/124; eyelet 0/0
+ spur 46T pinion 17t, Hobbywing 1900kV. track large, oiled surface, damp=low grip dry=very high grip, wet/damp, drying through event, 20C. tires HotRace Sahara, Clay (Pink), HotRace Blue insert; damp track = Bangkok Wet (Orange). body JConcepts S15, JConcepts wing, JConcepts Razor rear wing 2 deg
+3 Brandon Rose | Houston Area R/C Series | Mike's Hobby Shop | June 7 2026 | no result listed
+ F: RH 22mm (body on); toe 1 toe out; ARB 2.3mm gap 1mm; caster shim 0mm; KPI 16
+ R: RH 25mm (body off); camber -2; ARB 2.6mm gap 1mm
+ diff 15k/15k/7k. piston 8x1.2 tapered angled / 8x1.3 tapered angled; fluid FT 50wt (#5480) / FT 55wt (#5431); emulsion; rebound minimum; spring #81223 White 1.6D/70L / #81231 Blue 1.6D/83L; length 101/122; eyelet 0/0
+ spur 47T pinion 16T, Reedy Sonic 900 2100kV. track small, glued clay, very high traction, low moisture, dry black tire groove, 90F high humidity. tires JConcepts Double Bar, Silver, Dirt Tech. body JConcepts S15 standard, JConcepts wing, JConcepts Lexan Razor 2 deg
+
+RC8B4.2 nitro ASC80954 (and Euro ASC80956)
+1 Davide Ongaro | EFRA Championship | Fuencarral | June 27 2026 | qualified 3rd, A main, finish 3rd
+ F: RH 21mm; toe +1.5 out; ARB 2.3mm gap 0.1mm; caster shim 4.0mm
+ R: RH 27mm; camber -1; ARB 2.8mm gap 0.1mm
+ diff 40K/80K/10K. piston TRC 6 + 2 x 1.2 / TRC 7 + 1 x 1.3; fluid 45wt / 50wt; ONG hard bladder; rebound none; spring Mugen 1.6mm 9.25T / Mugen 1.6mm 10.5T; length 99/122; eyelet 0/0
+ clutch: spur 47T bell 13T, shoes 3 x aluminum, springs 3 x 1.0, ONG clutch. engine O.S. ONG V3, pipe O.S. 2090, fuel Energy 16%, plug O.S. P3, brake bias 40F/60R
+ track medium, dirt, medium traction, no moisture, dry, 35C. tires Matrix Black Hole, Hard, Matrix insert. body JConcepts S15, JConcepts Razor rear wing 0 deg
+2 Jermaine Robinson | TNR Arena Cross | Norco Arena | June 21 2026 | TQ, qualified 1st, A main, finish 1st
+ F: RH 22mm (body on + full tank); toe 1 toe out; ARB 2.1mm gap 1mm; caster shim 0mm; KPI 16
+ R: RH 25mm (body on + full tank); camber -2; ARB 2.5mm gap 1mm
+ diff 15k/17.5k/9k (19mm gears). piston 3x1.35+3x1.45 / 3x1.45+3x1.5; fluid FT 42.5wt (#5477) / FT 40wt (#5476); emulsion; rebound none; spring HB Gold (70mm) / HB Yellow (83mm); length 100.5/123.5; eyelet +2/+2
+ clutch: spur 47T bell 13T, shoes 2 x #81377 composite hard + 2 x #81375 aluminum, springs 2 x #81366 0.95mm + 2 x #81367 1.0mm. engine O.S. AD4, pipe O.S. 2090, fuel Nitrolux 30%, restrictor 6.5mm, plug O.S. P3, brake bias 60F/40R
+ track large, dirt, med-high traction, low moisture, blue groove smooth. tires JConcepts Relapse, Blue, Dirt Tech. body JConcepts S15 standard, JConcepts injection molded wing, JConcepts LD Razor 2 deg
+3 Marcus Kaerup | NXC | Hillerod HRCR | June 19 2026 | qualified 3rd, A main, finish 1st
+ F: RH 20mm (body on + full tank); toe 3 toe out; ARB 2.4mm gap 1.5mm; caster shim 0mm
+ R: RH 26mm (body on + full tank); camber 2 (no sign printed); ARB 2.7mm gap 0
+ diff 50k mixed/80k/15k. piston TRC 6x1.2+2x1.2 / TRC 7x1.3+2x1.2; fluid FT 37.5wt (#5475) both; emulsion; rebound none; spring Mugen 9.0T / Mugen 10.5T; length 100/120; eyelet 0/0
+ clutch: spur 46T bell T-works 13T, shoes 3 x aluminum (ONG clutch), springs 3 x 1.0 black (ONG). engine O.S. B2105, pipe O.S. 4075, fuel Energy 16%, restrictor 6.0mm, plug O.S. T3, brake bias 30F/70R
+ track large, oiled, damp=low grip dry=very high grip, wet/damp, drying through event, 20C. tires HotRace Bangkok V2, Wet (Orange), HotRace Blue insert; dry track = Sahara Clay (Pink). body JConcepts S15, JConcepts wing, JConcepts Razor 2 deg
+4 Lachlan Donnelly | NSW State Titles | MORRCCC, Maitland | June 2026 | finish 1st
+ F: RH 23mm; toe 1 toe out; ARB 2.4mm gap 0mm; caster shim 0mm rear
+ R: RH 26mm; camber 1.5 (no sign printed); ARB 2.6mm gap 0mm
+ diff 40k/30k/15k (19mm gears). piston 8x1.2mm angled tapered (#81210) / 8x1.3mm angled tapered (#81211); fluid FT 40wt (#5476) / FT 37.5wt (#5475); emulsion; rebound none; spring Mugen 9.0 / Mugen 10.75; length 101/122; eyelet +2/+4
+ clutch: spur 46T bell 13T, shoes 4 x aluminium, springs 2 x 1.0mm + 2 x 0.95mm. brake bias 50/50. engine boxes blank
+ track medium, oil surface, medium-high traction, no moisture, medium grip at start of day, grip rose with temperature, 10-20 C. tires JConcepts Relapse, Silver, Dirt Tech. body JConcepts S15, JConcepts Razor rear wing 4 deg
+5 Hyunkyu Jung | Practice (summer testing) | The Track, South Korea | June 2026 | practice, no result
+ F: RH 20mm (full tank); toe 1.5 toe out; ARB 2.0mm gap 0.2mm; caster shim 0mm
+ R: RH 27mm (full tank); camber -2; ARB 2.6mm gap 0.2mm
+ diff 7k/15k/5k. piston TRC 6x1.2+2x1.2 / TRC 7x1.3+1x1.3; fluid FT 37.5wt (#5475) / FT 42.5wt (#5477); bladder stiff #81453; rebound none; spring Mugen 9.25T / Mugen 10.75T; length 99/121; eyelet +0/+0; droop block 0 front, -8mm rear
+ clutch: spur 46t bell 13t, shoes 3 x aluminum, springs 1.0. engine O.S., fuel Rapicon 25%, plug P3, brake bias 40F/60R
+ track small indoor, dirt, medium traction, a little wet, 35 deg. tires HotRace Sahara, Rain compound, HotRace insert. body JConcepts S15, JConcepts molded front wing, T-Works Lexan V2 rear wing 0 deg
+6 Jermaine Robinson | JBRL Round 2 (Nitro Series) | Proline Raceway | May 23 2026 | qualified 2nd, A main, finish 1st
+ F: RH 24mm; toe 1 toe out; ARB 2.1mm gap 1mm; caster shim 0mm; KPI 16
+ R: RH 27mm; camber -2; ARB 2.4mm gap 1mm
+ diff 12.5k/12.5k/9k (19mm gears). piston 3x1.35+3x1.45 / 3x1.45+3x1.5; fluid FT 37.5wt (#5475) / FT 35wt (#5474); emulsion; rebound none; spring HB Gold (70mm) / HB Yellow (83mm); length 101.5/124.5; eyelet +2/+2
+ clutch: spur 47T bell 13T, shoes 2 x #81377 composite hard + 2 x #81375 aluminum, springs 2 x #81366 0.95mm + 2 x #81367 1.0mm. engine O.S. AD4, pipe O.S. 2090, fuel Nitrolux 30%, restrictor 6.5mm, plug O.S. P3, brake bias 60F/40R
+ track med-large, dirt, low-med traction, watered before main, bumpy and choppy. tires JConcepts Reflex, Green, Dirt Tech. body JConcepts S15 standard, JConcepts injection molded wing, JConcepts LD Razor 2 deg
+
+T7 ASC70005
+1 Alexander Landen | EOS R1 2026 | Daun | 1/25/2026 | qualified 1st, finish 1st, A main
+ F: RH 16mm; camber -1.5; toe 0; ARB 1.5mm; arm #71210 FT carbon; caster block insert -2.5 (notes); kick-up +2.5; axle height +2
+ R: RH 16mm; camber -1; ARB 1.4mm; arm #71212 FT carbon, spaced back; hub HRC #92519 FT carbon, spaced back; axle height +3 (top row marked)
+ gear diff height 3, FT 60K (#5458), 4 gear LTC. slipper Octalock (kit), 2 x #92288 pads (kit), wheels just lift; "slipper worked well on this setting for the truck"
+ piston 2x1.7mm (#91933 FT 2.5mm) / 2x1.8mm (#91934 FT 2.5mm); fluid FT 42.5wt (#5477) / FT 40wt (#5476); spring #91946 13mm Purple / Core RC Black HR; stroke 24.5/30; eyelet 0/0
+ pinion 18 spur 81, Hobbywing XeRun G3 5.5t timing 30. battery std mount position 5 forward
+ track large, EOS carpet, high traction, indoor, open flowing with some large jumps, 22C. tires front Schumacher Stagger Rib Yellow hard insert; rear Schumacher Mini Pin Yellow soft insert; front lugs cut down, glued sidewalls. body JConcepts Finnisher, JConcepts rear wing with lip. 1800g
+ comments: truck was fast and carried a lot of corner speed; test 35wt rear fluid with shocks on C hole and +2 eyelet
+2 Adam Rayls | JConcepts Clash of Champions | Hoosier | 1/3/2026 | qualified 2nd, finish 1st, A main
+ F: RH 17mm; camber -2.5; toe 0; ARB none; arm #71210 FT carbon; caster block insert +2.5; kick-up +2.5; axle height +2
+ R: RH 17mm; camber -2; ARB none; arm #71212 FT carbon, spaced mid; hub std (#92562 FT alum -4 rear hub), spaced mid; axle height +0 (bottom row marked)
+ ball diff height 3, FT Diff decoder = 255. slipper #92451 FT vented, 2 pads (#92286 LCF 19mm octalock pads), set tight
+ piston 1.7 (2.5mm) / 1.9 (2.5mm); fluid 35 / 30; spring 1up Pink / 1up Yellow; stroke 24mm/31.5mm; eyelet 0/0
+ pinion 23 spur 81, Reedy SP5 13.5T timing 40. battery std mount position 3, 215g, no weight added
+ track large, glued dirt, high traction, low moisture, indoor, smooth, grooved, low dust, 70F. tires JConcepts Smoothie 2 front and rear, Silver, stock inserts, glued sidewalls. body JConcepts Finnisher, JConcepts Finnisher rear wing
+3 Kyle Holmberg | Team Associated Carpet Kick-Off | Island Speedway | 11/9/2025 | qualified 1st, finish 1st, A main
+ F: RH 16mm; camber -2; toe -1; ARB 1.5mm; arm #71210 FT carbon; caster block insert +2.5; kick-up +2.5; axle height +3
+ R: RH 16mm; camber -2; ARB 1.2mm; arm #71212 FT carbon, spaced forward; hub HRC #92519 carbon, spaced mid; axle height +1
+ gear diff height 3, 4-gear LTC, FT 80k (#5448). slipper kit, #92288 Octalock 19mm pads, set tight
+ piston 3x1.6 (Schelle 2.7mm) / 3x1.7 (Schelle 2.7mm); fluid FT 37.5wt (#5475) / FT 30wt (#5472); spring Willspeed Red / Schumacher Black; stroke 22.5/27.0; eyelet +0/+0; rear shocks inverted
+ pinion 24T spur Octalock 78T, Reedy SP5 13.5T timing 41. battery std mount position 4, 215g
+ track medium, black CRC carpet, medium traction, indoors, 70F. tires front JConcepts Swagger Pink, open cell (full) insert; rear JConcepts Fuzz Bite Pink, open cell (full) insert; front sidewalls glued. body JConcepts Finnisher, Finnisher rear wing. 1870g
+
+SC7 ASC70010
+1 Nick Wautlet | Mid Summer Shootout | Coyote Hobbies | 6/8/2026 | qualified 3rd, finish 1st, A main
+ F: RH 24mm body off; camber 3 (no sign); toe printed 40.75mm; ARB none; caster insert +2.5; kick-up +2.5; axle +2
+ R: RH 24mm; camber 3 (no sign); ARB none; arm kit mid; hub std mid; axle +2
+ ball diff height 2, med tight. slipper kit 2 pads, 1mm thread showing. piston 2x1.7mm / 2x1.9mm (2.5mm); fluid 500 cSt / 450 cSt; spring #91946 13mm Purple / 1up Blue Rear; stroke 24.50/30.00; eyelet 0/0
+ pinion 24 spur 81, Cayote 13.5T timing 42. battery std position 4. track medium, dirt glued/sealed, very high traction, smooth fast high grip, 80 F. tires JConcepts Smoothie 2 Silver front and rear, stock inserts glued to wheel, JC Hazard +3mm offset wheels. body JC High flow SC. 2203 g. notes: glue front tire sidewalls, glue up to about 1/4 of the tread area
+B7.1D ASC90047: its two sheets (Chad Due ONS Rd2, Brent Thielke Desert Classic) are the same combined B7.1/B7.1D sheets already read for ASC90046.
