@@ -960,7 +960,7 @@
   // Box-stock factory setups read from the manufacturers' baseline sheets (site/setups.json), keyed by kit part number.
   var setupsP = null;
   function loadSetups() {
-    if (!setupsP) setupsP = (typeof fetch === 'function' ? fetch(CFG.setupsUrl || (SCRIPT_BASE + 'setups.json')).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }) : Promise.resolve(null));
+    if (!setupsP) setupsP = (typeof fetch === 'function' ? fetch(CFG.setupsUrl || (SCRIPT_BASE + 'setups.json?v=' + Math.floor(Date.now() / 600000))).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }) : Promise.resolve(null));
     return setupsP;
   }
   var manualsP = null;
@@ -1207,7 +1207,7 @@
         setup_sheets: (kd.sheets || []).map(function (x) { return x.title; }),
         factory_setup: fs || undefined,
         tuning_guide: undefined,
-        note: fs ? 'factory_setup holds the box-stock numbers from the manufacturer\'s baseline sheet: you may state them, as the factory starting point. You cannot read the other sheets. Add [[docs]] to show buttons for the manual and setup sheets.'
+        note: fs ? 'factory_setup holds the box-stock numbers from the manufacturer\'s baseline sheet: you may state them, as the factory starting point. Sheets not given here as factory_setup or driver_setups are titles only. Add [[docs]] to show buttons for the manual and setup sheets.'
           : 'These are documents the customer can open. You cannot read the numbers inside them. Add [[docs]] to show buttons for the manual and setup sheets.' };
       // Team driver sheets: always the short list of what we have; the full sheet only when the customer asks about drivers, a surface or a name.
       var dsku = String(kd.sku || '').toUpperCase(), dsame = extra.setups && extra.setups.driver_same_as ? extra.setups.driver_same_as[dsku] : null;
@@ -1218,7 +1218,10 @@
         // Two full sheets when they fit beside the factory setup; one when they do not.
         if (picked.length > 1 && JSON.stringify(res).length + JSON.stringify(picked).length > TOOL_MAX - 1500) picked = picked.slice(0, 1);
         if (picked.length) res.driver_setups = picked;
-        res.driver_note = 'driver_sheets lists the team driver setup sheets we have read for this kit.' + (picked.length ? ' driver_setups holds the ones that fit this question: you may state their numbers, always with the driver, event, track, date and surface, as one driver\'s setup for that day and a reference to compare with the factory baseline, never as the answer.' : ' Their numbers come when the customer asks about a driver, a surface (carpet, dirt, clay, turf) or team setups: offer them.');
+        res.driver_note = picked.length
+          ? 'driver_setups holds the full numbers we read from ' + picked.length + ' team driver setup sheet' + (picked.length > 1 ? 's' : '') + ' for this kit. You CAN read these: answer the customer\'s question from them directly (clutch, oils, springs, diffs, tires, gearing: whatever they asked). Always give the driver, event, track, date and surface, and say it is one driver\'s setup for that day, a reference to compare with the factory baseline. When two sheets are given, keep them apart and label each.'
+          : 'driver_sheets lists the team driver setup sheets we have read for this kit. Their numbers come when the customer asks about a driver by name, a surface (carpet, dirt, clay, turf) or team setups: offer them.';
+        res.note = (fs ? 'factory_setup holds the box-stock numbers from the manufacturer\'s baseline sheet: you may state them, as the factory starting point. ' : '') + (picked.length ? 'driver_setups holds team driver sheets you may also state, labeled as above. ' : 'Team driver sheet numbers are not in this result. ') + 'Add [[docs]] to show buttons for the manual and setup sheets.';
       }
       // A long guide is cut to the topics that fit the customer's question, so the answer stays inside the size limit.
       if (tg) res.tuning_guide = fitGuide(tg, extra.ask, TOOL_MAX - 200 - JSON.stringify(res).length);
@@ -1305,7 +1308,9 @@
       .replace(/\[\[\s*docs\s*\]\]/gi, function () { docs = true; return ''; })
       .replace(/\[\[\s*order\s*\]\]/gi, function () { order = true; return ''; })
       .replace(/\[\[\s*link\s*:\s*([a-z]+)\s*\]\]/gi, function (m, k) { k = k.toLowerCase(); if (LINKS[k] && links.indexOf(k) < 0) links.push(k); return ''; })
-      .replace(/\[\[[^\]]*\]\]/g, '').trim();
+      .replace(/\[\[[^\]]*\]\]/g, '')
+      // Our own history notes must never show to the customer if the assistant repeats them.
+      .replace(/^[ \t]*\((Checked with tools|Showed parts):[^\n]*\)[ \t]*$/gim, '').replace(/\n{3,}/g, '\n\n').trim();
     return { body: body, skus: skus.slice(0, 6), links: links.slice(0, 2), call: call, docs: docs, order: order };
   }
   function mdHtml(text) {

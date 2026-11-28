@@ -344,6 +344,7 @@ ok(C.fmt('a <b>x</b> **bold** {phone}').indexOf('<b>x') < 0 && /<strong>bold<\/s
   ok(pr.skus.join() === 'TKR9616,TKR9430B', 'parseReply collects unique SKUs');
   ok(pr.call === true && pr.links.join() === 'returns', 'parseReply reads call and known link markers');
   ok(!/\[\[/.test(pr.body), 'parseReply removes every marker from the text');
+  ok(C.parseReply('Carpet is high grip.\n\n(Checked with tools: kit_docs T7)\n[[docs]]').body === 'Carpet is high grip.' && C.parseReply('It fits (checked with the manual).').body === 'It fits (checked with the manual).', 'parseReply hides our own history notes and leaves normal brackets alone');
   ok(C.parseReply('x [[show: TKR1001,TKR1002,TKR1003,TKR1004,TKR1005,TKR1006,TKR1007,TKR1008]]').skus.length === 6, 'at most 6 products are shown');
   const md = C.mdHtml('Hello <b>x</b>\n- one\n- two');
   ok(!/<b>x/.test(md) && /<ul/.test(md) && /&lt;b&gt;/.test(md), 'mdHtml escapes HTML and builds bullet lists');
