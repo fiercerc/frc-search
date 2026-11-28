@@ -821,7 +821,18 @@
     return html + '</div>';
   }
   // Buttons for a kit's own documents (instruction manual and setup sheets), read from its product page.
-  function docsHtml(kit) {
+  // Which of a kit's sheets belong to the team driver setups just given in the answer (matched on the driver's name and the sheet's month in the file name).
+  function sheetFor(sh, picks) {
+    var u = String(sh.url || '').toLowerCase().replace(/%20|[\s_]+/g, '-'), best = 0;
+    (picks || []).forEach(function (x) {
+      var names = String(x.driver || '').replace(/\b(jr|sr)\.?/gi, '').trim().toLowerCase().split(/\s+/), last = names[names.length - 1];
+      if (!last || u.indexOf(last) < 0) return;
+      var d = /(\d{1,2})\/(?:\d{1,2}\/)?(\d{4})/.exec(String(x.date || '')), ym = d ? d[2] + '-' + (d[1].length < 2 ? '0' : '') + d[1] : '';
+      best = Math.max(best, ym && u.indexOf(ym) >= 0 ? 2 : 1);
+    });
+    return best;
+  }
+  function docsHtml(kit, picks) {
     if (!kit) return '';
     var rows = [];
     if (kit.manual) rows.push(['Instruction manual (PDF)', kit.manual]);
@@ -829,9 +840,13 @@
     var rank = function (t) { return /\bblank\b/i.test(t) ? 2 : /\b(factory|baseline|kit setup|stock)\b/i.test(t) ? 0 : 1; };
     var sheets = (kit.sheets || []).map(function (sh, i) {
       var t = String(sh.title || '').replace(/^\s*click (here )?(for|to (open|view|download))\s+(the\s+)?/i, '').replace(/\s+/g, ' ').trim();
-      return { t: t ? t.charAt(0).toUpperCase() + t.slice(1) : 'Setup sheet', url: sh.url, r: rank(sh.title || ''), i: i };
-    }).sort(function (a, b) { return a.r - b.r || a.i - b.i; });
-    sheets.slice(0, 3).forEach(function (sh) { rows.push([sh.t + ' (PDF)', sh.url]); });
+      var hit = sheetFor(sh, picks);
+      return { t: t ? t.charAt(0).toUpperCase() + t.slice(1) : 'Setup sheet', url: sh.url, r: hit ? -hit : rank(sh.title || ''), i: i };
+    });
+    // When the answer gave a driver's setup, that driver's sheet comes first; an exact month match beats a name-only match.
+    if (sheets.some(function (x) { return x.r === -2; })) sheets.forEach(function (x) { if (x.r === -1) x.r = 1; });
+    sheets.sort(function (a, b) { return a.r - b.r || a.i - b.i; });
+    sheets.slice(0, 3).forEach(function (sh) { rows.push([sh.t + (/\.(?:jpe?g|png)(?:$|[?#])/i.test(sh.url) ? ' (image)' : ' (PDF)'), sh.url]); });
     if (kit.url && (kit.sheets || []).length > 3) rows.push(['All setup sheets for this kit', kit.url]);
     if (!rows.length) return '';
     return '<div class="frcc-links">' + rows.map(function (r) { return '<a class="frcc-btn" href="' + esc(r[1]) + '" target="_blank" rel="noopener" data-track="chat_doc_click"><span>' + esc(r[0]) + '</span>' + ICON.arrow + '</a>'; }).join('') + '</div>';
@@ -1038,11 +1053,17 @@
     });
     var si = html.indexOf('frc-setup-sheets'), sEnd = -1;
     if (si >= 0) { sEnd = html.indexOf('r-tabs-panel', si); if (sEnd < 0) sEnd = Math.min(html.length, si + 20000); }
-    var are = /<a\b([^>]*href="[^"]*\.pdf[^"]*"[^>]*)>([\s\S]*?)<\/a>/gi, a;
+    // Setup sheets are PDFs or, for some brands, images. A button may hold several lines (driver / event and date / conditions):
+    // the first two make the title.
+    var are = /<a\b([^>]*href="[^"]*\.(?:pdf|jpe?g|png)[^"]*"[^>]*)>([\s\S]*?)<\/a>/gi, a;
     while ((a = are.exec(html))) {
-      var href = attrOf(a[1], 'href'), sp = /<span[^>]*>([\s\S]*?)<\/span>/i.exec(a[2]);
-      var title = stripTags(sp ? sp[1] : a[2]).replace(/^[^A-Za-z0-9(]+/, '').slice(0, 80);
-      if (si >= 0 && a.index > si && a.index < sEnd) { if (out.sheets.length < 12 && title) out.sheets.push({ title: title, url: href }); }
+      var href = attrOf(a[1], 'href'), isImg = /\.(?:jpe?g|png)(?:$|[?#])/i.test(href), inSheets = si >= 0 && a.index > si && a.index < sEnd;
+      if (isImg && !inSheets) continue;
+      var sps = a[2].match(/<span[^>]*>[\s\S]*?<\/span>/gi) || [];
+      var parts = sps.slice(0, 2).map(function (x) { return stripTags(x.replace(/\s*(?:&middot;|&#183;|\u00b7)\s*/g, ', ')).replace(/^[^A-Za-z0-9(]+/, '').trim(); }).filter(Boolean);
+      if (parts.length > 1 && /\b(factory|baseline|blank|kit setup)\b/i.test(parts[0])) parts = parts.slice(0, 1);
+      var title = (parts.length ? parts.join(', ') : stripTags(a[2]).replace(/^[^A-Za-z0-9(]+/, '')).slice(0, 80);
+      if (inSheets) { if (out.sheets.length < 16 && title) out.sheets.push({ title: title, url: href }); }
       else if (!out.manual && /instruction|manual/i.test(title + ' ' + href)) out.manual = href;
     }
     return out;
@@ -1118,7 +1139,7 @@
     var near = kitItems(E).filter(function (k) { return k.keys.some(function (x) { return want.some(function (w) { return w.length >= 4 && x === w + 'e' && /\d$/.test(w); }); }); });
     return near.length === 1 ? near[0].it : null;
   }
-  var pageCache = {}, kitCache = {}, faqP = null, lastKit = null;
+  var pageCache = {}, kitCache = {}, faqP = null, lastKit = null, lastDrivers = [];
   function getText(url) {
     if (!pageCache[url]) pageCache[url] = (typeof fetch === 'function' ? fetch(url).then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; }) : Promise.resolve(''));
     return pageCache[url];
@@ -1228,9 +1249,11 @@
           : 'These are documents the customer can open. You cannot read the numbers inside them. Add [[docs]] to show buttons for the manual and setup sheets.' };
       // Team driver sheets: always the short list of what we have; the full sheet only when the customer asks about drivers, a surface or a name.
       var dsku = String(kd.sku || '').toUpperCase(), dsame = extra.setups && extra.setups.driver_same_as ? extra.setups.driver_same_as[dsku] : null;
+      lastDrivers = [];
       var dl = kd && extra.setups && extra.setups.drivers ? extra.setups.drivers[dsame || dsku] : null;
       if (dl && dl.length) {
         var picked = pickDrivers(dl, extra.ask, 2);
+        lastDrivers = picked;
         res.driver_sheets = dl.map(function (x) { return x.driver + ': ' + x.event + ', ' + x.track + ', ' + x.date + ' (' + String(x.conditions || '').split(',').slice(0, 3).join(',') + ')'; });
         // Two full sheets when they fit beside the factory setup; one when they do not.
         if (picked.length > 1 && JSON.stringify(res).length + JSON.stringify(picked).length > TOOL_MAX - 1500) picked = picked.slice(0, 1);
@@ -1474,7 +1497,7 @@
       stop();
       var html = mdHtml(p.body);
       if (items.length) html += railHtml(items, '', null);
-      if (p.docs) html += docsHtml(lastKit);
+      if (p.docs) html += docsHtml(lastKit, lastDrivers);
       html += linksHtml((p.order ? ['order'] : []).concat(p.links), p.call);
       addBot(html, [], { a: p.body.slice(0, 600), k: p.skus }, false, { fb: 'ai' });
       // Later turns only see the text of earlier answers, so note which lookups backed this one. Without it the model doubts its own earlier, checked answer.
@@ -1734,7 +1757,7 @@
     route: route, topics: TOPICS, cleanQuery: cleanQuery, topicScores: topicScores, phonesOpen: phonesOpen, openLine: openLine,
     fmt: fmt, norm: norm, looksLikeCard: looksLikeCard, redact: redact, money: money, MANUAL_LINE: MANUAL_LINE,
     statusLine: statusLine, parseReply: parseReply, mdHtml: mdHtml, runTool: runTool,
-    parseKitPage: parseKitPage, docsHtml: docsHtml, orderResultHtml: orderResultHtml, trackUrl: trackUrl, parseFaq: parseFaq, faqMatches: faqMatches, findKitItem: findKitItem, findVehicles: findVehicles, fitGuide: fitGuide, pickDrivers: pickDrivers, saleInfo: saleInfo, topicText: topicText,
+    parseKitPage: parseKitPage, docsHtml: docsHtml, orderResultHtml: orderResultHtml, trackUrl: trackUrl, parseFaq: parseFaq, faqMatches: faqMatches, findKitItem: findKitItem, findVehicles: findVehicles, fitGuide: fitGuide, pickDrivers: pickDrivers, sheetFor: sheetFor, saleInfo: saleInfo, topicText: topicText,
     _set: function (o) { var c = {}, k; for (k in CFG) c[k] = CFG[k]; for (k in o) c[k] = o[k]; CFG = c; }
   };
 
