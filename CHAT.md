@@ -143,3 +143,4 @@ Open the store with `?frcchat=off`, or delete the snippet from the Global Footer
 - Widget: `kit_docs` always returns `driver_sheets` (one line each); `driver_setups` (full numbers, at most two) only when the question names a driver, track, surface or asks about team drivers (`pickDrivers`).
 - Still to read: B7.1D (2), B84 (10), T7 (3), SC7 (1), RC8B4.2e (3), RC8B4.2 nitro (6, shared with the Euro kit). Tekno and HB kit pages have no driver sheets.
 - MUGE2027 Replacement Parts list (89 parts) approved by Pete and handed to his website chat; this chat does not edit product pages.
+- 6:20 PM: B84 (ASC90050) driver sheets read: Due, Rivkin, Robinson, Carrico, Kaerup, Ongaro, Landen, Gonzales, Horne, Batta. Matching now ignores filler words (run, team, oil...) so "what do team drivers run on carpet" brings the carpet sheets. Left: B7.1D (2), T7 (3), SC7 (1), RC8B4.2e (3), RC8B4.2 nitro (6).

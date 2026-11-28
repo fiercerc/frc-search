@@ -1126,11 +1126,12 @@
   // listed so the assistant knows the guide covers them and can ask for them on the next question.
   var TOOL_MAX = 8800, GUIDE_STOP = { car: 1, buggy: 1, truggy: 1, truck: 1, kit: 1, what: 1, how: 1, the: 1, and: 1, for: 1, with: 1, doe: 1, should: 1, can: 1, you: 1, your: 1, more: 1, les: 1, get: 1, set: 1, setup: 1, need: 1, want: 1, have: 1, that: 1, thi: 1, are: 1, too: 1, much: 1, when: 1 };
   var DRIVER_ASK = /\b(drivers?|team|pro|pros|sheets?|carpet|dirt|clay|turf|astro|topsoil|indoor|outdoor|ran|runs?|running|winning|won|raced?)\b/i;
+  var DRIVER_STOP = { run: 1, ran: 1, running: 1, driver: 1, team: 1, pro: 1, sheet: 1, use: 1, using: 1, track: 1, race: 1, racing: 1, oil: 1, shock: 1, diff: 1, spring: 1, tire: 1, front: 1, rear: 1, low: 1, high: 1, medium: 1, large: 1 };
   function pickDrivers(list, ask, max) {
     var qw = partWords(ask).filter(function (w) { return w.length > 2 && !GUIDE_STOP[w]; });
     var scored = (list || []).map(function (x, i) {
       var who = partWords(x.driver + ' ' + x.event + ' ' + x.track), where = partWords(x.conditions), sc = 0;
-      qw.forEach(function (w) { if (who.indexOf(w) >= 0) sc += 5; else if (where.indexOf(w) >= 0) sc += 2; });
+      qw.forEach(function (w) { if (DRIVER_STOP[w]) return; if (where.indexOf(w) >= 0) sc += 3; else if (who.indexOf(w) >= 0) sc += 5; });
       return { x: x, i: i, sc: sc };
     });
     var hits = scored.filter(function (r) { return r.sc > 0; }).sort(function (a, b) { return b.sc - a.sc || a.i - b.i; });
