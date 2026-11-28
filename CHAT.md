@@ -137,3 +137,9 @@ Open the store with `?frcchat=off`, or delete the snippet from the Global Footer
 - Widget: `fitGuide` cuts a long guide to the topics matching the customer's question and lists the rest in `more_topics`, so a tool result stays under 8800 characters.
 - Worker: prompt mentions `more_topics`, unsigned sheet values and nitro questions; SMART_RE adds clutch, slipper, engine, nitro, needle, break-in, stall, idle, glow, brakes, linkage. Needs Pete's double-click to deploy.
 - Waiting on Pete: check the HB and Mugen tables; MUGE2027 has no Replacement Parts tab (he said yes to building the list for review).
+
+## 6:05 PM 11/27: team driver sheets (started)
+- `setups.json` has a new `drivers` block keyed by kit SKU. First kit: B7.1 (ASC90046) with Chad Due (topsoil), Brady Carrico (CRC black carpet) and Brent Thielke (dirt). The sheets are image-only PDFs, so each is read by eye.
+- Widget: `kit_docs` always returns `driver_sheets` (one line each); `driver_setups` (full numbers, at most two) only when the question names a driver, track, surface or asks about team drivers (`pickDrivers`).
+- Still to read: B7.1D (2), B84 (10), T7 (3), SC7 (1), RC8B4.2e (3), RC8B4.2 nitro (6, shared with the Euro kit). Tekno and HB kit pages have no driver sheets.
+- MUGE2027 Replacement Parts list (89 parts) approved by Pete and handed to his website chat; this chat does not edit product pages.

@@ -240,6 +240,12 @@ ok(C.fmt('a <b>x</b> **bold** {phone}').indexOf('<b>x') < 0 && /<strong>bold<\/s
         ok(/1\/8 turn/.test(d2e.tuning_guide.topics.slipper_clutch) && /30\.5 deg/.test(d2e.tuning_guide.topics.kickup_and_caster) && /Tight/.test(setups.guides.hb_d8t.topics.gear_mesh) && !setups.guides.hb_e8ws.topics.clutch, 'tuning guide: HB D2 Evo slipper and caster pages; D8T engine mount cams; the electric E8 has no clutch topic');
         const tk = C.runTool('kit_docs', { kit: 'EB48 2.2' }, E, null, { kit: { name: eb.n, sku: eb.s, url: '/x', manual: '/m.pdf', sheets: [] }, setups, ask: 'droop' });
         ok(tk.tuning_guide.topics.droop && JSON.stringify(tk).length <= 8800, 'tuning guide: Tekno answers still fit the size limit');
+        const b7c = run('ASC90046', 'Team Associated RC10B7.1 Team Kit', 'what do team drivers run on carpet');
+        ok(b7c.driver_sheets.length === 3 && b7c.driver_setups[0].driver === 'Brady Carrico' && b7c.driver_setups[0].front.shock_fluid === 'FT 40wt (#5476)' && b7c.driver_setups[0].rear.shock_fluid === 'FT 35wt (#5474)' && /one driver/.test(b7c.driver_note) && JSON.stringify(b7c).length <= 8800 && b7c.factory_setup.front.shock_fluid === '35wt', 'driver sheets: a carpet question brings the carpet driver setup first, front and rear kept apart, beside the factory baseline');
+        const b7n = run('ASC90046', 'Team Associated RC10B7.1 Team Kit', 'what shock oil comes stock');
+        ok(b7n.driver_sheets.length === 3 && !b7n.driver_setups && /offer them/.test(b7n.driver_note), 'driver sheets: a box-stock question gets only the list of driver sheets, not their numbers');
+        const b7d = run('ASC90046', 'Team Associated RC10B7.1 Team Kit', 'chad due setup');
+        ok(b7d.driver_setups.length === 1 && b7d.driver_setups[0].driver === 'Chad Due' && /topsoil/.test(b7d.driver_setups[0].conditions) && !run('ASC70005', 'Team Associated RC10T7 Team Kit', 'team drivers carpet').driver_sheets, 'driver sheets: asking by name brings that driver; a kit with none read gets none');
         ok(C.fitGuide({ source: 's', topics: { a: 'x' } }, 'anything', 5000).topics.a === 'x' && !C.fitGuide({ source: 's', topics: { a: 'x' } }, '', 5000).more_topics, 'tuning guide: a short guide is passed whole');
       }
       ok(JSON.stringify(g1).length < 8800, 'kit_docs answer with setup and guide fits in one tool result (' + JSON.stringify(g1).length + ' chars)');

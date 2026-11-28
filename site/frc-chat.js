@@ -1125,6 +1125,18 @@
   // Keeps a tuning guide inside a size budget. Topics that match the customer's words come first; the names of the ones left out are
   // listed so the assistant knows the guide covers them and can ask for them on the next question.
   var TOOL_MAX = 8800, GUIDE_STOP = { car: 1, buggy: 1, truggy: 1, truck: 1, kit: 1, what: 1, how: 1, the: 1, and: 1, for: 1, with: 1, doe: 1, should: 1, can: 1, you: 1, your: 1, more: 1, les: 1, get: 1, set: 1, setup: 1, need: 1, want: 1, have: 1, that: 1, thi: 1, are: 1, too: 1, much: 1, when: 1 };
+  var DRIVER_ASK = /\b(drivers?|team|pro|pros|sheets?|carpet|dirt|clay|turf|astro|topsoil|indoor|outdoor|ran|runs?|running|winning|won|raced?)\b/i;
+  function pickDrivers(list, ask, max) {
+    var qw = partWords(ask).filter(function (w) { return w.length > 2 && !GUIDE_STOP[w]; });
+    var scored = (list || []).map(function (x, i) {
+      var who = partWords(x.driver + ' ' + x.event + ' ' + x.track), where = partWords(x.conditions), sc = 0;
+      qw.forEach(function (w) { if (who.indexOf(w) >= 0) sc += 5; else if (where.indexOf(w) >= 0) sc += 2; });
+      return { x: x, i: i, sc: sc };
+    });
+    var hits = scored.filter(function (r) { return r.sc > 0; }).sort(function (a, b) { return b.sc - a.sc || a.i - b.i; });
+    if (!hits.length && DRIVER_ASK.test(String(ask || '')) && /\b(drivers?|team|pro|pros)\b/i.test(String(ask || ''))) hits = scored;
+    return hits.slice(0, max).map(function (r) { return r.x; });
+  }
   function fitGuide(tg, ask, budget) {
     var keys = Object.keys(tg.topics || {}), size = function (o) { return JSON.stringify(o).length; };
     if (size(tg) <= budget) return tg;
@@ -1196,6 +1208,14 @@
         tuning_guide: undefined,
         note: fs ? 'factory_setup holds the box-stock numbers from the manufacturer\'s baseline sheet: you may state them, as the factory starting point. You cannot read the other sheets. Add [[docs]] to show buttons for the manual and setup sheets.'
           : 'These are documents the customer can open. You cannot read the numbers inside them. Add [[docs]] to show buttons for the manual and setup sheets.' };
+      // Team driver sheets: always the short list of what we have; the full sheet only when the customer asks about drivers, a surface or a name.
+      var dl = kd && extra.setups && extra.setups.drivers ? extra.setups.drivers[String(kd.sku || '').toUpperCase()] : null;
+      if (dl && dl.length) {
+        var picked = pickDrivers(dl, extra.ask, 2);
+        res.driver_sheets = dl.map(function (x) { return x.driver + ': ' + x.event + ', ' + x.track + ', ' + x.date + ' (' + String(x.conditions || '').split(',').slice(0, 3).join(',') + ')'; });
+        if (picked.length) res.driver_setups = picked;
+        res.driver_note = 'driver_sheets lists the team driver setup sheets we have read for this kit.' + (picked.length ? ' driver_setups holds the ones that fit this question: you may state their numbers, always with the driver, event, track, date and surface, as one driver\'s setup for that day and a reference to compare with the factory baseline, never as the answer.' : ' Their numbers come when the customer asks about a driver, a surface (carpet, dirt, clay, turf) or team setups: offer them.');
+      }
       // A long guide is cut to the topics that fit the customer's question, so the answer stays inside the size limit.
       if (tg) res.tuning_guide = fitGuide(tg, extra.ask, TOOL_MAX - 200 - JSON.stringify(res).length);
       return res;
@@ -1688,7 +1708,7 @@
     route: route, topics: TOPICS, cleanQuery: cleanQuery, topicScores: topicScores, phonesOpen: phonesOpen, openLine: openLine,
     fmt: fmt, norm: norm, looksLikeCard: looksLikeCard, redact: redact, money: money, MANUAL_LINE: MANUAL_LINE,
     statusLine: statusLine, parseReply: parseReply, mdHtml: mdHtml, runTool: runTool,
-    parseKitPage: parseKitPage, docsHtml: docsHtml, orderResultHtml: orderResultHtml, trackUrl: trackUrl, parseFaq: parseFaq, faqMatches: faqMatches, findKitItem: findKitItem, findVehicles: findVehicles, fitGuide: fitGuide, saleInfo: saleInfo, topicText: topicText,
+    parseKitPage: parseKitPage, docsHtml: docsHtml, orderResultHtml: orderResultHtml, trackUrl: trackUrl, parseFaq: parseFaq, faqMatches: faqMatches, findKitItem: findKitItem, findVehicles: findVehicles, fitGuide: fitGuide, pickDrivers: pickDrivers, saleInfo: saleInfo, topicText: topicText,
     _set: function (o) { var c = {}, k; for (k in CFG) c[k] = CFG[k]; for (k in o) c[k] = o[k]; CFG = c; }
   };
 

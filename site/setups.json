@@ -1549,5 +1549,142 @@
     "anti_squat": "Less: less off-power steering and less support on throttle. More: more support, more forward traction, and it jumps better."
    }
   }
+ },
+ "drivers": {
+  "about": "Team driver setup sheets from the kit pages, read 11/27/2026. Each is one driver's setup for one track and day. Always give the driver, event, track, date and surface with it.",
+  "ASC90046": [
+   {
+    "driver": "Chad Due",
+    "event": "JConcepts ONS Rd2",
+    "track": "Adrenaline RC",
+    "date": "5/30/2026",
+    "result": "qualified 4th, finished 3rd, A main",
+    "conditions": "large outdoor track, topsoil, low traction, watered overnight and between rounds, dusty and loose with a groove forming, 75 F",
+    "tires": "front JConcepts Double Dee V2, Green, Dirt-Tech insert; rear JConcepts Sprinter, Green, Dirt-Tech insert",
+    "front": {
+     "ride_height": "20 mm",
+     "camber": "-1 deg",
+     "toe": "0",
+     "anti_roll_bar": "none",
+     "piston": "3 x 1.5 (FT 2.0 mm)",
+     "shock_fluid": "FT 30wt",
+     "spring": "1 Up Red",
+     "stroke": "22.0 mm",
+     "eyelet": "+0 mm",
+     "caster_block_insert": "+5",
+     "kick_up": "+2.5",
+     "axle_height": "+0"
+    },
+    "rear": {
+     "ride_height": "20 mm",
+     "camber": "-1 deg",
+     "anti_roll_bar": "none",
+     "piston": "3 x 1.6 (FT 2.0 mm)",
+     "shock_fluid": "FT 27.5wt",
+     "spring": "13mm White",
+     "stroke": "28 mm",
+     "eyelet": "+4 mm",
+     "arm": "#92590 V2 (reversed), spaced forward",
+     "hub": "standard, spaced mid",
+     "axle_height": "+0"
+    },
+    "diff": "ball diff, height 0, FT Diff Decoder = 225",
+    "slipper": "kit slipper plates and pads, set so it is just starting to lift the front tires",
+    "gearing": "pinion 22, spur 78, Reedy 8.5 motor, timing 20",
+    "battery": "offset mount, position 1 (back)",
+    "body_wing": "JConcepts P2 body, no front wing, JConcepts rear wing at 6 deg",
+    "weight": "1524 g"
+   },
+   {
+    "driver": "Brady Carrico",
+    "event": "2026 JConcepts INS",
+    "track": "RC One",
+    "date": "5/3/2026",
+    "result": "qualified 2nd, 17.5T Expert",
+    "conditions": "medium indoor track, CRC black carpet, medium-high traction, 65 F",
+    "tires": "front Hot Race V1 Carpet (glued sidewalls), Soft, no insert; rear Hot Race V2 Carpet, Soft, Hot Race insert narrowed 10 mm",
+    "front": {
+     "ride_height": "13 mm (body on, with chassis tape)",
+     "camber": "-2 deg",
+     "toe": "-0.5 deg",
+     "anti_roll_bar": "1.0 mm",
+     "piston": "2 x 1.8",
+     "shock_fluid": "FT 40wt (#5476)",
+     "spring": "Core RC HR Orange",
+     "stroke": "23 mm",
+     "eyelet": "+0",
+     "caster_block_insert": "0",
+     "kick_up": "+2.5",
+     "axle_height": "+3",
+     "arm": "#91872 B6 Gullwing, carbon",
+     "tower": "#92581 FT -2"
+    },
+    "rear": {
+     "ride_height": "13 mm (body on, with chassis tape)",
+     "camber": "-2 deg",
+     "anti_roll_bar": "1.4 mm",
+     "piston": "2 x 1.9",
+     "shock_fluid": "FT 35wt (#5474)",
+     "spring": "Core RC HR Black",
+     "stroke": "29.0 mm",
+     "eyelet": "+0",
+     "arm": "#92589 FT B7.1 78mm carbon, spaced mid",
+     "hub": "HRC #92413 FT carbon, spaced mid",
+     "tower": "#92483 FT -2mm",
+     "axle_height": "+1"
+    },
+    "diff": "gear diff, height 3, FT 80K (#5448), 4-gear LTC plastic",
+    "slipper": "Slipper Eliminator (no slipper)",
+    "gearing": "pinion 32T, spur 69T (Slipper Eliminator), 17.5T class",
+    "battery": "standard mount, position 5 (forward)",
+    "body_wing": "AE B7 Lightweight body #92422, Hot Race 6.5 in rear wing at 3 deg",
+    "weight": "1492 g"
+   },
+   {
+    "driver": "Brent Thielke",
+    "event": "2026 Desert Classic",
+    "track": "Hobby Action",
+    "date": "3/8/2026",
+    "result": "qualified 1st, finished 1st, 40+ A main",
+    "conditions": "medium-large track, dirt, medium-high traction, drying to dry, misted every 4 runs and blown off every run, 70 F",
+    "tires": "front JConcepts Smoothie 2s (sidewalls glued), Silver, JConcepts insert narrowed 1 mm; rear JConcepts Smoothie 2s, Silver, JConcepts insert",
+    "front": {
+     "ride_height": "18 mm (no chassis tape)",
+     "camber": "-1.5 deg",
+     "toe": "0 deg",
+     "anti_roll_bar": "none",
+     "piston": "2 x 1.8 (#91934 FT 2.5 mm)",
+     "shock_fluid": "FT 32.5wt (#5473)",
+     "spring": "#91941 13mm Gray",
+     "stroke": "22.7 mm",
+     "eyelet": "+0",
+     "caster_block_insert": "+2.5",
+     "kick_up": "+2.5",
+     "axle_height": "+0",
+     "arm": "#91872 B6 Gullwing, carbon",
+     "tower": "#92430 kit"
+    },
+    "rear": {
+     "ride_height": "18 mm (no chassis tape)",
+     "camber": "-1.5 deg",
+     "anti_roll_bar": "none",
+     "piston": "2 x 1.9 (#92428 FT 2.5 mm)",
+     "shock_fluid": "FT 30wt (#5472)",
+     "spring": "#91948 13mm White",
+     "stroke": "27.6 mm",
+     "eyelet": "+2",
+     "arm": "#92408 B7 78mm standard, shimmed 3 mm front and 1 mm rear",
+     "hub": "standard, spaced mid",
+     "tower": "#92431 kit",
+     "axle_height": "+1"
+    },
+    "diff": "ball diff, height 1, FT Diff Decoder = 240, kit diff greases",
+    "slipper": "kit slipper plates, 2 white pads (#92288), HD spring (#91891), set so the front tires lift 2 in",
+    "gearing": "pinion 21T, spur 78T, Reedy Sonic M4 6.5T, timing 12 deg",
+    "battery": "standard mount, position 2",
+    "body_wing": "AE B7 kit body #92422, B7 front wing #92425, JConcepts 7 in Aero rear wing at 3 deg",
+    "weight": "1513 g"
+   }
+  ]
  }
 }
