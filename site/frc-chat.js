@@ -1096,6 +1096,23 @@
     if (!want.length) return null;
     var hits = kitItems(E).filter(function (k) { return k.keys.some(function (x) { return want.indexOf(x) >= 0; }); });
     if (hits.length) return hits[0].it;
+    // The name came with extra words ("RC8B4.2e (electric)", "EB48 2.2 electric buggy", "team kit"): look for a kit whose whole model
+    // name appears as a run of words in the text, longest run first. "electric" or "nitro" in the text picks between a model's two versions.
+    var toks = String(text || '').replace(/[()\[\],;:!?]/g, ' ').split(/\s+/).filter(Boolean), list = kitItems(E), found = null;
+    for (var n = Math.min(5, toks.length); n >= 1 && !found; n--) {
+      for (var i = 0; i + n <= toks.length && !found; i++) {
+        var key = keyOf(toks.slice(i, i + n).join(' '));
+        if (key.length < 2) continue;
+        var m = list.filter(function (k) { return k.keys.indexOf(key) >= 0; });
+        if (m.length) found = { it: m[0].it, key: key };
+      }
+    }
+    if (found) {
+      var wantsE = /\b(electric|eco|brushless)\b/i.test(text), wantsN = /\b(nitro|gas|engine)\b/i.test(text), isE = /\b(electric|eco)\b|\de\b/i.test(found.it.n);
+      if (wantsE && !isE) { var ev = list.filter(function (k) { return k.keys.indexOf(found.key + 'e') >= 0 || k.keys.indexOf(found.key + 'eco') >= 0; }); if (ev.length === 1) return ev[0].it; }
+      if (wantsN && isE) { var nv = list.filter(function (k) { return k.keys.some(function (x) { return x + 'e' === found.key || x + 'eco' === found.key; }); }); if (nv.length === 1) return nv[0].it; }
+      return found.it;
+    }
     // No exact name: accept the electric version of the same model ("RC8B4.1" for the RC8B4.1e), and only when exactly one kit fits.
     // Other trailing letters are different cars (MBX8 vs MBX8R), so they never match.
     var near = kitItems(E).filter(function (k) { return k.keys.some(function (x) { return want.some(function (w) { return w.length >= 4 && x === w + 'e' && /\d$/.test(w); }); }); });

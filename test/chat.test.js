@@ -335,6 +335,12 @@ ok(C.fmt('a <b>x</b> **bold** {phone}').indexOf('<b>x') < 0 && /<strong>bold<\/s
     const pr = C.parseReply('Tracking emails come from us.\n[[order]]\n[[link: account]]');
     ok(pr.order === true && pr.links[0] === 'account' && pr.body.indexOf('[[') < 0, 'order lookup: the AI can show the Look up my order button with [[order]]');
   }
+  {
+    const kit = (q) => { const it = C.findKitItem(E, C.findVehicles(E, q).pick, q); return it ? it.s : null; };
+    ok(kit('RC8B4.2e (electric)') === 'ASC80955' && kit('RC8B4.2e electric buggy') === 'ASC80955' && kit('rc8b4.2e team kit') === 'ASC80955' && kit('team driver setup for dirt RC8B4.2e') === 'ASC80955', 'kit matching: extra words around the model name still find the electric RC8B4.2e');
+    ok(kit('RC8B4.2 nitro') === 'ASC80954' && kit('RC8B4.2 electric') === 'ASC80955' && kit('RC8B4.2') === 'ASC80954' && kit('MBX8R electric') === 'MUGE2028' && kit('MBX8R nitro') === 'MUGE2027' && kit('MBX8TR electric truggy') === 'MUGE2030', 'kit matching: electric or nitro in the question picks the right version of a model');
+    ok(kit('EB48 2.2 electric buggy') === 'TKR9005' && kit('D8 RS nitro buggy') === 'HBS204900' && kit('my T7 truck') === 'ASC70005' && kit('MBX8') === null && kit('EB410') === null && kit('B7') === null, 'kit matching: extra words are tolerated, but a different model (MBX8, EB410, B7) still never matches');
+  }
   ok(C.route('what shock oil for my b7 on carpet').kind !== 'smalltalk', 'setup questions are not small talk');
   ok(C.topics.find((t) => t.id === 'setup').soft === true && C.topics.find((t) => t.id === 'fitment').soft === true, 'setup and fitment are soft topics (the AI answers them when it is on)');
   ok(!/rewards points/.test(text('returns')) && /Add New RMA/.test(text('returns')), 'returns: RMA steps, no rewards points');
