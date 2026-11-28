@@ -1257,6 +1257,15 @@
         res.driver_sheets = dl.map(function (x) { return x.driver + ': ' + x.event + ', ' + x.track + ', ' + x.date + ' (' + String(x.conditions || '').split(',').slice(0, 3).join(',') + ')'; });
         // Two full sheets when they fit beside the factory setup; one when they do not.
         if (picked.length > 1 && JSON.stringify(res).length + JSON.stringify(picked).length > TOOL_MAX - 1500) picked = picked.slice(0, 1);
+        // An older sheet may predate option parts released since: say so with the numbers.
+        var yearNow = extra.year || new Date().getFullYear();
+        picked = picked.map(function (x) {
+          var y = /(\d{4})/.exec(String(x.date || '')), age = y ? yearNow - Number(y[1]) : 0;
+          if (age < 2) return x;
+          var c = {}; Object.keys(x).forEach(function (k) { c[k] = x[k]; });
+          c.age_note = 'This sheet is from ' + y[1] + '. Say so, and say that option parts released since then may not be on it, so it is a reference, not a current setup.';
+          return c;
+        });
         if (picked.length) res.driver_setups = picked;
         res.driver_note = picked.length
           ? 'We have read ' + dl.length + ' team driver setup sheet' + (dl.length > 1 ? 's' : '') + ' for this kit (driver_sheets). driver_setups holds the full numbers of the ' + picked.length + ' that best fit this question: lead with ' + (picked.length > 1 ? 'them' : 'it') + '. The others are not unreadable, they were only left out for length: name them and offer them, never say you cannot read them. You CAN read these: answer the customer\'s question from them directly (clutch, oils, springs, diffs, tires, gearing: whatever they asked). Always give the driver, event, track, date and surface, and say it is one driver\'s setup for that day, a reference to compare with the factory baseline. When two sheets are given, keep them apart and label each.'
