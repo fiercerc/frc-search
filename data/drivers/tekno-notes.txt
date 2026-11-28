@@ -1,0 +1,111 @@
+Tekno driver sheets supplied by Pete 11/28/2026 (images attached in chat)
+
+EB410.2 TKR6502
+1 Jared Wiggins | Event: "Bark River Outdoor Off road" (cut off at the edge) | June 2026
+ Track: outdoor, small, LOW traction, bumpy, loose/loamy, dusty
+ Bumpsteer washers 0; Ackermann washers 2; steering stop washers X
+ F: ride height 19; camber printed 14.5mm; caster 8; sweep 0; kick up 10; toe printed 19.5mm; sway bar 1.5; droop 78.5mm
+ F shocks: oil 600; brand JTP; piston Kit 8h; spring 1.2 6.5T; rebound 0; build emulsion; stroke 22.5mm
+ R: ride height 21; camber printed 23.5mm; anti-squat 2.5 deg; toe 3 deg; sway bar 1.8; droop 87mm
+ R shocks: oil 500; JTP; piston Kit 8h; spring 1.1 7.25; rebound 0; emulsion; stroke 27.2mm
+ Diff oil front 15 / center 20 / rear 10. Pinion 20 / spur 81. Motor Tekin 6.5T, ESC Tekin RSX Pro, battery Tekin 6300 Power Cell, radio FlySky NB4 Pro+, servo MKS599SL
+ Chassis brace: rear-long. Tires JConcepts Double Dee V2, Green, insert hole punched, JC wheel; 3 holes in each rear foam rib, 1 in front
+ Body JConcepts, wing Tekno Lightweight
+ Notes: +2 kit ballstuds on outer front link and steering (cut off); TKR6626 8 deg caster blocks; TKR6553X spindles with C plate; ballstud washers in mm; 4mm washers on rear standoff when running rear arm forward; carbon towers; carbon center diff and steering top plate; aluminum Ackerman plate
+
+NB48 2.2 TKR9305
+2 Jared Tebo | Stateline Cheese City | 2026 (JTP-branded Tekno form)
+ Track: outdoor, medium, traction LOW and MEDIUM both marked, rutted, hard packed + blue groove, dusty + dry
+ Ackermann washers 2 and 3; spindle TKR9141C (3KPI)(-1,-2); towers JTP Short front and rear
+ F: ride height 22mm; camber -2; caster block 21; toe -1; sway bar 2.3mm; shock length 107 shock (A) +4 end; droop +2mm; oil 500; brand JTP; piston VRP JTP 22H; spring 68 Green; rebound blue washer; build emulsion
+ R: ride height 26mm; camber -2; sway bar 2.5mm; shock length 122 shock (C) +2 end; up travel limiters 3 o-rings; droop -5mm; oil 500; JTP; piston VRP JTP 22H; spring 78 Grey Kyosho; rebound black washer; emulsion
+ Diff oil 15K / 10K / 5K. Bulkheads TKR9416 (0mm) front and rear. Clutch bell 13 / spur 48; clutch shoes RCP, springs 1.0 x 3; brake bias 50% / 50%
+ Engine Nova Engines JTP X3B, pipe 2182; fuel JTP Nitropro; plug Nova 5H; servos JTP CT3
+ Chassis brace rear-long. Wheelbase shims 1mm rear / 4mm front. Tires HotRace Bangkok, Medium, HotRace insert and wheel
+ Body LFR Beretta V2; wing JTP Sprint, wing mount 0mm; 15g front weight
+ Notes: JTP Ti turnbuckle/screw kit; JTP std engine mount (short); RC Project clutch; wide pivot arm TKR9184W; JTP short towers (107 (A) F / 122 (C) R), +4 end front / +2 end rear
+3 Jared Tebo | IFMAR Worlds, Thornhill | 2026 (JTP-branded Tekno form)
+ Track: indoor and outdoor both marked; medium + large; traction medium + high; smooth; hard packed + blue groove; dry + wet
+ Ackermann washers 1 and 3; spindle TKR9141C (3KPI)(-1,-2); towers JTP Short
+ F: ride height 19mm; camber -2; caster block 21; toe -1; sway bar 2.2mm; shock length B shock +0 end; up travel limiters 1 o-ring; droop +2mm; oil 650; JTP; piston VRP JTP 6H 4/5 piston; spring Tekno LF 75 Orange cut; rebound blue washer; build honeycomb bladder
+ R: ride height 25mm; camber -2; sway bar 2.5mm; shock length D shock +0 end; up travel limiters 2 o-rings; droop -4mm; oil 600; JTP; piston VRP JTP 6H 4/5 piston; spring Tekno LF 75 Orange; rebound red washer; honeycomb bladder
+ Diff oil 20K / 30K / 6K. Bulkheads front TKR9416 (0mm), rear TKR9416B (-2mm). Clutch bell 13 / spur 48; RCP shoes, 1.00 x 3 springs; brake bias 50/50
+ Engine Nova Engines JTP X3B, pipe 2182; fuel JTP Worlds Blend Nitropro; plug Nova 5H; servos JTP CT3
+ Chassis brace rear-long. Wheelbase 1mm rear / 4mm front. Tires HotRace Tokyo, Clay, HotRace insert and wheel, notes TDK Gen 2
+ Body JC S15; wing JTP Sprint Lexan, mount 0mm; 15g front weight
+ Notes: JTP Ti turnbuckle/screw kit; JTP std engine mount (short); RC Project clutch and shock caps; wide pivot arm TKR9184W; JTP short towers (B) front shock +0 end, (D) rear shock +0 end; TKR9151B 43T ring gear; TKR9153B 13T pinion gear
+
+Tekno official filled sheets (teknorc.com/wp-content/uploads/setup_sheets/<dir>/), read 11/28/2026
+EB410.2 #A "2022_03_01 - EB410.2 - Tyler Hooks - Black Carpet.jpg"
+ Tyler Hooks | March 2022 | NCTS Opener | indoor, large, HIGH traction, smooth, type ASTRO marked (title says black carpet), dry
+ bumpsteer washers 1; ackermann washers 4; steering stop 0
+ F: RH 11; camber -2; caster 15; sway bar 1.9; droop 77mm; oil 550 JTP; piston 2x1.7; spring Orange (notes: Schumacher Orange front); rebound 0; emulsion
+ R: RH 11; camber -2; sway bar 1.9; droop 86.5mm; oil 550 JTP; piston 2x2.0; spring Black (Schumacher Black rear); rebound 0; emulsion
+ Diff 15k / 500k / 15k. Pinion 24 / spur 81. Tekin Gen4 SpecR 13.5, Tekin RSPro BE. Brace rear-long
+ Tires JC Fuzz Bites, Double Pink, JC Open Cell Medium, JC Mono AE offset wheel. Body JC F2 LW, wing JC 6.5 in
+ Notes: Schumacher lower spring cups; EB410 C block; carbon towers; carbon top plates; 3mm diff risers below front and rear diff; aluminum Ackerman plate; battery taped in; +3mm front hex, +2mm rear hex; TKR6553X spindles; C-plates
+EB410.2 #B "2021_12_27 - EB410.2 - Jared Wiggins - Medium Grip Clay.jpg"
+ Jared Wiggins | December 2021 (date box cut off as "December 202"; file dated 2021_12_27) | Event box: "Medium grip Treaded Tires" | indoor, medium, MEDIUM traction, smooth, CLAY
+ bumpsteer washers 1; ackermann 4; steering stop X
+ F: RH 16; camber -2; caster 15; sway bar 1.5; droop 77; oil 600 JTP; piston 6-1.3; spring Red; rebound 0; emulsion; stroke 21
+ R: RH 17; camber 2.5 (no sign); anti-squat 3; toe 2; sway bar 1.8; droop 88.5; oil 550 JTP; piston 6-1.3; spring Pink; rebound 0; emulsion; stroke 28.5
+ Diff 15 / 30 / 10. Pinion 26 / spur 81. Tekin Gen 4 13.5 Spec R, Tekin RSX Pro, MKS599 SL. Brace rear-long
+ Tires AKA Scribble, Clay, std insert, AKA Losi front wheel; tire note: Yellow Liquid Wrench. Body Tekno LW, wing Tekno LW
+ Notes: plated front spindles TKR6553X; C plate (3 lines) TKR6669C; 2mm plastic spacer under spindle plate; 2mm risers under front and rear bulkheads; 2mm washers on rear shock standoffs; Exotek 7.5 wide front hexes; carbon front top plate; carbon center diff top plate; carbon towers (rear cut for camber plate)
+EB410.2 #C "2021_10_29 - EB410.2 - Tyler Hooks - JC Nationals.jpg"
+ Tyler Hooks | October 2021 | JC Nationals | indoor, medium, HIGH traction, smooth, CLAY, dry
+ bumpsteer washers .5; ackermann 2; steering stop 0
+ F: RH 14mm; camber -1; caster 18; sway bar 1.6; droop 77mm; oil 600 JTP; piston 6x1.3; spring Red; rebound 0; emulsion; stroke 21mm
+ R: RH 14; camber -1; sway bar 1.9mm; droop 86.5mm; oil 550 JTP; piston 6x1.4; spring Pink; rebound 0; emulsion; stroke box printed 87mm
+ Diff 15 / 80 / 10. Pinion 24 / spur 81. Tekin 13.5 SpecR Gen4, Tekin RS Pro Black Edition. Brace rear-long
+ Tires JC Smoothies, Silver, insert hard front / soft rear, Mono wheel. Body stock LW, wing stock LW
+ Notes: carbon front and rear towers; titanium turnbuckles; carbon center top plate; carbon steering top plate; aluminum steering rack; aluminum axles; TKR6553X spindles; C-plates for spindles (2mm insert underneath plate); carbon battery holder; aluminum shock caps; +3mm front and rear hexes; 2mm risers under front/rear gearboxes
+EB410.2 #D "2019_11_19 - EB410.2 - Tyler Hooks - Thornhill Turf.jpg"
+ Tyler Hooks | date box "11/24" (Tekno's file is dated 2019_11_19) | RC Pro Thornhill | indoor, medium, HIGH traction, smooth, ASTRO, dry
+ bumpsteer washers 1; ackermann 4; steering stop 0 (notes: no steering stop screws)
+ F: RH 16; camber 2.5 (no sign); toe 1; sway bar 1.6; droop "stroke"; oil 600 JTP; piston 8x1.2; spring red; rebound 0; emulsion; stroke 23mm
+ R: RH 16; camber 2.5 (no sign); sway bar 1.8; droop "stroke"; oil 600 JTP; piston 8x1.3; spring red; rebound 0; emulsion; stroke 30
+ Diff 15 / 60 / 12.5. Pinion 24 / spur 81. Tekin SpecR 13.5, Tekin RS Pro BE. Brace rear-long
+ Tires Schumacher (mini Dart and We... cut off), Yellow, Cragg insert, AE wheel; note: AE offset so +1 hexes. Body PL, wing stock
+ Notes: HRC EB410 caster blocks; ball stud washers in mm; 1 o-ring uptravel in the rear; stock towers; carbon center brace for fan; no steering stop screws
+EB410.2 #E "2019_11_11 - EB410.2 - Jared Wiggins - Base Setup.jpg"
+ Jared Wiggins | "November 201" (cut off; file dated 2019_11_11) | Event: Baseline | indoor, medium; traction, surface, type and condition not marked
+ bumpsteer washers .5; ackermann 2; steering stop 0 (notes: steering stop screw only, no washers)
+ F: RH 19; camber -2; sway bar 1.5; droop "Stroke"; oil 600 JTP; piston 8-1.2; spring Red; rebound 0; emulsion; stroke 23
+ R: RH 20; camber -2; sway bar 1.8; droop "stroke"; oil 500 JTP; piston 8-1.3; spring Pink; rebound 0; emulsion; stroke 30.5
+ Diff 15 / 40 / 10. Pinion 19 / spur 81. 6.5 Tekin Gen3, Tekin RSX Pro. Brace rear-long
+ Tires Proline Electron / Positron, MC, PL insert, PL AE offset wheel; note Liquid Wrench. Body Tekno LW, wing Tekno LW
+ Notes: 1 o-ring rear uptravel limiter; steering stop screw only, no washers; ballstud washers in mm; short servo mount
+ET410.2 "2022_02_19 - ET410.2 - Kyle Quast - Toy Box.jpg" (low resolution image, 612x792)
+ Kyle Quast | 2-19-2022 | Toy Box | indoor, small, HIGH traction, smooth, CLAY; condition not marked
+ steering: stop washers x, spacers 1, arm washers 4, arm D, ackermann washers 4
+ F: RH 21; camber -1; toe -2; sway bar 1.2; droop 83mm; oil 450 JTP; piston 5x1.2; spring Green; emulsion
+ R: RH 23; camber -2; sway bar 1.5; droop 99; oil 350 JTP; piston 5x1.1; spring Green; emulsion
+ Diff 15 / 30 / 12.5. Pinion 16 / spur 53. Hobbywing 5.5T, XR10 Pro G2. Brace rear-long
+ Tires AKA Crosslinks, Clay, Red insert, JConcepts wheel. Body Leadfinger Bruggy Body, wing Tekno
+ Notes: carbon fiber tower position: front 3rd hole down, rear 2nd hole from top; Exotek rear hub, ball stud in furthest outside hole toward rear of hub; Lunsford X-Duty turnbuckles
+SCT410SL #A "2023_04_29 - SCT410SL - John Bernard - North Georgia Shootout - Outdoor Med Bite Bumpy Dry.jpg" (595x841)
+ John Bernard Jr. | April 2023 | North Georgia Shootout | sheet marks INDOOR (Tekno's file name says outdoor), large, MEDIUM traction, bumpy, hard packed, dry
+ steering: stop washers 0, screw Y; arm B with shims 0 above / 2 below; ball stud 6218 with 0 washers; ackermann 6207 with 2 washers
+ F: RH 24; camber -1; caster 18; sweep 0; kick up 10; toe +1; sway bar 1.5; droop 86; oil 350 (brand PT); piston stock; spring Green; rebound 0%; emulsion
+ R: RH 25; camber -1; anti-squat 2; toe -4.5; sway bar 1.3; droop 99.5; oil 325 (PT); piston stock; spring Green; rebound 0%; emulsion
+ Diff 30 / 7 / 6. Pinion 19 / spur 53. HW 4300KV (3652), HW SCT Pro, Gens Ace 8500 LiHV. Brace rear-long
+ Tires Pro-Line Hole Shot, M4, stock insert, Tekno wheel. Body Pro-Line Flotek
+ Notes: added TKR9078 (30g), TKR9077 (15g) to rear in front of C block; flipped F/R diffs, reversed motor; at 60 temps changed to 325/300
+ wheelbase shims: rear hub 2 rear / 0 front; front 0 rear / 2 front; roll center hole 1
+SCT410SL #B "2023_02_14 - SCT410SL - Wiggins - Base Setup.jpg"
+ Jared Wiggins | Jan 2023 | 1/8 Track Baseline | indoor, medium, LOW traction, bumpy, loose/loamy, wet
+ steering: stop washers 0, screw X; arm B, shims 0 / 2; ball stud 6218 with 0 washers; ackermann 6207 with 2 washers
+ F: RH 24; camber -2; caster 18; sweep 0; kick up 10; toe 2 out; sway bar 1.5; droop 86mm; oil 350 JTP; piston Kit; spring Pink; rebound 0; emulsion
+ R: RH 25; camber -1; anti-squat 2; toe 3.5; sway bar 1.7; droop 101; oil 350 JTP; piston Kit; spring Green; rebound 0; emulsion
+ Diff 30 / 30 / 20. Pinion 17 / spur 53. Tekin Pro4 4600, Tekin Rx4, Tekin 8400. Brace rear-long
+ Tires JConcepts Sprinter, Green, Std insert, Tekno wheel
+ Notes: 400/400 oils for warm temps; lower ride height for higher grip
+SCT410SL #C "2023_02_14 - SCT410SL - Eric Fletcher - SmacTrac Glued.jpg"
+ Eric Fletcher | date blank (Tekno's file dated 2023_02_14) | SmacTrack | indoor, small, HIGH traction, smooth, CLAY, dry
+ steering: stop washers 0, screw 1; arm A, shim 0; ball stud 6218 with 0 washers; ackermann 6207 with 2 washers
+ F: RH 18; camber -1; toe +1; sway bar 1.9; droop 85mm; oil 450; piston 5x1.1; spring Yellow; rebound 0%; emulsion
+ R: RH 19; camber -2; sway bar 1.7; droop 100; oil 450; piston 5x1.2; spring Orange; rebound 0; emulsion
+ Diff 20 / 30 / 20. Pinion 18 / spur 53. Tekin Pro2 5100kv, RX8 Gen3, Tekin 6200 2s Shorty (slid back). Brace rear-long
+ Tires Slicks, Clay
+ Notes: carbon parts = TKR7282C, 6598C, 6635C, 7281C; aluminum = TKR6560A, 6712A, 6634A; this is for the "glued" surface at Smac
