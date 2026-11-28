@@ -840,12 +840,14 @@
     var rank = function (t) { return /\bblank\b/i.test(t) ? 2 : /\b(factory|baseline|kit setup|stock)\b/i.test(t) ? 0 : 1; };
     var sheets = (kit.sheets || []).map(function (sh, i) {
       var t = String(sh.title || '').replace(/^\s*click (here )?(for|to (open|view|download))\s+(the\s+)?/i, '').replace(/\s+/g, ' ').trim();
-      var hit = sheetFor(sh, picks);
-      return { t: t ? t.charAt(0).toUpperCase() + t.slice(1) : 'Setup sheet', url: sh.url, r: hit ? -hit : rank(sh.title || ''), i: i };
+      // pi: which of the setups just given this sheet belongs to, so the first one named in the answer gets the first button.
+      var hit = sheetFor(sh, picks), pi = 99;
+      (picks || []).forEach(function (x, n) { if (pi === 99 && hit && sheetFor(sh, [x]) === hit) pi = n; });
+      return { t: t ? t.charAt(0).toUpperCase() + t.slice(1) : 'Setup sheet', url: sh.url, r: hit ? -hit : rank(sh.title || ''), i: i, pi: pi };
     });
     // When the answer gave a driver's setup, that driver's sheet comes first; an exact month match beats a name-only match.
     if (sheets.some(function (x) { return x.r === -2; })) sheets.forEach(function (x) { if (x.r === -1) x.r = 1; });
-    sheets.sort(function (a, b) { return a.r - b.r || a.i - b.i; });
+    sheets.sort(function (a, b) { return a.r - b.r || a.pi - b.pi || a.i - b.i; });
     sheets.slice(0, 3).forEach(function (sh) { rows.push([sh.t + (/\.(?:jpe?g|png)(?:$|[?#])/i.test(sh.url) ? ' (image)' : ' (PDF)'), sh.url]); });
     if (kit.url && (kit.sheets || []).length > 3) rows.push(['All setup sheets for this kit', kit.url]);
     if (!rows.length) return '';
