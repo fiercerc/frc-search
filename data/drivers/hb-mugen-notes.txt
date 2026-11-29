@@ -1,0 +1,49 @@
+HB Racing and Mugen driver sheets supplied by Pete 11/29/2026 (5 images, 1 PDF) plus 2 blank Mugen forms.
+
+MUGEN (both from setupcentralrc.com, per the address bar in Pete's screenshots)
+1 MBX8 ECO form (Ver 1801E) | Ryan Maifield | Feb. 2021 | Thunder Alley Raceway - DNC | size Med; traction Med and Low marked; surface Bumpy
+ F: rebound stop 104.5mm; ride height 25mm; toe 1 out; anti roll bar 2.2; kingpin ball spacers 1mm/1mm; upper arm spacer 2mm; lower arm spacer 1mm; lower arm plate E2155 CFRP 1.2mm; CVD E0220; E0241 2mm
+ F shocks: piston MIP 6 hole; oil 550; spring "clear valve / 9.25 spring"; pivot ball front; damper stay E2562 aluminum
+ R: rebound stop 114.5mm; ride height 26mm; camber -2; anti roll bar 2.4; lower arm spacer 1mm; upright spacer 1mm; lower arm plate E2157 CFRP 1.2mm
+ R shocks: piston MIP 6 hole; oil 400; spring 10.5; pivot ball front; damper stay E2563 aluminum
+ Diff: front 44/13T 10k; rear 44/13T 7k; center 46T 7k. Pinion 15T. Motor Hobbywing 2100, ESC Hobbywing XR8 Pro, battery Pro-tek 6000 shorty
+ Front upper plate E2148D; servo saver arm E2310 aluminum; center shaft E2228/E2229; tension rod front E2107B short, rear E2148C; ballast 20 g
+ Tires JConcepts Reflex F/R, Green, std inserts, JConcepts wheels. Body JC Silencer, wing JC F2I
+ Comments: E2428 +15mm wing mount, E2168 front upright arms. Universal driveshafts f/r. Emulsion caps.
+2 MBX8 nitro form (Ver 1801E) | Ryan Maifield | Feb. 2021 | Thunder Alley Raceway - DNC | size Med; traction Low (Med may also be marked); surface Bumpy
+ F: rebound stop 104.5; ride height 25mm; toe printed 28.3mm; anti roll bar 2.2; kingpin spacers 1mm/1mm; upper arm spacer 2mm; lower arm spacer 1mm; lower arm plate E2155 CFRP 1.2mm
+ F shocks: piston see notes (MIP 6 hole, clear flap); oil 550 FP; spring Mugen 9.25; damper stay E2562 aluminum
+ R: rebound stop 114; ride height 26mm; camber printed 20mm; anti roll bar AE 2.4; lower arm spacer 1mm; upright spacer 1mm
+ R shocks: piston notes (MIP 6 hole, blue flap); oil 400; spring Mugen 10.5; damper stay E2563 aluminum
+ Diff: front 42/12T 10000; rear 42/12T 7000; center 46T 10000. Clutch bell 13T
+ Engine MX, plug P3, reducer 7.0, muffler Flashpoint, fuel MX, engine mount Other. Weight 20 g
+ Tires JConcepts Reflex F/R, Green, JC inserts glued to wheel, JConcepts wheels. Body JConcepts S15, wing JC F2I
+ Comments: Protek clutch, 2 carbon, 2 aluminum, .95 spring on carbon, 1.0 on aluminum. MIP 6 hole shock pistons, clear flap front, blue flap rear. Plus 15 wing mount, center dog bones. Universals front and rear. Emulsion shocks.
+Blank forms (PDF, editable, credit line "Arn0 - PetitRC"): MBX8R 1/8 Nitro Ver. 2110N; MBX8TR Ver. 2301N.
+
+HB RACING
+3 D819RS form | Ryan Pavidis | 1-2022 | Track "Socal base" | medium-low grip, bumpy, loamy, tight, wet | 60F
+ F: ride height 25mm; camber -1; toe 1; sway bar 2.2mm; droop +1mm; oil 45wt; piston 5x1.5; emulsion; spring Yellow; caster 20; B-mount 3; type 4
+ R: ride height 27mm; camber -2; toe 2.75; sway bar 2.5mm; droop -4mm; oil 40wt; piston 5x1.6; emulsion; spring Blue; camber plate 5; C-mount Std; D-mount 2.75; hub toe 0 wide; wing stay high
+ Engine OS B2104; spur 48 kit; bell 13 AE; shoes 2 alu + 2 carbon hard; springs 2x1.00 + 2x.95; plug P3; fuel Flashpoint 30
+ Tires Hotrace, compound box "Bangkok", insert box "Super soft". Diff XTR 7 / 6 / 4. Arm caps carbon F/R; chassis "Sshort Kit RS"
+ Notes: R thick steering plates, +2 front tower 1army
+4 D8T Evo3 form | Jared Tebo | June 2023 | Silver Dollar, Amain | ROAR Nationals | smooth, high grip, blue groove | 90-100
+ F: ride height 35mm; camber -2; toe -1; sway bar 2.4mm; droop 111mm; shock length 111mm; oil 650; piston 1.2x8; bladder Tekno; spring Tekno Green; notes JTP oil, full rebound, 20 degree caster; tower STD; B-mount 4 dot
+ R: ride height 39mm; camber -2; toe 2.5; sway bar 2.6mm; droop 133mm; shock length 133mm; oil 650; piston 1.3x8; bladder Tekno; spring Tekno Yellow; notes JTP oil, full rebound, 1Army 2.5 D block; tower STD; camber plate 5 dot; C-mount STD; D-mount 2.5; wing stay high
+ Engine Ultimate MTS; exhaust Ultimate 2141; spur 50; bell 13; shoes Mayako Alu; springs 1.0; plug P3; fuel JTP/NitroPro 28%
+ Tires HotRace Bangkok, Medium, HotRace inserts and wheels. Diff JTP 30K / 30K / 15K. Body JC F2, wing Mayako 2.0. Arm caps carbon
+ Notes: 4mm chassis / carbon radio tray stiffener
+5 D2 Evo form | Erik Everett | 7/6/24 | SO Raceway | Club | bumpy, medium to high bite | indoor 75 degrees
+ F: ride height 17; camber -1; toe out 1; droop full; stroke 22.5; oil 37.5wt; piston 2x1.6 with 1x1.0; emulsion; spring AE Blue; tower stock; arm mount 27.5 + insert 0 = 27.5 caster
+  notes: AE 21mm shafts, AE short eyelet, AE 5mm spring perch, AE plastic caps, JC Fin shock standoffs B7
+ R: ride height 17; camber -1.5; droop full; stroke 31; oil 35wt; piston 2x1.7 with 1x1.0; emulsion; spring AE Gray; tower stock; low wing; CVD; C and D mount kit
+  notes: AE 29mm shaft, AE long eyelet, 2mm uptravel limiters, AE 0mm spring (cut off)
+ Motor Team Exalt; spur 72; pinion 32; battery Team Exalt 5700; ESC HW G2 Pro XR10; diff AE ball; diff height 3rd of 4 from lowest; battery position 4; slipper 1/2 in. lift; type 5
+ Tires JC Smoothies F/R, Silver, Gray inserts, JC Mono AE wheels. Body JC P2; rear wing JC 7in turf/carpet; front wing JC Aero low mount
+ Notes: HB 69.5mm dogbone, AE B6 front wing mount, JC Fin turnbuckles 3.5 B7
+6 D4 Evo3 form (PDF, "PAGE 26") | Mason Fuller | 10/26/23 | Hobbytown Hobbyplex | Practice | damp, smooth, low dust | 60
+ F: oil 40; piston 1.6x2; emulsion; spring 75; ride height 16; droop 24; camber -1; sway bar 1.8; caster 12.5 stock; DCJ stock; arm mounts #7 / #3
+ R: oil 35; piston 1.7x2; emulsion; spring 45; ride height 18; droop 28; camber -1; sway bar 1.8; universal stock; arm mounts #3 / #2; rear/front .5mm, rear/rear 2mm
+ Motor Exalt; spur 72; pinion 21; gear ratio 11.34; ESC Hobbywing; arm caps plastic; battery position 2
+ Tires Smoothie 2 Silver F/R. Diff XTR 12k / 200k / 7k

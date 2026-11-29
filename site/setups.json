@@ -1551,7 +1551,7 @@
   }
  },
  "drivers": {
-  "about": "Team driver setup sheets from the kit pages, read 11/27/2026. Each is one driver's setup for one track and day. Always give the driver, event, track, date and surface with it. The Euro RC8B4.2 nitro kit shares the RC8B4.2 nitro sheets. The B7.1D kit page carries two of the B7.1 sheets (Chad Due and Brent Thielke); they are combined B7.1 / B7.1D forms. Tekno sheets (added 11/28/2026) come from Tekno's own setup forms filled in by team drivers; each entry's source line says where it came from and whether a button exists for it.",
+  "about": "Team driver setup sheets from the kit pages, read 11/27/2026. Each is one driver's setup for one track and day. Always give the driver, event, track, date and surface with it. The Euro RC8B4.2 nitro kit shares the RC8B4.2 nitro sheets. The B7.1D kit page carries two of the B7.1 sheets (Chad Due and Brent Thielke); they are combined B7.1 / B7.1D forms. Tekno sheets (added 11/28/2026) come from Tekno's own setup forms filled in by team drivers; each entry's source line says where it came from and whether a button exists for it. HB Racing and Mugen driver sheets were supplied by Pete on 11/29/2026. Some are written on the form for an earlier car (their caution line says which): always pass that caution on.",
   "ASC90046": [
    {
     "driver": "Chad Due",
@@ -3382,6 +3382,301 @@
     "chassis_brace": "rear long",
     "notes": "His notes: carbon parts TKR7282C, TKR6598C, TKR6635C, TKR7281C; aluminum parts TKR6560A, TKR6712A, TKR6634A; this setup is for the glued surface at SmacTrac.",
     "source": "Tekno's own filled setup sheet, from Tekno's product page for this kit (teknorc.com), read 11/28/2026. It is on our kit page's Setup Sheets tab: add [[docs]] to show its button."
+   }
+  ],
+  "MUGE2028": [
+   {
+    "driver": "Ryan Maifield",
+    "event": "not named on the sheet",
+    "track": "Thunder Alley Raceway (DNC)",
+    "date": "2/2021",
+    "caution": "This sheet is written on Mugen's MBX8 ECO form, the car before the MBX8R ECO. Say so, and that part numbers and positions may differ on the MBX8R ECO.",
+    "conditions": "medium-size track, low to medium traction, bumpy",
+    "tires": "JConcepts Reflex front and rear, Green, standard inserts, JConcepts wheels",
+    "front": {
+     "ride_height": "25 mm",
+     "toe": "1 out",
+     "anti_roll_bar": "2.2",
+     "rebound_stop": "104.5 mm",
+     "shock_oil": "550",
+     "piston": "MIP 6 hole (clear valve)",
+     "spring": "9.25",
+     "shock_build": "emulsion caps",
+     "upper_arm_spacer": "2 mm",
+     "lower_arm_spacer": "1 mm",
+     "kingpin_ball_spacers": "1 mm upper and lower",
+     "lower_arm_plate": "E2155 CFRP 1.2 mm",
+     "damper_stay": "E2562 aluminum"
+    },
+    "rear": {
+     "ride_height": "26 mm",
+     "camber": "-2",
+     "anti_roll_bar": "2.4",
+     "rebound_stop": "114.5 mm",
+     "shock_oil": "400",
+     "piston": "MIP 6 hole",
+     "spring": "10.5",
+     "shock_build": "emulsion caps",
+     "lower_arm_spacer": "1 mm",
+     "upright_spacer": "1 mm",
+     "lower_arm_plate": "E2157 CFRP 1.2 mm",
+     "damper_stay": "E2563 aluminum"
+    },
+    "diff_oil": {
+     "front": "10k",
+     "center": "7k",
+     "rear": "7k",
+     "gears": "front and rear 44/13T, center 46T"
+    },
+    "gearing": "pinion 15T, 46T center spur, Hobbywing 2100 motor, Hobbywing XR8 Pro speed control",
+    "body_wing": "JConcepts Silencer body, JConcepts F2I wing",
+    "notes": "His comments: E2428 +15 mm wing mount, E2168 front upright arms, universal driveshafts front and rear, emulsion caps. Also marked: E2148D front upper plate, E2310 aluminum servo saver arm, short front tension rod (E2107B), 20 g ballast.",
+    "source": "Setup sheet supplied by Pete on 11/29/2026. It is not on our kit page yet, so there is no button for it: give the numbers in the answer."
+   }
+  ],
+  "MUGE2027": [
+   {
+    "driver": "Ryan Maifield",
+    "event": "not named on the sheet",
+    "track": "Thunder Alley Raceway (DNC)",
+    "date": "2/2021",
+    "caution": "This sheet is written on Mugen's MBX8 nitro form, the car before the MBX8R. Say so, and that part numbers and positions may differ on the MBX8R.",
+    "conditions": "medium-size track, low traction, bumpy",
+    "tires": "JConcepts Reflex front and rear, Green, JConcepts inserts glued to the wheel, JConcepts wheels",
+    "front": {
+     "ride_height": "25 mm",
+     "toe": "printed as 28.3 mm (a measurement, not degrees)",
+     "anti_roll_bar": "2.2",
+     "rebound_stop": "104.5",
+     "shock_oil": "550",
+     "piston": "MIP 6 hole, clear flap",
+     "spring": "Mugen 9.25",
+     "shock_build": "emulsion",
+     "upper_arm_spacer": "2 mm",
+     "lower_arm_spacer": "1 mm",
+     "kingpin_ball_spacers": "1 mm upper and lower",
+     "lower_arm_plate": "E2155 CFRP 1.2 mm",
+     "damper_stay": "E2562 aluminum"
+    },
+    "rear": {
+     "ride_height": "26 mm",
+     "camber": "printed as 20 mm (a measurement, not degrees)",
+     "anti_roll_bar": "2.4 (Team Associated bar)",
+     "rebound_stop": "114",
+     "shock_oil": "400",
+     "piston": "MIP 6 hole, blue flap",
+     "spring": "Mugen 10.5",
+     "shock_build": "emulsion",
+     "lower_arm_spacer": "1 mm",
+     "upright_spacer": "1 mm",
+     "damper_stay": "E2563 aluminum"
+    },
+    "diff_oil": {
+     "front": "10,000",
+     "center": "10,000",
+     "rear": "7,000",
+     "gears": "front and rear 42/12T, center 46T"
+    },
+    "gearing": "clutch bell 13T, 46T center spur",
+    "clutch": "ProTek clutch: 2 carbon shoes on 0.95 springs and 2 aluminum shoes on 1.0 springs",
+    "engine": "MX engine, P3 plug, 7.0 reducer, Flashpoint muffler, MX fuel, non-standard engine mount",
+    "body_wing": "JConcepts S15 body, JConcepts F2I wing",
+    "notes": "His comments: +15 wing mount, center dog bones, universals front and rear. Also marked: short front tension rod (E2107B), 20 g weight.",
+    "source": "Setup sheet supplied by Pete on 11/29/2026. It is not on our kit page yet, so there is no button for it: give the numbers in the answer."
+   }
+  ],
+  "HBS204900": [
+   {
+    "driver": "Ryan Pavidis",
+    "event": "base setup (not one race)",
+    "track": "SoCal base",
+    "date": "1/2022",
+    "caution": "This sheet is written on HB's D819RS form, an earlier car than the D8 RS. Say so, and that positions and parts may differ on the D8 RS.",
+    "conditions": "medium-low grip, bumpy, loamy, tight, wet, 60 F",
+    "tires": "HotRace Bangkok (the sheet's insert box reads Super soft)",
+    "front": {
+     "ride_height": "25 mm",
+     "camber": "-1 deg",
+     "toe": "1 deg",
+     "sway_bar": "2.2 mm",
+     "droop": "+1 mm",
+     "shock_oil": "45 wt",
+     "piston": "5 x 1.5 mm",
+     "bladder": "emulsion",
+     "spring": "Yellow",
+     "caster": "20 deg",
+     "arm_caps": "carbon"
+    },
+    "rear": {
+     "ride_height": "27 mm",
+     "camber": "-2 deg",
+     "toe": "2.75 deg",
+     "sway_bar": "2.5 mm",
+     "droop": "-4 mm",
+     "shock_oil": "40 wt",
+     "piston": "5 x 1.6 mm",
+     "bladder": "emulsion",
+     "spring": "Blue",
+     "arm_caps": "carbon",
+     "wing_stay": "High"
+    },
+    "diff_oil": {
+     "front": "7k",
+     "center": "6k",
+     "rear": "4k",
+     "note": "the sheet prints these as 7 / 6 / 4 (thousands), XTR oil"
+    },
+    "gearing": "spur 48 (kit), clutch bell 13",
+    "clutch": "2 aluminum shoes + 2 hard carbon shoes; springs 2 x 1.00 and 2 x 0.95",
+    "engine": "O.S. B2104, P3 plug, Flashpoint 30% fuel",
+    "notes": "His notes: thick steering plates, +2 front tower (1Army), short chassis.",
+    "source": "Setup sheet supplied by Pete on 11/29/2026. It is not on our kit page yet, so there is no button for it: give the numbers in the answer."
+   }
+  ],
+  "HBS204575": [
+   {
+    "driver": "Jared Tebo",
+    "event": "ROAR Nationals",
+    "track": "Silver Dollar (AMain)",
+    "date": "6/2023",
+    "conditions": "smooth, high grip, blue groove, 90 to 100 F",
+    "tires": "HotRace Bangkok, Medium, HotRace inserts and wheels",
+    "front": {
+     "ride_height": "35 mm",
+     "camber": "-2 deg",
+     "toe": "-1 deg",
+     "sway_bar": "2.4 mm",
+     "droop": "111 mm (shock length 111 mm)",
+     "shock_oil": "650 (JTP oil)",
+     "piston": "8 x 1.2 mm",
+     "bladder": "Tekno",
+     "spring": "Tekno Green",
+     "rebound": "full",
+     "caster": "20 deg",
+     "shock_tower": "standard",
+     "arm_caps": "carbon"
+    },
+    "rear": {
+     "ride_height": "39 mm",
+     "camber": "-2 deg",
+     "toe": "2.5 deg (1Army 2.5 D block)",
+     "sway_bar": "2.6 mm",
+     "droop": "133 mm (shock length 133 mm)",
+     "shock_oil": "650 (JTP oil)",
+     "piston": "8 x 1.3 mm",
+     "bladder": "Tekno",
+     "spring": "Tekno Yellow",
+     "rebound": "full",
+     "shock_tower": "standard",
+     "arm_caps": "carbon",
+     "wing": "Mayako 2.0, wing stay High"
+    },
+    "diff_oil": {
+     "front": "30K",
+     "center": "30K",
+     "rear": "15K",
+     "note": "JTP oil"
+    },
+    "gearing": "spur 50, clutch bell 13",
+    "clutch": "Mayako aluminum shoes, 1.0 springs",
+    "engine": "Ultimate MTS, Ultimate 2141 exhaust, P3 plug, JTP/NitroPro 28% fuel",
+    "body_wing": "JConcepts F2 body, Mayako 2.0 wing",
+    "notes": "His notes: 4 mm chassis and a carbon radio tray stiffener.",
+    "source": "Setup sheet supplied by Pete on 11/29/2026. It is not on our kit page yet, so there is no button for it: give the numbers in the answer."
+   }
+  ],
+  "HBS204240": [
+   {
+    "driver": "Erik Everett",
+    "event": "club race",
+    "track": "SO Raceway",
+    "date": "7/6/2024",
+    "conditions": "indoor, bumpy, medium to high bite, 75 F",
+    "tires": "JConcepts Smoothies front and rear, Silver, Gray inserts, JConcepts Mono wheels (AE offset)",
+    "front": {
+     "ride_height": "17 mm",
+     "camber": "-1 deg",
+     "toe": "1 deg out",
+     "sway_bar": "none listed",
+     "droop": "full",
+     "stroke": "22.5 mm",
+     "shock_oil": "37.5 wt",
+     "piston": "2 x 1.6 with 1 x 1.0",
+     "bladder": "emulsion",
+     "spring": "AE Blue",
+     "caster": "27.5 deg total (27.5 arm mount, 0 insert)",
+     "shock_tower": "stock",
+     "arm_caps": "carbon",
+     "shock_parts": "AE 21 mm shafts, AE short eyelets, AE 5 mm spring perches, AE plastic caps, JConcepts Fin shock standoffs (B7)"
+    },
+    "rear": {
+     "ride_height": "17 mm",
+     "camber": "-1.5 deg",
+     "sway_bar": "none listed",
+     "droop": "full",
+     "stroke": "31 mm",
+     "shock_oil": "35 wt",
+     "piston": "2 x 1.7 with 1 x 1.0",
+     "bladder": "emulsion",
+     "spring": "AE Gray",
+     "shock_tower": "stock",
+     "arm_caps": "carbon",
+     "wing_mount": "Low wing",
+     "driveshafts": "CVD",
+     "shock_parts": "AE 29 mm shafts, AE long eyelets, 2 mm up-travel limiters (the rest of his note is cut off on the sheet)"
+    },
+    "diff": "AE ball diff, height third position up from the lowest of four",
+    "slipper": "set for about a 1/2 in. lift",
+    "gearing": "spur 72, pinion 32, Team Exalt motor",
+    "battery": "Team Exalt 5700, position 4",
+    "body_wing": "JConcepts P2 body, JConcepts 7 in turf/carpet rear wing, JConcepts Aero front wing on the low mount",
+    "notes": "His notes: HB 69.5 mm dogbone, AE B6 front wing mount, JConcepts Fin 3.5 turnbuckles (B7). He uses several Team Associated shock parts.",
+    "source": "Setup sheet supplied by Pete on 11/29/2026. It is not on our kit page yet, so there is no button for it: give the numbers in the answer."
+   }
+  ],
+  "HBS204820": [
+   {
+    "driver": "Mason Fuller",
+    "event": "practice",
+    "track": "HobbyTown HobbyPlex",
+    "date": "10/26/2023",
+    "conditions": "damp, smooth, low dust, 60 F",
+    "tires": "JConcepts Smoothie 2 front and rear, Silver",
+    "front": {
+     "ride_height": "16 mm",
+     "camber": "-1 deg",
+     "sway_bar": "1.8 mm",
+     "droop": "24 mm",
+     "shock_oil": "40",
+     "piston": "1.6 x 2",
+     "bladder": "emulsion",
+     "spring": "75",
+     "caster": "12.5 deg (stock)",
+     "driveshafts": "DCJ (stock)",
+     "arm_caps": "plastic"
+    },
+    "rear": {
+     "ride_height": "18 mm",
+     "camber": "-1 deg",
+     "toe": "3.5 deg (rear/front mount 0.5 mm, rear/rear mount 2.0 mm, from the sheet's table)",
+     "sway_bar": "1.8 mm",
+     "droop": "28 mm",
+     "shock_oil": "35",
+     "piston": "1.7 x 2",
+     "bladder": "emulsion",
+     "spring": "45",
+     "driveshafts": "Universal (stock)",
+     "arm_caps": "plastic"
+    },
+    "diff_oil": {
+     "front": "12k",
+     "center": "200k",
+     "rear": "7k",
+     "note": "XTR oil"
+    },
+    "gearing": "spur 72, pinion 21, final ratio 11.34, Exalt motor",
+    "battery": "Exalt, position 2",
+    "source": "Setup sheet supplied by Pete on 11/29/2026. It is not on our kit page yet, so there is no button for it: give the numbers in the answer."
    }
   ]
  },
