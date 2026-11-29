@@ -3431,7 +3431,7 @@
     "gearing": "pinion 15T, 46T center spur, Hobbywing 2100 motor, Hobbywing XR8 Pro speed control",
     "body_wing": "JConcepts Silencer body, JConcepts F2I wing",
     "notes": "His comments: E2428 +15 mm wing mount, E2168 front upright arms, universal driveshafts front and rear, emulsion caps. Also marked: E2148D front upper plate, E2310 aluminum servo saver arm, short front tension rod (E2107B), 20 g ballast.",
-    "source": "Setup sheet supplied by Pete on 11/29/2026. It is not on our kit page yet, so there is no button for it: give the numbers in the answer."
+    "source": "Setup sheet supplied by Pete on 11/29/2026. It is on our kit page's Setup Sheets tab: add [[docs]] to show its button."
    }
   ],
   "MUGE2027": [
@@ -3441,7 +3441,7 @@
     "track": "Thunder Alley Raceway (DNC)",
     "date": "2/2021",
     "caution": "This sheet is written on Mugen's MBX8 nitro form, the car before the MBX8R. Say so, and that part numbers and positions may differ on the MBX8R.",
-    "conditions": "medium-size track, low traction, bumpy",
+    "conditions": "medium-size track, low to medium traction, bumpy",
     "tires": "JConcepts Reflex front and rear, Green, JConcepts inserts glued to the wheel, JConcepts wheels",
     "front": {
      "ride_height": "25 mm",
@@ -3482,7 +3482,7 @@
     "engine": "MX engine, P3 plug, 7.0 reducer, Flashpoint muffler, MX fuel, non-standard engine mount",
     "body_wing": "JConcepts S15 body, JConcepts F2I wing",
     "notes": "His comments: +15 wing mount, center dog bones, universals front and rear. Also marked: short front tension rod (E2107B), 20 g weight.",
-    "source": "Setup sheet supplied by Pete on 11/29/2026. It is not on our kit page yet, so there is no button for it: give the numbers in the answer."
+    "source": "Setup sheet supplied by Pete on 11/29/2026. It is on our kit page's Setup Sheets tab: add [[docs]] to show its button."
    }
   ],
   "HBS204900": [
@@ -3530,7 +3530,7 @@
     "clutch": "2 aluminum shoes + 2 hard carbon shoes; springs 2 x 1.00 and 2 x 0.95",
     "engine": "O.S. B2104, P3 plug, Flashpoint 30% fuel",
     "notes": "His notes: thick steering plates, +2 front tower (1Army), short chassis.",
-    "source": "Setup sheet supplied by Pete on 11/29/2026. It is not on our kit page yet, so there is no button for it: give the numbers in the answer."
+    "source": "Setup sheet supplied by Pete on 11/29/2026. It is on our kit page's Setup Sheets tab: add [[docs]] to show its button."
    }
   ],
   "HBS204575": [
@@ -3582,7 +3582,7 @@
     "engine": "Ultimate MTS, Ultimate 2141 exhaust, P3 plug, JTP/NitroPro 28% fuel",
     "body_wing": "JConcepts F2 body, Mayako 2.0 wing",
     "notes": "His notes: 4 mm chassis and a carbon radio tray stiffener.",
-    "source": "Setup sheet supplied by Pete on 11/29/2026. It is not on our kit page yet, so there is no button for it: give the numbers in the answer."
+    "source": "Setup sheet supplied by Pete on 11/29/2026. It is on our kit page's Setup Sheets tab: add [[docs]] to show its button."
    }
   ],
   "HBS204240": [
@@ -3631,7 +3631,7 @@
     "battery": "Team Exalt 5700, position 4",
     "body_wing": "JConcepts P2 body, JConcepts 7 in turf/carpet rear wing, JConcepts Aero front wing on the low mount",
     "notes": "His notes: HB 69.5 mm dogbone, AE B6 front wing mount, JConcepts Fin 3.5 turnbuckles (B7). He uses several Team Associated shock parts.",
-    "source": "Setup sheet supplied by Pete on 11/29/2026. It is not on our kit page yet, so there is no button for it: give the numbers in the answer."
+    "source": "Setup sheet supplied by Pete on 11/29/2026. It is on our kit page's Setup Sheets tab: add [[docs]] to show its button."
    }
   ],
   "HBS204820": [
@@ -3676,7 +3676,7 @@
     },
     "gearing": "spur 72, pinion 21, final ratio 11.34, Exalt motor",
     "battery": "Exalt, position 2",
-    "source": "Setup sheet supplied by Pete on 11/29/2026. It is not on our kit page yet, so there is no button for it: give the numbers in the answer."
+    "source": "Setup sheet supplied by Pete on 11/29/2026. It is on our kit page's Setup Sheets tab: add [[docs]] to show its button."
    }
   ]
  },
