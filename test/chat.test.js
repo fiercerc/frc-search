@@ -416,6 +416,11 @@ ok(C.fmt('a <b>x</b> **bold** {phone}').indexOf('<b>x') < 0 && /<strong>bold<\/s
   r = of({ kind: 'diff', from: '150000' });
   ok(r.nothing_in_range && r.oils.some((o) => o.versus_asked === 'thinner than asked') && r.oils.some((o) => o.versus_asked === 'thicker than asked'), 'oil_finder: nothing in range gives the closest thinner and thicker oils');
   ok(of({ kind: 'shock', from: 'heavy' }).error && of({ kind: 'shock', from: '100wt' }).error, 'oil_finder: no number, or a WT past the chart, is an error and not a guess');
+  ok(info('PTOSHOCKOIL400CST').size === '4 oz (118 ml)' && info('PTODIFFOIL7K').size === '2 oz (59 ml)' && info('FP0400').size === '75 ml (2.5 oz)' && info('FP07000').size === '75 ml (2.5 oz)' && info('MUGB0316B').size === '50 ml (1.7 oz)' && info('MUGB0317C').size === '50 ml (1.7 oz)', 'oils: bottle sizes (PT shock 4 oz, PT diff 2 oz, Flash Point 75 ml, Mugen 50 ml)');
+  ok(info('XTR325').size === '200 ml (6.8 oz)' && info('XTR3K').size === '100 ml (3.4 oz)', 'oils: XTR sizes come from the product name (200 ml shock, 100 ml diff)');
+  r = of({ kind: 'shock', from: '400cst' });
+  const pt4 = r.oils.find((o) => o.sku === 'PTOSHOCKOIL400CST'), fp4 = r.oils.find((o) => o.sku === 'FP0400');
+  ok(pt4.size === '4 oz (118 ml)' && pt4.per_oz === '$' + (pt4.price / (118 / 29.57)).toFixed(2) + ' per oz' && fp4.size === '75 ml (2.5 oz)' && /bottle size/.test(r.how_to_answer), 'oil_finder: every oil carries its bottle size and price per ounce');
   const sp = C.runTool('search_parts', { query: 'shock oil' }, E, null);
   ok(sp.oil_note && /cSt$/.test(sp.results[0].rating) && /^PT/.test(sp.results[0].name) && sp.results.every((x) => x.in_stock), 'search: an oil search lists in-stock oils in the store order, each with its rating');
   ok(!C.runTool('search_parts', { query: 'tkr6252' }, E, null).oil_note, 'search: other searches are left alone');
