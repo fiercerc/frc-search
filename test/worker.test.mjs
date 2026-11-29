@@ -1,5 +1,6 @@
 // Checks for the chat brain Worker: who may call it, what it will pass on, and the limits. Run: node test/worker.test.mjs
 import worker from '../worker/chat-worker.js';
+import { fakeD1 } from './fake-d1.mjs';
 
 let n = 0, fails = 0;
 const ok = (c, m) => { n++; if (!c) { fails++; console.error('FAIL: ' + m); } };
@@ -72,9 +73,10 @@ const KV = { put: async (k, v) => { puts.push([k, JSON.parse(v)]); }, get: async
 r = await fb({ value: 'down', reason: 'wrong_part', kind: 'ai', q: 'arms for mt48', a: 'x'.repeat(2000), page: '/p.html' }, { KV });
 ok(r.status === 200 && calls.length === before, 'feedback is saved without calling the AI (and without needing the API key)');
 ok(puts.length === 1 && puts[0][1].value === 'down' && puts[0][1].reason === 'wrong_part' && puts[0][1].a.length === 700 && !('ip' in puts[0][1]), 'feedback row: rating, reason, clipped text, no IP address kept');
-const DB = { prepare: (q) => ({ run: async () => { sql.push(q); }, bind: (...v) => ({ run: async () => { sql.push([q, v]); } }) }) };
+const DB = fakeD1();
 r = await fb({ value: 'up', reason: 'made-up' }, { DB });
-ok(r.status === 200 && sql.length === 2 && /INSERT INTO chat_feedback/.test(sql[1][0]) && sql[1][1][1] === 'up' && sql[1][1][2] === 'other', 'with a database bound, feedback goes to the chat_feedback table and unknown reasons are normalised');
+sql.push(...DB.rows('SELECT * FROM chat_feedback'));
+ok(r.status === 200 && sql.length === 1 && sql[0].value === 'up' && sql[0].reason === 'other' && sql[0].test === 0, 'with a database bound, feedback goes to the chat_feedback table and unknown reasons are normalised');
 ok((await fb({ value: 'maybe' })).status === 400, 'feedback must be up or down');
 ok((await fb({ value: 'up' }, {}, 'https://evil.example')).status === 403, 'feedback from other websites is refused');
 const fcodes = [];

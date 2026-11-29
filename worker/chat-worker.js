@@ -13,6 +13,8 @@
 //   DAILY_CALLS        (text)    optional safety cap on AI calls per day, all visitors together. Default: 2500
 //   PER_IP_HOURLY      (text)    optional cap per visitor per hour. Default: 60
 //   KV                 (KV namespace binding) optional. Makes the daily and hourly caps exact across Cloudflare's servers.
+//   STATS_KEY          (secret)  optional. Opens the private Chat Stats page at /stats (set by 3-add-stats-key.cmd). See chat-stats.js.
+import { logEvent, describeCall, handleStats, ensure, mask } from './chat-stats.js';
 
 const DEFAULT_ORIGINS = ['https://www.fiercercsolutions.com', 'https://fiercercsolutions.com'];
 const TOOLS_OK = ['search_parts', 'kit_parts', 'kit_docs', 'store_policy'];
@@ -176,14 +178,14 @@ function pickModel(env, messages) {
 // ({"t":"..."}), and rebuilds the whole message itself so the last line ({"done":{...}}) has the same shape as a normal reply.
 // Anything it does not recognise ends with {"retry":true}: the chat window then asks again the plain way, so a format
 // change at Anthropic can slow an answer down but cannot break it.
-function streamReply(up, model, fallback, origin) {
+function streamReply(up, model, fallback, origin, log, keep) {
   const enc = new TextEncoder(), dec = new TextDecoder();
   const { readable, writable } = new TransformStream();
   const w = writable.getWriter();
   const send = (o) => w.write(enc.encode('data: ' + JSON.stringify(o) + '\n\n'));
-  (async () => {
+  const job = (async () => {
     const blocks = [], json = {};
-    let stop = null, usage = null, bad = false, buf = '';
+    let stop = null, usage = null, bad = false, buf = '', result = { ok: false };
     const handle = (ev) => {
       if (!ev || typeof ev !== 'object') return;
       if (ev.type === 'content_block_start' && ev.content_block) { blocks[ev.index] = Object.assign({}, ev.content_block); if (ev.content_block.type === 'tool_use') { json[ev.index] = ''; blocks[ev.index].input = {}; } }
@@ -196,7 +198,7 @@ function streamReply(up, model, fallback, origin) {
         else bad = true;
       } else if (ev.type === 'content_block_stop' && blocks[ev.index] && blocks[ev.index].type === 'tool_use') {
         try { blocks[ev.index].input = json[ev.index] ? JSON.parse(json[ev.index]) : {}; } catch (e) { bad = true; }
-      } else if (ev.type === 'message_delta') { if (ev.delta && ev.delta.stop_reason) stop = ev.delta.stop_reason; if (ev.usage) usage = ev.usage; }
+      } else if (ev.type === 'message_delta') { if (ev.delta && ev.delta.stop_reason) stop = ev.delta.stop_reason; if (ev.usage) usage = Object.assign({}, usage, ev.usage); }
       else if (ev.type === 'message_start') { if (ev.message && ev.message.usage) usage = ev.message.usage; }
       else if (ev.type === 'error') bad = true;
     };
@@ -213,11 +215,14 @@ function streamReply(up, model, fallback, origin) {
         }
       }
       const content = blocks.filter(Boolean);
-      if (bad || !stop || !content.length) { console.log('anthropic_stream_unreadable ' + model); await send({ retry: true }); }
-      else await send({ done: { content, stop_reason: stop, usage, model, fallback: fallback || undefined } });
+      if (bad || !stop || !content.length) { console.log('anthropic_stream_unreadable ' + model); await send({ retry: true }); result = { ok: false }; }
+      else { await send({ done: { content, stop_reason: stop, usage, model, fallback: fallback || undefined } }); result = { ok: true, usage, stop }; }
     } catch (e) { try { await send({ retry: true }); } catch (x) { } }
     try { await w.close(); } catch (e) { }
+    // The chat window asks again the plain way after a retry, and that second try is the one that gets counted.
+    if (log) await log(result);
   })();
+  if (keep) keep(job);
   return new Response(readable, { status: 200, headers: Object.assign({ 'content-type': 'text/event-stream', 'cache-control': 'no-store' }, origin ? cors(origin) : {}) });
 }
 
@@ -250,13 +255,13 @@ async function saveFeedback(env, body, ip) {
   fbMem.set(k, n + 1);
   const row = {
     at: new Date().toISOString(), value: body.value === 'up' ? 'up' : 'down', reason: FB_REASONS.includes(body.reason) ? body.reason : 'other',
-    kind: clip(body.kind, 40), q: clip(body.q, 300), a: clip(body.a, 700), page: clip(body.page, 120)
+    kind: clip(body.kind, 40), q: mask(body.q, 300), a: mask(body.a, 700), page: clip(body.page, 120), test: body.test === true ? 1 : 0
   };
   console.log('chat_feedback ' + JSON.stringify(row));
   try {
     if (env.DB) {
-      await env.DB.prepare('CREATE TABLE IF NOT EXISTS chat_feedback (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT, value TEXT, reason TEXT, kind TEXT, q TEXT, a TEXT, page TEXT)').run();
-      await env.DB.prepare('INSERT INTO chat_feedback (at, value, reason, kind, q, a, page) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(row.at, row.value, row.reason, row.kind, row.q, row.a, row.page).run();
+      await ensure(env.DB);
+      await env.DB.prepare('INSERT INTO chat_feedback (at, value, reason, kind, q, a, page, test) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').bind(row.at, row.value, row.reason, row.kind, row.q, row.a, row.page, row.test).run();
     } else if (env.KV) {
       await env.KV.put('fb:' + row.at + ':' + Math.random().toString(36).slice(2, 8), JSON.stringify(row), { expirationTtl: 15552000 });
     }
@@ -265,7 +270,12 @@ async function saveFeedback(env, body, ip) {
 }
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
+    const path = new URL(req.url).pathname.replace(/\/+$/, '');
+    // The private Chat Stats page and its numbers (key needed). Handled before anything else: it has its own rules.
+    if (path.endsWith('/stats') || path.endsWith('/stats/data')) return handleStats(req, env, path);
+    // Log writes finish after the reply has gone out, so they never slow an answer down.
+    const later = (p) => { if (ctx && ctx.waitUntil) ctx.waitUntil(p); return p; };
     const origin = req.headers.get('Origin') || '';
     const allowed = (env.ALLOWED_ORIGINS ? env.ALLOWED_ORIGINS.split(',').map((s) => s.trim()) : DEFAULT_ORIGINS);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: allowed.includes(origin) ? cors(origin) : {} });
@@ -276,30 +286,35 @@ export default {
     if (text.length > 120000) return reply({ error: 'too large' }, 413, origin);
     let body;
     try { body = JSON.parse(text); } catch (e) { return reply({ error: 'bad request' }, 400, origin); }
-    if (new URL(req.url).pathname.replace(/\/+$/, '').endsWith('/feedback')) {
+    if (path.endsWith('/feedback')) {
       if (!body || (body.value !== 'up' && body.value !== 'down')) return reply({ error: 'bad feedback' }, 400, origin);
       const saved = await saveFeedback(env, body, req.headers.get('CF-Connecting-IP') || 'unknown');
       return reply({ ok: saved }, saved ? 200 : 429, origin);
     }
-    if (new URL(req.url).pathname.replace(/\/+$/, '').endsWith('/order')) {
+    const test = !!(body && body.test === true);   // the owner's own browser: kept apart on the stats page
+    if (path.endsWith('/order')) {
       // Order lookup. The order number and email go straight to the order feed (a separate Worker with no public address).
-      // They are never sent to the AI and never written to a log here.
+      // They are never sent to the AI and never written to a log here. The stats log gets only "found" or "not found".
       if (!env.ORDERS) return reply({ error: 'not set up' }, 503, origin);
-      if (!orderAllowed(req.headers.get('CF-Connecting-IP') || 'unknown', env)) return reply({ error: 'busy' }, 429, origin);
+      const orderLog = (note) => later(logEvent(env, { type: 'order', note, test }));
+      if (!orderAllowed(req.headers.get('CF-Connecting-IP') || 'unknown', env)) { orderLog('busy'); return reply({ error: 'busy' }, 429, origin); }
       const order = clip(body && body.order, 24), email = clip(body && body.email, 120);
       try {
         const o = await env.ORDERS.fetch('https://orders.internal/lookup', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ order, email }) });
         const d = await o.json();
-        if (!o.ok) { console.log('order_lookup_error ' + o.status); return reply({ error: 'unavailable' }, 502, origin); }
+        if (!o.ok) { console.log('order_lookup_error ' + o.status); orderLog('unavailable'); return reply({ error: 'unavailable' }, 502, origin); }
+        orderLog(d && d.found ? 'found' : 'not_found');
         return reply(d && d.found ? d : { found: false }, 200, origin);
-      } catch (e) { return reply({ error: 'unavailable' }, 502, origin); }
+      } catch (e) { orderLog('unavailable'); return reply({ error: 'unavailable' }, 502, origin); }
     }
     if (!env.ANTHROPIC_API_KEY) return reply({ error: 'not configured' }, 503, origin);
     const messages = clean(body && body.messages);
     if (!messages) return reply({ error: 'bad messages' }, 400, origin);
     const model = pickModel(env, messages);
     const ip = req.headers.get('CF-Connecting-IP') || 'unknown';
-    if (!(await underLimits(env, ip))) return reply({ error: 'busy' }, 429, origin);
+    const info = describeCall(messages), t0 = Date.now();
+    if (!(await underLimits(env, ip))) { later(logEvent(env, { type: 'limit', model, note: 'busy', test })); return reply({ error: 'busy' }, 429, origin); }
+    const logCall = (usage, stop) => logEvent(env, { type: info.type, model, turn: info.turn, q: info.q, tools: info.tools, usage, stop, ms: Date.now() - t0, note: fallback ? 'settings_fallback' : '', test });
     // Everyday model: no thinking, so answers come back fast. Stronger model (setup and fitment): thinks first, at medium effort.
     // max_tokens covers thinking plus the reply, so the stronger model gets more room.
     const call = (extra, maxTokens) => fetch('https://api.anthropic.com/v1/messages', {
@@ -324,16 +339,18 @@ export default {
         fallback = true;
         r = await call({}, 3000);
       }
-    } catch (e) { return reply({ error: 'upstream' }, 502, origin); }
+    } catch (e) { later(logEvent(env, { type: 'error', model, note: 'could not reach the AI service', test })); return reply({ error: 'upstream' }, 502, origin); }
     if (!r.ok) {
       // Keep Anthropic's own error message (never the key) so a setup problem can be found from the Worker log or the reply.
       let detail = '';
       try { const e = await r.json(); detail = clip((e && e.error && (e.error.type + ': ' + e.error.message)) || '', 240); } catch (x) { }
       console.log('anthropic_error ' + r.status + ' ' + model + ' ' + detail);
+      later(logEvent(env, { type: 'error', model, note: r.status + ' ' + detail, test }));
       return reply({ error: 'upstream', status: r.status, detail }, 502, origin);
     }
-    if (wantStream && r.body && /event-stream/i.test(r.headers.get('content-type') || '')) return streamReply(r, model, fallback, origin);
+    if (wantStream && r.body && /event-stream/i.test(r.headers.get('content-type') || '')) return streamReply(r, model, fallback, origin, (res) => (res.ok ? logCall(res.usage, res.stop) : logEvent(env, { type: 'error', model, note: 'answer stream unreadable (the chat asked again)', test })), later);
     const d = await r.json();
+    later(logCall(d.usage, d.stop_reason));
     return reply({ content: d.content || [], stop_reason: d.stop_reason, usage: d.usage, model, fallback: fallback || undefined }, 200, origin);
   }
 };

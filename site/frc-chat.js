@@ -619,7 +619,7 @@
     if (form.getAttribute('data-busy')) return;
     form.setAttribute('data-busy', '1'); btn.disabled = true; out.innerHTML = '<p>Checking…</p>';
     var doneFn = function (html) { form.removeAttribute('data-busy'); btn.disabled = false; out.innerHTML = html; showEl(out); };
-    fetch(String(CFG.aiUrl).replace(/\/+$/, '') + '/order', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ order: order, email: email }), credentials: 'omit' })
+    fetch(String(CFG.aiUrl).replace(/\/+$/, '') + '/order', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ order: order, email: email, test: owner() || undefined }), credentials: 'omit' })
       .then(function (r) { return r.json().then(function (j) { return { status: r.status, j: j }; }); })
       .then(function (x) {
         track('chat_order_lookup', { result: x.status === 429 ? 'busy' : x.status !== 200 ? 'error' : x.j && x.j.found ? 'found' : 'not_found' });
@@ -647,10 +647,10 @@
   function sendFeedback(value, kind, reason) {
     track('chat_feedback', { value: value, kind: kind, reason: reason || undefined });
     var url = CFG.feedbackUrl || (CFG.aiUrl ? String(CFG.aiUrl).replace(/\/+$/, '') + '/feedback' : '');
-    if (!url || owner() || typeof fetch !== 'function') return;
+    if (!url || typeof fetch !== 'function') return;
     try {
       fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, credentials: 'omit', keepalive: true,
-        body: JSON.stringify({ value: value, kind: kind, reason: reason || '', q: redact(lastQ, 300), a: redact(lastA, 700), page: String(root.location && root.location.pathname || '').slice(0, 120) }) }).catch(function () { });
+        body: JSON.stringify({ value: value, kind: kind, reason: reason || '', q: redact(lastQ, 300), a: redact(lastA, 700), page: String(root.location && root.location.pathname || '').slice(0, 120), test: owner() || undefined }) }).catch(function () { });
     } catch (e) { }
   }
   function feedbackHtml(kind) {
@@ -1382,7 +1382,7 @@
   function aiPlain(convo) {
     var ctl = typeof AbortController === 'function' ? new AbortController() : null;
     var timer = ctl ? setTimeout(function () { ctl.abort(); }, 25000) : 0;
-    return fetch(CFG.aiUrl, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: convo }), signal: ctl ? ctl.signal : undefined, credentials: 'omit' })
+    return fetch(CFG.aiUrl, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: convo, test: owner() || undefined }), signal: ctl ? ctl.signal : undefined, credentials: 'omit' })
       .then(function (r) { clearTimeout(timer); return r.json().then(function (j) { if (!r.ok) { var e = new Error(j && j.error || 'http'); e.status = r.status; throw e; } return j; }); });
   }
   // Word-by-word: the Worker sends each piece of text as it is written, then the whole message. If the browser cannot read a
@@ -1392,7 +1392,7 @@
     if (streamOff || CFG.stream === false || !onText || typeof TextDecoder !== 'function' || typeof ReadableStream !== 'function') return aiPlain(convo);
     var ctl = typeof AbortController === 'function' ? new AbortController() : null;
     var timer = ctl ? setTimeout(function () { ctl.abort(); }, 40000) : 0;
-    return fetch(CFG.aiUrl, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: convo, stream: true }), signal: ctl ? ctl.signal : undefined, credentials: 'omit' })
+    return fetch(CFG.aiUrl, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: convo, stream: true, test: owner() || undefined }), signal: ctl ? ctl.signal : undefined, credentials: 'omit' })
       .then(function (r) {
         if (!/event-stream/i.test(r.headers.get('content-type') || '') || !r.body || !r.body.getReader) {
           clearTimeout(timer);
