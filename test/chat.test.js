@@ -384,5 +384,42 @@ ok(C.fmt('a <b>x</b> **bold** {phone}').indexOf('<b>x') < 0 && /<strong>bold<\/s
   ok(/tomorrow/.test(at('2026-11-05T23:30:00Z').text), 'Thursday evening: opens tomorrow');
   ok(/Mon/.test(at('2026-11-07T18:00:00Z').text), 'Saturday: opens Monday');
 }
+
+// Oils: one scale across brands, the store's brand order, and never a weight read off a part number.
+{
+  const of = (inp) => C.oilFinder(E, inp);
+  ok(C.wtToCst('associated', 30) === 350 && C.wtToCst('associated', 32.5) === 388 && C.wtToCst('associated', 35) === 425 && C.wtToCst('associated', 50) === 650, 'oils: Team Associated WT chart (30 = 350, 32.5 = 388, 35 = 425 cSt)');
+  ok(C.wtToCst('xtr', 32.5) === 375 && C.wtToCst('xtr', 35) === 400 && C.wtToCst('xtr', 55) === 700 && C.wtToCst('xtr', 52.5) === 675, 'oils: XTR WT chart is its own (35 = 400 cSt), and 52.5 is read between 50 and 55');
+  ok(C.cstToWt('associated', 350) === 30 && C.cstToWt('associated', 375) === 31.5 && C.wtToCst('associated', 100) === null, 'oils: cSt back to Team Associated WT, and nothing past the end of the chart');
+  const info = (sku) => C.oilInfo(E, data.items.find((it) => it.s === sku));
+  ok(info('XTR325').wt === 32.5 && info('XTR325').cst === 375 && /^32\.5 WT/.test(info('XTR325').rating), 'oils: XTR325 is 32.5 WT (about 375 cSt), not 25');
+  ok(info('XTR525').wt === 52.5 && info('XTR55').wt === 55 && info('XTR55').cst === 700, 'oils: XTR525 is 52.5 WT and XTR55 is 55 WT');
+  ok(info('PTOSHOCKOIL350CST').cst === 350 && info('FP0350').cst === 350 && info('FP0350').rating === '350 CPS' && info('MUGB0315B').cst === 350 && info('MUGB0315B').rating === '#350', 'oils: PT cSt, Flash Point CPS and Mugen # all read as the same 350');
+  ok(info('PTODIFFOIL2.5K').cst === 2500 && info('FP01000000').cst === 1000000 && info('MUGB0317C').cst === 10000 && info('XTR3K').cst === 3000 && info('PTODIFFOIL7K').kind === 'diff', 'oils: diff oil ratings (2.5K, 1,000,000 CPS, #10,000, 3000 CST)');
+  ok(info('PTOPTDIFFCLEANER') === null && info('ASC1105') === null && info('TKR6252') === null, 'oils: cleaners, lubes and other parts are not oils');
+  ok([info('PTOSHOCKOIL350CST'), info('FP0350'), info('XTR325'), info('MUGB0315B')].map((o) => o.rank).join() === '0,1,2,3', 'oils: brand order is PT Racing, Flash Point, XTR, Mugen');
+  let r = of({ kind: 'shock', from: '30wt', to: '35wt' });
+  ok(/350 to 425 cSt/.test(r.asked) && r.oils.every((o) => o.cst >= 346 && o.cst <= 430 && o.in_stock), 'oil_finder: 30 to 35 WT returns only in-stock oils from 350 to 425 cSt');
+  ok(!r.oils.some((o) => o.sku === 'XTR525' || o.sku === 'XTR55') && r.oils.some((o) => o.sku === 'XTR325'), 'oil_finder: the 52.5 and 55 WT oils are not offered for a 30 to 35 WT answer; the 32.5 WT is');
+  const brands = r.oils.map((o) => o.brand), firstOf = (re) => brands.findIndex((b) => re.test(b));
+  ok(firstOf(/^PT/) === 0 && firstOf(/Flash/) > firstOf(/^PT/) && firstOf(/XTR/) > firstOf(/Flash/) && firstOf(/Mugen/) > firstOf(/XTR/), 'oil_finder: PT Racing first, then Flash Point, then XTR, Mugen last');
+  ok(r.show_first.join() === 'PTOSHOCKOIL350CST,PTOSHOCKOIL425CST,FP0350,FP0425', 'oil_finder: shows the low and high end from the two preferred brands');
+  ok(r.oils.find((o) => o.sku === 'PTOSHOCKOIL350CST').same_as === 'about 30 WT on the Team Associated scale' && /31\.5 WT/.test(r.oils.find((o) => o.sku === 'XTR325').same_as), 'oil_finder: each oil says what it equals in Team Associated WT');
+  r = of({ kind: 'shock', from: '25wt', to: '30wt' });
+  ok(/275 to 350 cSt/.test(r.asked) && r.oils.every((o) => o.cst >= 272 && o.cst <= 354), 'oil_finder: the rear range (25 to 30 WT) is 275 to 350 cSt');
+  r = of({ kind: 'shock', from: '#550' });
+  ok(r.oils[0].sku === 'PTOSHOCKOIL550CST' && r.oils[0].versus_asked === 'exact' && r.show_first.join() === 'PTOSHOCKOIL550CST,FP0550', 'oil_finder: a Mugen #550 matches the 550 cSt oils from the preferred brands');
+  r = of({ kind: 'shock', from: '35wt', scale: 'xtr' });
+  ok(/XTR scale, which is 400 cSt/.test(r.asked) && r.oils[0].cst === 400, 'oil_finder: a WT on the XTR chart converts with the XTR chart');
+  r = of({ kind: 'diff', from: '7k', to: '10k' });
+  ok(r.oils.every((o) => o.cst >= 6900 && o.cst <= 10100) && r.oils[0].sku === 'PTODIFFOIL7K' && !r.oils[0].same_as, 'oil_finder: diff oils by range, no WT on diff oils');
+  r = of({ kind: 'diff', from: '150000' });
+  ok(r.nothing_in_range && r.oils.some((o) => o.versus_asked === 'thinner than asked') && r.oils.some((o) => o.versus_asked === 'thicker than asked'), 'oil_finder: nothing in range gives the closest thinner and thicker oils');
+  ok(of({ kind: 'shock', from: 'heavy' }).error && of({ kind: 'shock', from: '100wt' }).error, 'oil_finder: no number, or a WT past the chart, is an error and not a guess');
+  const sp = C.runTool('search_parts', { query: 'shock oil' }, E, null);
+  ok(sp.oil_note && /cSt$/.test(sp.results[0].rating) && /^PT/.test(sp.results[0].name) && sp.results.every((x) => x.in_stock), 'search: an oil search lists in-stock oils in the store order, each with its rating');
+  ok(!C.runTool('search_parts', { query: 'tkr6252' }, E, null).oil_note, 'search: other searches are left alone');
+}
+
 console.log(n + ' checks, ' + fails + ' failed');
 process.exit(fails ? 1 : 0);

@@ -176,3 +176,11 @@ Open the store with `?frcchat=off`, or delete the snippet from the Global Footer
 - Streaming fix: the usage record now merges the start and end events, so input tokens are no longer lost on streamed answers.
 - Tests: `node test/stats.test.mjs` (47 checks, real SQL through Node's SQLite). No added cost: Workers and D1 free plans.
 - Needs Pete: double-click `1-put-chat-online.cmd`, then `3-add-stats-key.cmd`. Store privacy policy may want a line that chat questions are saved to improve the assistant (his call).
+
+## 2:10 PM 11/29: oils across brands (Pete's test of "what shock oil for a B7 on carpet")
+- Bugs he found: oils outside the recommended range were shown (52.5 and 55 WT for a 30 to 35 WT answer); the follow-up read weights off part numbers (XTR325 as "25 WT") and did not keep the earlier numbers.
+- Pete's oil brand order: PT Racing, Flash Point, XTR, Mugen last (Mugen oils are being sold off). He carries no ProTek oils.
+- Widget: `WT_SCALES` (Team Associated's own WT chart; XTR's chart as published by RSRC; both read 11/29/2026), `oilInfo` (rating and cSt for every catalog oil), `oilFinder` / tool `oil_finder` (in-stock oils matching a viscosity or range across brands, store brand order, `show_first`). `search_parts` puts oils in the same order and adds each oil's `rating`.
+- cSt = CPS = Mugen #. XTR 52.5 WT is not on XTR's chart: read halfway between 50 and 55 (675 cSt). Team Associated 50 WT: 650 cSt used (two charts say 650; the RSRC copy of the Associated chart prints 640).
+- Worker: tool `oil_finder`, oil rules in the instructions, follow-ups keep earlier numbers, and the stronger model also answers the next two follow-ups after a setup question. Stats page labels the new tool. Needs Pete's double-click on `1-put-chat-online.cmd`.
+- Hub Chat Stats tab needs the label for `oil_finder` ("Matched oils across brands"): one line for the hub chat.

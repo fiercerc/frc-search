@@ -1198,8 +1198,108 @@
     else delete out.more_topics;
     return out;
   }
+
+  // ---------------- oils: one common scale across brands ----------------
+  // cSt is the common scale. CPS (Flash Point) and Mugen's # are the same number as cSt for RC silicone oil.
+  // WT is not a standard: every brand has its own chart, so a WT number only means something with its brand.
+  // Team Associated: its own chart (the cSt is printed on its bottles). XTR: the chart published for XTR oils by RSRC, XTR's maker.
+  // Both read 11/29/2026. Pairs are [WT, cSt].
+  var WT_SCALES = {
+    associated: { name: 'Team Associated', t: [[10, 100], [15, 150], [20, 200], [22.5, 238], [25, 275], [27.5, 313], [30, 350], [32.5, 388], [35, 425], [37.5, 463], [40, 500], [42.5, 538], [45, 575], [47.5, 613], [50, 650], [55, 725], [60, 800], [70, 900], [80, 1000]] },
+    xtr: { name: 'XTR', t: [[10, 100], [15, 150], [20, 200], [22.5, 250], [25, 275], [27.5, 300], [30, 350], [32.5, 375], [35, 400], [37.5, 450], [40, 500], [42.5, 525], [45, 550], [47.5, 600], [50, 650], [55, 700], [57.5, 750], [60, 800], [62.5, 850], [65, 900], [70, 950], [75, 1000]] }
+  };
+  // Straight-line reading between two chart rows. from/to are the column numbers (0 = WT, 1 = cSt).
+  function chartRead(t, x, from, to) {
+    if (x <= t[0][from]) return t[0][to] * x / t[0][from];
+    for (var i = 1; i < t.length; i++) if (x <= t[i][from]) return t[i - 1][to] + (t[i][to] - t[i - 1][to]) * (x - t[i - 1][from]) / (t[i][from] - t[i - 1][from]);
+    return null;
+  }
+  function wtToCst(scale, wt) { var v = chartRead((WT_SCALES[scale] || WT_SCALES.associated).t, wt, 0, 1); return v == null ? null : Math.round(v); }
+  function cstToWt(scale, cst) { var v = chartRead((WT_SCALES[scale] || WT_SCALES.associated).t, cst, 1, 0); return v == null ? null : Math.round(v * 2) / 2; }
+  // The store's order for oils: best sellers first. Mugen oils are being sold off, so they come last.
+  var OIL_BRANDS = [/^pt\b|pt racing/i, /flash ?point/i, /^xtr\b/i, /mugen/i];
+  function oilRank(brand) { for (var i = 0; i < OIL_BRANDS.length; i++) if (OIL_BRANDS[i].test(brand)) return i; return OIL_BRANDS.length; }
+  function commas(v) { return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  // What a catalog item is as an oil: shock or diff, its rating exactly as the bottle says it, and that rating in cSt.
+  function oilInfo(E, it) {
+    if (!E || !it || !E.cats) return null;
+    var cats = (it.k || []).map(function (i) { return E.cats[i]; });
+    var kind = cats.indexOf('Shock Oil') >= 0 ? 'shock' : cats.indexOf('Differential Oils') >= 0 ? 'diff' : null;
+    if (!kind) return null;
+    var n = String(it.n || ''), brand = (E.brands && E.brands[it.b]) || '', m, o = { kind: kind, brand: brand, rank: oilRank(brand) };
+    if ((m = n.match(/(\d+(?:\.\d+)?)\s*WT\b/i))) {
+      o.scale = /xtr/i.test(brand) ? 'xtr' : 'associated'; o.wt = +m[1]; o.cst = wtToCst(o.scale, o.wt);
+      o.rating = m[1] + ' WT (' + WT_SCALES[o.scale].name + ' scale, about ' + o.cst + ' cSt)';
+    } else if ((m = n.match(/([\d,]+)\s*(CST|CPS)\b/i))) { o.cst = +m[1].replace(/,/g, ''); o.rating = commas(o.cst) + ' ' + (/cps/i.test(m[2]) ? 'CPS' : 'cSt'); }
+    else if ((m = n.match(/#\s*([\d,]+)/))) { o.cst = +m[1].replace(/,/g, ''); o.rating = '#' + commas(o.cst); }
+    else if ((m = n.match(/\b(\d+(?:\.\d+)?)K\b/))) { o.cst = Math.round(+m[1] * 1000); o.rating = m[1] + 'K (' + commas(o.cst) + ' cSt)'; }
+    else return null;
+    if (!(o.cst > 0)) return null;
+    return o;
+  }
+  // "30wt", "32.5 WT", "350cst", "#450", "7k", "7000" -> cSt. A bare number up to 100 on a shock oil is a WT.
+  function parseVisc(s, kind, scale) {
+    s = String(s == null ? '' : s).toLowerCase().replace(/,/g, '');
+    var m = s.match(/(\d+(?:\.\d+)?)\s*(k\b|wt\b|w\b|weight|cst|cps|cs\b)?/);
+    if (!m) return null;
+    var v = +m[1], u = m[2] || '';
+    if (!(v > 0)) return null;
+    if (u === 'k') return { cst: Math.round(v * 1000) };
+    if (/^w/.test(u) || (!u && kind === 'shock' && v <= 100 && s.indexOf('#') < 0)) {
+      var sc = WT_SCALES[scale] ? scale : 'associated', c = wtToCst(sc, v);
+      return c == null ? null : { cst: c, wt: v, scale: sc };
+    }
+    return { cst: Math.round(v) };
+  }
+  // The oils we stock that match a viscosity or a range, across every brand and scale, in the store's brand order.
+  function oilFinder(E, input) {
+    input = input || {};
+    var kind = /diff/i.test(String(input.kind || '')) ? 'diff' : 'shock';
+    var sc = /xtr/i.test(String(input.scale || '')) ? 'xtr' : 'associated';
+    var a = parseVisc(input.from, kind, sc), b = input.to ? parseVisc(input.to, kind, sc) : null;
+    if (!a) return { error: 'no viscosity given', advice: 'Pass "from" as a number with its unit, like "30wt", "350cst", "#450" or "7000". WT charts stop at 80 WT (Team Associated) and 75 WT (XTR).' };
+    var lo = Math.min(a.cst, b ? b.cst : a.cst), hi = Math.max(a.cst, b ? b.cst : a.cst), single = lo === hi;
+    var tol = single ? (kind === 'diff' ? 0.10 : 0.07) : 0.01;
+    var all = [];
+    E.items.forEach(function (it) { var o = oilInfo(E, it); if (o && o.kind === kind && it.q > 0) all.push({ it: it, o: o }); });
+    var mid = (lo + hi) / 2;
+    var inRange = all.filter(function (x) { return x.o.cst >= lo * (1 - tol) && x.o.cst <= hi * (1 + tol); });
+    var none = !inRange.length, pool = inRange;
+    if (none) {
+      // Nothing inside: the three closest thinner ones and the three closest thicker ones.
+      var near = function (side) { return all.filter(function (x) { return side < 0 ? x.o.cst < lo : x.o.cst > hi; }).sort(function (x, y) { return Math.abs(x.o.cst - mid) - Math.abs(y.o.cst - mid); }).slice(0, 3); };
+      pool = near(-1).concat(near(1));
+    }
+    pool.sort(function (x, y) { return x.o.rank - y.o.rank || (single || none ? Math.abs(x.o.cst - mid) - Math.abs(y.o.cst - mid) : x.o.cst - y.o.cst); });
+    var perBrand = {}, rows = [];
+    pool.forEach(function (x) { perBrand[x.o.rank] = (perBrand[x.o.rank] || 0) + 1; if (perBrand[x.o.rank] <= 4 && rows.length < 10) rows.push(x); });
+    // What to put on screen first: from the two best-ranked brands that have a match, the low and high end of the range (or the closest one).
+    var show = [], seen = {};
+    rows.forEach(function (x) { (seen[x.o.rank] = seen[x.o.rank] || []).push(x); });
+    Object.keys(seen).sort(function (p, q) { return p - q; }).slice(0, 2).forEach(function (r) {
+      var g = seen[r];
+      if (single || none || g.length === 1) show.push(g[0].it.s);
+      else { var byC = g.slice().sort(function (x, y) { return x.o.cst - y.o.cst; }); show.push(byC[0].it.s, byC[byC.length - 1].it.s); }
+    });
+    var said = function (p) { return p.wt != null ? p.wt + ' WT' : commas(p.cst) + ' cSt'; };
+    var out = {
+      kind: kind + ' oil',
+      asked: (b && !single ? said(a) + ' to ' + said(b) : said(a)) + (a.wt != null ? ' on the ' + WT_SCALES[a.scale].name + ' scale, which is ' + (single ? commas(lo) : commas(lo) + ' to ' + commas(hi)) + ' cSt' : ''),
+      oils: rows.map(function (x) {
+        var r = compact(x.it); r.brand = x.o.brand; r.rating = x.o.rating; r.cst = x.o.cst;
+        if (kind === 'shock' && x.o.scale !== 'associated') { var w = cstToWt('associated', x.o.cst); if (w != null) r.same_as = 'about ' + w + ' WT on the Team Associated scale'; }
+        if (none || single) r.versus_asked = x.o.cst === mid ? 'exact' : (x.o.cst < mid ? 'thinner' : 'thicker') + ' than asked';
+        return r;
+      }),
+      show_first: show,
+      how_to_answer: 'These are in stock and already in the store\'s preferred brand order: keep that order. Put show_first in [[show:]]. Say each rating exactly as "rating" gives it (add same_as when it helps); never read a weight from a part number. cSt, CPS and Mugen # are the same number. WT is different for every brand, so never compare WT numbers across brands yourself.'
+    };
+    if (none) out.nothing_in_range = 'Nothing in stock is inside the asked range. These are the closest in stock: say so, and say whether each is thinner or thicker.';
+    return out;
+  }
   function runTool(name, input, E, manuals, extra) {
     input = input || {}; extra = extra || {};
+    if (name === 'oil_finder') return oilFinder(E, input);
     if (name === 'search_parts') {
       var q = String(input.query || '').slice(0, 120);
       var res = E.search(q, {}), hits = (res && res.hits) || [], outS = { query: q };
@@ -1208,7 +1308,16 @@
         if (vs.pick != null) { hits = hits.filter(function (it) { return (it.v || []).indexOf(vs.pick) >= 0; }); outS.vehicle = E.veh[vs.pick]; }
         else outS.vehicle_note = vs.all.length > 1 ? 'More than one vehicle matches: ' + vs.all.slice(0, 6).map(function (i) { return E.veh[i]; }).join('; ') + '. Ask which one.' : 'That vehicle is not in the catalog fitment list, so results are not filtered by vehicle.';
       }
-      outS.count = hits.length; outS.results = hits.slice(0, 8).map(compact);
+      // Oil searches: the store's brand order first, and every oil carries its true rating so a weight is never read off a part number.
+      if (/\b(oils?|fluids?|cst|cps|wt)\b/i.test(q)) {
+        var ranked = hits.map(function (it, i) { var oi = oilInfo(E, it); return { it: it, i: i, r: oi ? oi.rank : 99, q: it.q > 0 ? 0 : 1 }; });
+        if (ranked.filter(function (x) { return x.r < 99; }).length * 2 >= ranked.length) {
+          ranked.sort(function (x, y) { return x.q - y.q || x.r - y.r || x.i - y.i; });
+          hits = ranked.map(function (x) { return x.it; });
+          outS.oil_note = 'In-stock oils are listed in the store\'s preferred brand order. To match a weight or range across brands, use oil_finder.';
+        }
+      }
+      outS.count = hits.length; outS.results = hits.slice(0, 8).map(function (it) { var c = compact(it), oi = oilInfo(E, it); if (oi) c.rating = oi.rating; return c; });
       return outS;
     }
     if (name === 'store_policy') {
@@ -1441,6 +1550,7 @@
       if (u.name === 'kit_parts') return 'Checking the ' + (cut(inp.kit) || 'kit') + ' parts list…';
       if (u.name === 'search_parts') return 'Checking stock for ' + (cut(inp.query) || 'that') + '…';
       if (u.name === 'store_policy') return 'Checking our store policies…';
+      if (u.name === 'oil_finder') return 'Matching oils across brands…';
       return 'Working on it…';
     };
     var fail = function (err) {
@@ -1769,7 +1879,7 @@
     // for tests
     route: route, topics: TOPICS, cleanQuery: cleanQuery, topicScores: topicScores, phonesOpen: phonesOpen, openLine: openLine,
     fmt: fmt, norm: norm, looksLikeCard: looksLikeCard, redact: redact, money: money, MANUAL_LINE: MANUAL_LINE,
-    statusLine: statusLine, parseReply: parseReply, mdHtml: mdHtml, runTool: runTool,
+    statusLine: statusLine, parseReply: parseReply, mdHtml: mdHtml, runTool: runTool, oilInfo: oilInfo, oilFinder: oilFinder, parseVisc: parseVisc, wtToCst: wtToCst, cstToWt: cstToWt, WT_SCALES: WT_SCALES,
     parseKitPage: parseKitPage, docsHtml: docsHtml, orderResultHtml: orderResultHtml, trackUrl: trackUrl, parseFaq: parseFaq, faqMatches: faqMatches, findKitItem: findKitItem, findVehicles: findVehicles, fitGuide: fitGuide, pickDrivers: pickDrivers, sheetFor: sheetFor, saleInfo: saleInfo, topicText: topicText,
     _set: function (o) { var c = {}, k; for (k in CFG) c[k] = CFG[k]; for (k in o) c[k] = o[k]; CFG = c; }
   };

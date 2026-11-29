@@ -20,7 +20,7 @@ const sent = calls[0].body;
 ok(calls[0].url === 'https://api.anthropic.com/v1/messages' && calls[0].init.headers['x-api-key'] === 'k', 'calls Anthropic with the secret key');
 ok(sent.model === 'claude-haiku-5-5' && sent.max_tokens <= 1000 && sent.thinking && sent.thinking.type === 'disabled', 'uses Haiku 5.5 with thinking off and a small output limit');
 ok(calls[0].init.headers['anthropic-version'] === '2026-10-21' && !('temperature' in sent) && !('top_p' in sent), 'uses API version 2026-10-21 and sends no temperature (that version rejects it)');
-ok(sent.tools.map((t) => t.name).sort().join() === 'kit_docs,kit_parts,search_parts,store_policy', 'the four tools are attached');
+ok(sent.tools.map((t) => t.name).sort().join() === 'kit_docs,kit_parts,oil_finder,search_parts,store_policy', 'the five tools are attached');
 ok(/Never guess/.test(sent.system[0].text) && /\[\[show:/.test(sent.system[0].text), 'the instructions come from the Worker, not the browser');
 ok(/Answering hobby questions/.test(sent.system[0].text) && /shock oil/.test(sent.system[0].text) && /Stay in the hobby/.test(sent.system[0].text), 'the instructions let it answer hobby advice questions and keep it on topic');
 
@@ -222,6 +222,24 @@ ok(c2.filter((x) => x === 429).length >= 1, 'the daily cap stops everyone: ' + c
   ok(codes.filter((c) => c === 200).length === 6 && codes.filter((c) => c === 429).length === 2, 'order route: six tries an hour per visitor, then it stops');
   globalThis.fetch = realFetch;
   ok(/\[\[order\]\]/.test(calls[calls.length - 1].body.system[0].text) && /Never ask the customer to type an order number or email into the chat/.test(calls[calls.length - 1].body.system[0].text), 'instructions: the AI points to the form and never asks for the order number or email itself');
+}
+
+
+// oil_finder tool, oil rules, and follow-ups staying on the stronger model
+{
+  globalThis.fetch = async (url, init) => { calls.push({ url, init, body: JSON.parse(init.body) }); return new Response(JSON.stringify({ content: [{ type: 'text', text: 'hi' }], stop_reason: 'end_turn', usage: { input_tokens: 1, output_tokens: 1 } }), { status: 200 }); };
+  const envS = { ANTHROPIC_API_KEY: 'k', MODEL_SMART: 'claude-sonnet-5-5' };
+  let rr = await post({ messages: [
+    { role: 'user', content: 'what shock oil for a b7 on carpet' },
+    { role: 'assistant', content: [{ type: 'tool_use', id: 'o1', name: 'oil_finder', input: { kind: 'shock', from: '30wt', to: '35wt', scale: 'associated', junk: 'x' } }] },
+    { role: 'user', content: [{ type: 'tool_result', tool_use_id: 'o1', content: '{}' }] }] }, ORIGIN, envS, '7.7.7.1');
+  const b = calls[calls.length - 1].body, tu = b.messages[1].content[0];
+  ok(rr.status === 200 && tu.name === 'oil_finder' && tu.input.from === '30wt' && tu.input.to === '35wt' && tu.input.kind === 'shock' && tu.input.scale === 'associated' && !('junk' in tu.input), 'oil_finder: the tool round trip is accepted with only its own inputs');
+  ok(b.tools.some((t) => t.name === 'oil_finder') && /never read a weight out of a part number/i.test(b.system[0].text) && /XTR325 is 32\.5 WT/.test(b.system[0].text) && /Keep the numbers you already gave/.test(b.system[0].text), 'instructions: oil ratings come from oil_finder, never from a part number, and follow-ups keep earlier numbers');
+  await post({ messages: [{ role: 'user', content: 'what shock oil for a b7 on carpet' }, { role: 'assistant', content: 'About 30 to 35 WT.' }, { role: 'user', content: 'what about the rear' }] }, ORIGIN, envS, '7.7.7.2');
+  ok(calls[calls.length - 1].body.model === 'claude-sonnet-5-5', 'a short follow-up to a setup question stays on the stronger model');
+  await post({ messages: [{ role: 'user', content: 'what shock oil' }, { role: 'assistant', content: 'a' }, { role: 'user', content: 'ok' }, { role: 'assistant', content: 'a' }, { role: 'user', content: 'thanks' }, { role: 'assistant', content: 'a' }, { role: 'user', content: 'do you ship to canada' }] }, ORIGIN, envS, '7.7.7.3');
+  ok(calls[calls.length - 1].body.model === 'claude-haiku-5-5', 'three messages later an everyday question is back on the everyday model');
 }
 
 console.log(n + ' checks, ' + fails + ' failed');

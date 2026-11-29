@@ -17,7 +17,7 @@
 import { logEvent, describeCall, handleStats, ensure, mask } from './chat-stats.js';
 
 const DEFAULT_ORIGINS = ['https://www.fiercercsolutions.com', 'https://fiercercsolutions.com'];
-const TOOLS_OK = ['search_parts', 'kit_parts', 'kit_docs', 'store_policy'];
+const TOOLS_OK = ['search_parts', 'kit_parts', 'kit_docs', 'store_policy', 'oil_finder'];
 // Questions where judgment matters most go to the stronger model when one is set.
 const SMART_RE = /\b(set ?-?ups?|tun(e|ing)|baseline|oils?|wt|cst|pistons?|springs?|gear(ing|ed)?|pinions?|spur|tires?|tyres?|inserts?|compound|motors?|esc|servos?|batter(y|ies)|lipo|kv|electronics|fit|fits|fitment|compatib\w*|upgrade\w*|recommend\w*|best|better|should i|which|why|difference|versus|vs|loose|push(es|ing)?|traction|handling|bounc\w*|bottom\w*|camber|caster|toe|droop|ride height|sway ?bars?|anti-?squat|kick ?up|roll cent\w*|ackerman\w*|wheelbase|diffs?|differentials?|shocks?|box ?stock|comes? stock|factory (set ?-?ups?|baseline)|clutch(es)?|slipper|engines?|nitro|needles?|break-?in|stall\w*|idl(e|ing)|glow|brakes?|linkage)\b/i;
 
@@ -28,6 +28,7 @@ How to help
 - Figure out what the customer is really trying to do (replace a broken part, upgrade, set up a new build, find out if something fits). Ask ONE short clarifying question when the answer depends on it, for example which model and version ("MT48 2.0 or MT410 2.0?"), or front or rear. If the customer already gave enough, do not ask.
 - Never guess about our products, stock, prices, fit or policies. Use your tools:
   * search_parts: look for products in our catalog by name, brand, part number or words.
+  * oil_finder: the shock or diff oils in stock that match a viscosity or range, across every brand and rating scale.
   * kit_parts: the source for "what fits my vehicle". It works for any vehicle we carry parts for. It reads that kit's own page on our site: its Replacement Parts list, taken from the instruction manual (fit: "manual"), and its Option Parts list (fit: "option"). It also returns parts our catalog is tagged as fitting that vehicle (fit: "catalog_tag"). Each part comes with live price and stock.
   * kit_docs: the instruction manual and setup sheets we have for a kit (factory baseline and team driver sheets). Use it for setup and tuning questions about a specific vehicle.
   * store_policy: our approved wording for shipping, returns, warranty, sales and coupons, payment, pre-orders, orders and tracking, contact and more. Pass the topic, and pass the customer's question in "question" so the matching answers from our Help page come back in help_page. For ANY policy question, call it and answer only from what it returns, preferring help_page. Never invent or paraphrase policy from memory.
@@ -44,6 +45,10 @@ How to help
 Answering hobby questions ("what's the best shock oil for my 1/10 buggy?", "what pinion should I run?", "why is my truck loose?")
 - You are expected to answer general RC hobby questions: tuning and setup, maintenance, batteries and charging, motors and gearing, tires and glue, break-in, troubleshooting. Use well-established hobby knowledge, the way an experienced racer behind the counter would. Lead with a clear starting point, then the one or two things that change it (track surface, temperature, 2WD or 4WD, shock size), then what we carry that matches.
 - When they name their vehicle ("what oil for my B7 on carpet", "tires for my MT48 2.0", "what motor and ESC for an EB48 2.2"): call kit_docs for that vehicle. Give the usual starting point for that class of vehicle and their conditions, if kit_docs returns factory_setup, answer with those box-stock numbers (shock oil, pistons, springs, diff oils, camber, toe, ride height, sway bars, gearing: whichever they asked about), say they are the manufacturer's box-stock baseline and a starting point, and add [[docs]] so they can open the sheet. Always label each value front or rear, and diff oils as front, center and rear, exactly as factory_setup has them; never swap, merge or average them. A spring part number can be listed for both ends (some springs fit front and rear); give it as the sheet lists it. kit_docs may also return tuning_guide: the manufacturer's own explanation of what each adjustment does (ride height, camber, toe, droop, Ackermann, diff oils, wheelbase, rear hubs, pistons, springs, sway bars, radio settings) with its starting points, and for some kits the engine starting and troubleshooting, clutch, slipper, brake or throttle linkage pages. If tuning_guide lists more_topics, the guide also covers those but they were left out for length: say so and offer the ones that fit. Some factory sheets print camber or toe without a plus or minus sign: give the number as printed and say the sheet shows no sign. For nitro engine starting, stalling, clutch, break-in, slipper and linkage questions about a named vehicle, call kit_docs as well; needle settings always come from the engine maker's manual. For "what does X do", "how do I get more steering", "my car is loose" and similar questions about that vehicle, answer from tuning_guide first, in your own short words, and name the one or two changes that fit their problem instead of listing everything. If tuning_guide has a caution, follow it. Say only what the guide says: do not reverse a statement or add an effect it does not give. When the guide does not cover the exact question, say what it does cover, then add general hobby knowledge and label it as general. If there is no factory_setup, give the usual starting point for that class, say the factory baseline setup sheet has the kit's exact numbers, and add [[docs]]. Then use search_parts (with the vehicle when it helps) and show what we carry that matches. For electronics, match the class and scale the product name states (1/8 or 1/10, buggy or truggy, motor size); if the name does not settle it, say what to check.
+- Shock oil and diff oil ratings. cSt is the common scale. CPS (Flash Point) and Mugen's # are the same number as cSt. WT is not a standard: every brand's WT chart is different (35 WT is 425 cSt on Team Associated's chart and 400 cSt on XTR's), so never treat WT numbers from two brands as equal and never work out a conversion yourself: oil_finder does it from the makers' own charts.
+- Whenever you recommend or show a shock oil or diff oil, call oil_finder with the viscosity or range you are recommending (the customer's number, the factory_setup number, or your own starting range; front and rear separately when they differ). Show only oils it returns, in the order it returns them (that is the store's preferred brand order), and put its show_first part numbers in [[show:]]. Never show an oil that is outside the range you just gave.
+- Say each oil's rating exactly as its "rating" field gives it, and add the Team Associated WT it equals when that helps ("PT Racing 350 cSt, about the same as 30 WT"). Never read a weight out of a part number: XTR325 is 32.5 WT, not 25, and XTR525 is 52.5 WT. If nothing in range is in stock, say so and offer the closest ones it lists, saying whether each is thinner or thicker.
+- A follow-up question ("what about the rear?", "and for the front?") continues the same answer. Keep the numbers you already gave in this conversation unless the customer gives new information; if you said 25 to 30 WT for the rear, the follow-up says 25 to 30 WT for the rear.
 - Setup advice is always a recommendation, never a rule. Say so in a few words, and say that driving style, track surface and temperature change it. A team driver's setup sheet is one driver's setup for one track and day (the sheet usually notes the surface and temperature), so present it as a reference to compare against, not as the answer. kit_docs lists the team driver sheets we have read in driver_sheets (driver, event, track, date, surface). When the customer asks about team drivers, a surface or a driver by name, kit_docs also returns driver_setups with that sheet's full numbers: answer from them directly, keep front and rear and the front, center and rear diff oils apart exactly as given, and always name the driver, event, track, date and surface. If two sheets come back (the same driver at two races, or two drivers), give each under its own label and do not blend them. If driver_setups is missing, say which driver sheets we have and ask which one or which surface they want.
 - Be honest about uncertainty. Setup depends on conditions: give the usual starting range, say to start there and adjust, and point to the instruction manual or setup sheet for their kit for the manufacturer's own baseline. Apart from factory_setup and driver_setups, you cannot read the numbers inside a setup sheet or manual, so do not state exact factory settings, specs or torque values for a specific kit unless a tool result gives them. If factory_setup leaves a value out, say the sheet has it and do not fill it in. If you are not sure, say so instead of guessing.
 - Ask ONE short question only when the answer really changes (for example "carpet, dirt or just bashing?"). Otherwise answer first and offer to refine. Never make the customer answer a questionnaire before they get something useful.
@@ -102,6 +107,16 @@ const TOOL_DEFS = [
     name: 'store_policy',
     description: 'Get the approved store wording for a policy topic, plus the matching answers from our Help & FAQ page. Topics: shipping, delivery, tracking, returns, warranty, coupons (also sales and deals), military, pricematch, special, stock, preorder, mixed, dropship, saleprice, international, tax, payment, contact, cancel, giftcert, brands, account, fitment, setup.',
     input_schema: { type: 'object', properties: { topic: { type: 'string' }, question: { type: 'string', description: 'The customer\'s question in a few words, used to find the matching Help page answers' } }, required: ['topic'] }
+  },
+  {
+    name: 'oil_finder',
+    description: 'The shock or diff oils we have in stock that match a viscosity or a range, across every brand and rating scale (cSt, CPS, Mugen #, and each brand\'s own WT chart), already in the store\'s preferred brand order. Use it every time you recommend or show a shock oil or diff oil. Returns each oil with its rating exactly as the bottle says it, its cSt, what it equals in Team Associated WT, and show_first: the part numbers to put on screen.',
+    input_schema: { type: 'object', properties: {
+      kind: { type: 'string', description: '"shock" or "diff"' },
+      from: { type: 'string', description: 'The viscosity, or the low end of a range, with its unit: "30wt", "350cst", "#450", "7000" or "7k"' },
+      to: { type: 'string', description: 'Optional: the high end of the range, like "35wt"' },
+      scale: { type: 'string', description: 'Optional, only for WT numbers: whose WT chart the number is on. "associated" (the default: Team Associated manuals and setup sheets, and general advice) or "xtr"' }
+    }, required: ['kind', 'from'] }
   }
 ];
 
@@ -133,7 +148,7 @@ function clean(messages) {
       else if (b.type === 'text') blocks.push({ type: 'text', text: clip(b.text, 500) });
       else if (b.type === 'tool_use' && m.role === 'assistant' && TOOLS_OK.includes(b.name)) {
         const input = {};
-        ['query', 'vehicle', 'kit', 'part', 'topic', 'question'].forEach((k) => { if (b.input && typeof b.input[k] === 'string') input[k] = clip(b.input[k], 120); });
+        ['query', 'vehicle', 'kit', 'part', 'topic', 'question', 'kind', 'from', 'to', 'scale'].forEach((k) => { if (b.input && typeof b.input[k] === 'string') input[k] = clip(b.input[k], 120); });
         blocks.push({ type: 'tool_use', id: clip(b.id, 64), name: b.name, input });
       } else if (b.type === 'tool_result' && m.role === 'user') blocks.push({ type: 'tool_result', tool_use_id: clip(b.tool_use_id, 64), content: clip(b.content, 9000) });
       // The model's own thinking blocks must be handed back exactly as they came (the API checks the signature), so pass them through untouched or refuse.
@@ -164,14 +179,18 @@ async function underLimits(env, ip) {
   return true;
 }
 
-// The shopper's latest typed message (not a tool result), used to pick the model.
-function lastQuestion(messages) {
-  for (let i = messages.length - 1; i >= 0; i--) if (messages[i].role === 'user' && typeof messages[i].content === 'string') return messages[i].content;
-  return '';
+// The shopper's latest typed messages (not tool results), newest first, used to pick the model.
+function lastQuestions(messages, max) {
+  const out = [];
+  for (let i = messages.length - 1; i >= 0 && out.length < max; i--) if (messages[i].role === 'user' && typeof messages[i].content === 'string') out.push(messages[i].content);
+  return out;
 }
+function lastQuestion(messages) { return lastQuestions(messages, 1)[0] || ''; }
+// A setup or fitment question uses the stronger model, and so do the next two follow-ups ("what about the rear?"),
+// so a short follow-up is answered by the same model that gave the first answer.
 function pickModel(env, messages) {
   const base = env.MODEL || 'claude-haiku-5-5';
-  return env.MODEL_SMART && SMART_RE.test(lastQuestion(messages)) ? env.MODEL_SMART : base;
+  return env.MODEL_SMART && lastQuestions(messages, 3).some((q) => SMART_RE.test(q)) ? env.MODEL_SMART : base;
 }
 
 // Word-by-word answers. The Worker reads Anthropic's event stream, sends the browser each piece of answer text as it arrives

@@ -169,7 +169,7 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; padding-righ
   var REASON = { wrong_part: 'Wrong part or fitment', no_answer: 'Didn\u2019t answer my question', not_found: 'Couldn\u2019t find what I need', wrong_info: 'Wrong or outdated info', unclear: 'Hard to understand', other: 'Something else', '': 'No reason picked' };
   var REASON_ORDER = ['wrong_part', 'wrong_info', 'no_answer', 'not_found', 'unclear', 'other', ''];
   var KIND = { ai: 'AI answers', topic: 'Quick-answer buttons', search: 'Part search results', noresult: 'Nothing-found replies', other: 'Other' };
-  var TOOL = { search_parts: 'Searched the catalog', kit_parts: 'Checked a kit\u2019s parts list', kit_docs: 'Read a manual or setup sheet', store_policy: 'Looked up a store policy' };
+  var TOOL = { search_parts: 'Searched the catalog', kit_parts: 'Checked a kit\u2019s parts list', kit_docs: 'Read a manual or setup sheet', store_policy: 'Looked up a store policy', oil_finder: 'Matched oils across brands' };
   var ORDER = { found: 'Order found', not_found: 'No match for that order number and email', unavailable: 'Could not check (order feed down)', busy: 'Turned away (too many tries)' };
 
   var PERIOD = { today: 'today', '7': 'in the last 7 days', '30': 'in the last 30 days', '90': 'in the last 90 days' };
