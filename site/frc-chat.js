@@ -1263,8 +1263,10 @@
         var yearNow = extra.year || new Date().getFullYear();
         picked = picked.map(function (x) {
           var y = /(\d{4})/.exec(String(x.date || '')), age = y ? yearNow - Number(y[1]) : 0;
-          if (age < 2) return x;
-          var c = {}; Object.keys(x).forEach(function (k) { c[k] = x[k]; });
+          // Where a sheet came from is our own record, not something to tell the customer: the assistant only learns whether a button exists.
+          var c = {}; Object.keys(x).forEach(function (k) { if (k !== 'source') c[k] = x[k]; });
+          if (x.source) c.button = /\bis on our kit page/i.test(x.source) ? 'This sheet is on the kit page: add [[docs]] to show its button.' : 'No button exists for this sheet: give the numbers in the answer and do not promise a link.';
+          if (age < 2) return c;
           c.age_note = 'This sheet is from ' + y[1] + '. Say the year, and that newer kit versions, option parts and setup sheets may have come out since then, so it is a reference from that date, not a current setup.';
           return c;
         });
