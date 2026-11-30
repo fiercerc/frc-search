@@ -426,5 +426,12 @@ ok(C.fmt('a <b>x</b> **bold** {phone}').indexOf('<b>x') < 0 && /<strong>bold<\/s
   ok(!C.runTool('search_parts', { query: 'tkr6252' }, E, null).oil_note, 'search: other searches are left alone');
 }
 
+
+// The optional note after a thumbs down.
+{
+  const f = C.commentFormHtml('a1b2c3d4e5f60718293a');
+  ok(/data-fid="a1b2c3d4e5f60718293a"/.test(f) && /maxlength="200"/.test(f) && /name="website"[^>]*tabindex="-1"/.test(f) && /Only our team sees this/.test(f) && /frcc-fbsend/.test(f) && !/frcc-chip/.test(f), 'thumbs-down note: optional box, 200 characters, hidden trap field, says who sees it');
+}
+
 console.log(n + ' checks, ' + fails + ' failed');
 process.exit(fails ? 1 : 0);

@@ -139,6 +139,45 @@ ok(d.range === '7' && d.who === 'customers' && DB.rows('SELECT COUNT(*) AS n FRO
 d = await (await stats({ key: KEY, range: '90', since: '2001-01-01T00:00:00Z' })).json();
 ok(d.since > '2026-01-01' || new Date(d.since).getTime() > Date.now() - 92 * 86400000, 'the page never reaches back more than about 90 days');
 
+// ---- the optional note after a thumbs down ----
+{
+  _resetForTests();
+  const DB3 = fakeD1(), e3 = Object.assign({}, env, { DB: DB3 });
+  const fid = 'a1b2c3d4e5f60718293a';
+  let rr = await send('/feedback', { value: 'down', reason: 'wrong_part', kind: 'ai', q: 'arm for mt410', a: 'TKR5286', fid }, e3, '6.6.6.1');
+  ok((await rr.json()).comments === true, 'notes: the thumbs-down reply says this Worker takes a note');
+  ok((await (await send('/feedback', { value: 'up' }, Object.assign({}, env, { DB: undefined }), '6.6.6.9')).json()).comments === false, 'notes: no database, no note box');
+  rr = await send('/feedback', { comment: 'That arm is for the 1.0 not the 2.0. see www.spam.example/buy or junk.ru, mail me pat@example.com', fid }, e3, '6.6.6.1');
+  let row = DB3.rows('SELECT * FROM chat_feedback')[0];
+  ok(rr.status === 200 && row.comment === 'That arm is for the 1.0 not the 2.0. see [link] or [link], mail me [email]' && row.cflag === 0 && row.reason === 'wrong_part', 'notes: saved on its thumbs down with links removed and the email masked');
+  await send('/feedback', { comment: 'second try', fid }, e3, '6.6.6.1');
+  ok(DB3.rows('SELECT comment FROM chat_feedback')[0].comment.startsWith('That arm') && DB3.rows('SELECT COUNT(*) AS n FROM chat_feedback')[0].n === 1, 'notes: one note per thumbs down, and a note never makes a new row');
+  rr = await send('/feedback', { comment: 'nobody asked', fid: 'ffffffffffffffffffff' }, e3, '6.6.6.2');
+  ok(rr.status === 200 && DB3.rows("SELECT COUNT(*) AS n FROM chat_feedback WHERE comment = 'nobody asked'")[0].n === 0, 'notes: a note with no thumbs down behind it is dropped quietly');
+  const fidUp = 'b1b2c3d4e5f60718293b', fidBot = 'c1b2c3d4e5f60718293c', fidRude = 'd1b2c3d4e5f60718293d', fidOld = 'e1b2c3d4e5f60718293e';
+  await send('/feedback', { value: 'up', kind: 'ai', fid: fidUp }, e3, '6.6.6.3');
+  await send('/feedback', { comment: 'on a thumbs up', fid: fidUp }, e3, '6.6.6.3');
+  ok(!DB3.rows('SELECT comment FROM chat_feedback WHERE fid = ?', fidUp)[0].comment, 'notes: only a thumbs down takes a note');
+  await send('/feedback', { value: 'down', reason: 'other', fid: fidBot }, e3, '6.6.6.4');
+  await send('/feedback', { comment: 'buy followers', fid: fidBot, hp: 'http://x' }, e3, '6.6.6.4');
+  ok(!DB3.rows('SELECT comment FROM chat_feedback WHERE fid = ?', fidBot)[0].comment, 'notes: the hidden trap box drops a bot');
+  await send('/feedback', { value: 'down', reason: 'other', fid: fidRude }, e3, '6.6.6.5');
+  await send('/feedback', { comment: 'this bot is fucking useless', fid: fidRude }, e3, '6.6.6.5');
+  row = DB3.rows('SELECT * FROM chat_feedback WHERE fid = ?', fidRude)[0];
+  ok(row.comment === 'this bot is fucking useless' && row.cflag === 1, 'notes: strong language is kept but flagged so it shows folded');
+  DB3.raw.prepare("INSERT INTO chat_feedback (at, value, reason, kind, q, a, page, test, fid) VALUES (?, 'down', 'other', 'ai', 'q', 'a', '', 0, ?)").run(new Date(Date.now() - 2 * 3600000).toISOString(), fidOld);
+  await send('/feedback', { comment: 'two hours late', fid: fidOld }, e3, '6.6.6.6');
+  ok(!DB3.rows('SELECT comment FROM chat_feedback WHERE fid = ?', fidOld)[0].comment, 'notes: a note more than an hour after the thumbs down is not taken');
+  await send('/feedback', { comment: 'x'.repeat(500), fid: 'not-a-real-fid' }, e3, '6.6.6.6');
+  const codes2 = []; for (let i = 0; i < 7; i++) codes2.push((await send('/feedback', { comment: 'again ' + i, fid: 'ffffffffffffffffffff' }, e3, '6.6.6.7')).status);
+  ok(codes2.slice(0, 5).every((c) => c === 200) && codes2[5] === 429 && codes2[6] === 429, 'notes: five an hour per visitor');
+  _resetForTests();
+  const dd = await (await stats({ key: KEY, range: '7', who: 'all', since: new Date(Date.now() - 86400000).toISOString().replace(/\.\d+Z$/, 'Z') }, e3, '8.8.7.1')).json();
+  const withNote = dd.downs.find((x) => x.comment.startsWith('That arm')), rude = dd.downs.find((x) => x.cflag === 1);
+  ok(withNote && withNote.cflag === 0 && rude && rude.comment === 'this bot is fucking useless' && dd.downs.some((x) => x.comment === ''), 'notes: the stats numbers carry each note and its language flag');
+  ok(/data-note/.test(PAGE) && /note hidden: language/.test(PAGE), 'notes: the stats page folds flagged notes');
+}
+
 // ---- housekeeping ----
 DB.raw.prepare("INSERT INTO chat_log (at, type, model, turn, q) VALUES (?, 'q', 'claude-haiku-5-5', 1, 'an old question')").run(new Date(Date.now() - 100 * 86400000).toISOString());
 _resetForTests();

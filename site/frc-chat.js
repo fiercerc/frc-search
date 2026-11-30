@@ -644,14 +644,38 @@
   var lastQ = '', lastA = '';
   function plain(html) { return String(html || '').replace(/<button[\s\S]*?<\/button>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ').replace(/\s+/g, ' ').trim(); }
   // Thumbs go to Google Analytics, and (when the brain is on) to the Worker so Pete can read the question, the answer and the reason.
-  function sendFeedback(value, kind, reason) {
+  function feedbackUrl() { return CFG.feedbackUrl || (CFG.aiUrl ? String(CFG.aiUrl).replace(/\/+$/, '') + '/feedback' : ''); }
+  function newFid() { var a = '', i; for (i = 0; i < 20; i++) a += Math.floor(Math.random() * 16).toString(16); return a; }
+  // fid ties a thumbs down to the optional note the shopper can add after it. then(canComment) runs once the Worker has answered.
+  function sendFeedback(value, kind, reason, fid, then) {
     track('chat_feedback', { value: value, kind: kind, reason: reason || undefined });
-    var url = CFG.feedbackUrl || (CFG.aiUrl ? String(CFG.aiUrl).replace(/\/+$/, '') + '/feedback' : '');
+    var url = feedbackUrl();
     if (!url || typeof fetch !== 'function') return;
     try {
       fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, credentials: 'omit', keepalive: true,
-        body: JSON.stringify({ value: value, kind: kind, reason: reason || '', q: redact(lastQ, 300), a: redact(lastA, 700), page: String(root.location && root.location.pathname || '').slice(0, 120), test: owner() || undefined }) }).catch(function () { });
+        body: JSON.stringify({ value: value, kind: kind, reason: reason || '', fid: fid || undefined, q: redact(lastQ, 300), a: redact(lastA, 700), page: String(root.location && root.location.pathname || '').slice(0, 120), test: owner() || undefined }) })
+        .then(function (r) { return r.json(); }).then(function (d) { if (then) then(!!(d && d.ok && d.comments)); }).catch(function () { });
     } catch (e) { }
+  }
+  // The optional note after a thumbs down. Only the store's team reads it: it is never shown on the site and never sent to the AI.
+  // The "website" box is a trap: people never see it, and anything that fills it in is dropped.
+  function commentFormHtml(fid) {
+    return '<form class="frcc-fbc" data-fid="' + esc(fid) + '" novalidate>' +
+      '<label for="frcc-fbt-' + esc(fid) + '">Want to tell us what went wrong? (optional)</label>' +
+      '<textarea id="frcc-fbt-' + esc(fid) + '" class="frcc-fbt" rows="2" maxlength="200" placeholder="For example: that part is for the 1.0, not the 2.0"></textarea>' +
+      '<input class="frcc-hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">' +
+      '<div class="frcc-fbrow"><button type="submit" class="frcc-fbsend">Send note</button><span>Only our team sees this.</span></div></form>';
+  }
+  function sendComment(form) {
+    var ta = form.querySelector('.frcc-fbt'), hp = form.querySelector('.frcc-hp'), text = String(ta && ta.value || '').trim(), url = feedbackUrl();
+    if (!text) { if (ta) ta.focus(); return; }
+    track('chat_feedback_note', {});
+    try {
+      if (url && typeof fetch === 'function') fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, credentials: 'omit', keepalive: true,
+        body: JSON.stringify({ comment: redact(text, 200), fid: form.getAttribute('data-fid'), hp: String(hp && hp.value || '').slice(0, 40) || undefined }) }).catch(function () { });
+    } catch (e) { }
+    var done = root.document.createElement('span'); done.className = 'frcc-fbdone'; done.textContent = 'Thanks, we got your note.';
+    form.parentNode.replaceChild(done, form);
   }
   function feedbackHtml(kind) {
     return '<div class="frcc-fb" data-kind="' + esc(kind) + '"><span>Was this answer helpful?</span>' +
@@ -1818,7 +1842,9 @@
     });
     els.log.addEventListener('submit', function (e) {
       var f = e.target && e.target.closest ? e.target.closest('.frcc-order') : null;
-      if (f) { e.preventDefault(); submitOrder(f); }
+      if (f) { e.preventDefault(); submitOrder(f); return; }
+      var fc = e.target && e.target.closest ? e.target.closest('.frcc-fbc') : null;
+      if (fc) { e.preventDefault(); sendComment(fc); }
     });
     els.log.addEventListener('click', function (e) {
       var t = e.target;
@@ -1848,9 +1874,15 @@
       var why = t.closest && t.closest('[data-why]');
       if (why) {
         var wbox = why.closest('.frcc-fb');
-        sendFeedback('down', wbox.getAttribute('data-kind'), why.getAttribute('data-why'));
+        var fid = newFid();
+        // The note box shows only once the Worker has saved the thumbs down and says it takes notes.
+        sendFeedback('down', wbox.getAttribute('data-kind'), why.getAttribute('data-why'), fid, function (canComment) {
+          if (!canComment || !wbox.parentNode || wbox.querySelector('.frcc-fbc, .frcc-fbdone')) return;
+          wbox.className = 'frcc-fb is-done has-note';
+          wbox.querySelector('.frcc-fbhelp').insertAdjacentHTML('beforebegin', commentFormHtml(fid));
+        });
         wbox.className = 'frcc-fb is-done';
-        wbox.innerHTML = '<span>Thanks. That goes to our team so we can fix it. A person can help right now:</span>';
+        wbox.innerHTML = '<span>Thanks. That goes to our team so we can fix it.</span><span class="frcc-fbhelp">A person can help right now:</span>';
         wbox.insertAdjacentHTML('afterend', linksHtml(['contact'], true));
         showEl(wbox.nextElementSibling || wbox);
         return;
@@ -1889,7 +1921,7 @@
     // for tests
     route: route, topics: TOPICS, cleanQuery: cleanQuery, topicScores: topicScores, phonesOpen: phonesOpen, openLine: openLine,
     fmt: fmt, norm: norm, looksLikeCard: looksLikeCard, redact: redact, money: money, MANUAL_LINE: MANUAL_LINE,
-    statusLine: statusLine, parseReply: parseReply, mdHtml: mdHtml, runTool: runTool, oilInfo: oilInfo, oilFinder: oilFinder, parseVisc: parseVisc, wtToCst: wtToCst, cstToWt: cstToWt, WT_SCALES: WT_SCALES,
+    statusLine: statusLine, parseReply: parseReply, mdHtml: mdHtml, runTool: runTool, commentFormHtml: commentFormHtml, oilInfo: oilInfo, oilFinder: oilFinder, parseVisc: parseVisc, wtToCst: wtToCst, cstToWt: cstToWt, WT_SCALES: WT_SCALES,
     parseKitPage: parseKitPage, docsHtml: docsHtml, orderResultHtml: orderResultHtml, trackUrl: trackUrl, parseFaq: parseFaq, faqMatches: faqMatches, findKitItem: findKitItem, findVehicles: findVehicles, fitGuide: fitGuide, pickDrivers: pickDrivers, sheetFor: sheetFor, saleInfo: saleInfo, topicText: topicText,
     _set: function (o) { var c = {}, k; for (k in CFG) c[k] = CFG[k]; for (k in o) c[k] = o[k]; CFG = c; }
   };

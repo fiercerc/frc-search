@@ -30,6 +30,15 @@ export function mask(s, max) {
   return s.slice(0, max || 200);
 }
 
+// A shopper's note: links removed, emails and phone numbers masked, 200 characters.
+export function cleanComment(s) {
+  s = String(s == null ? '' : s).replace(/\b(?:https?:\/\/|www\.)\S+/gi, '[link]').replace(/\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|net|org|info|biz|io|co|ru|cn|xyz|top|shop|site|online|club|link|ly|me|tv|us|uk|ca)\b(?:\/\S*)?/gi, '[link]');
+  return mask(s, 200);
+}
+// Strong language is kept but marked, so the stats page can show it folded shut.
+const ROUGH = /\b(f+u+c*k+\w*|f\*+k\w*|fuk\w*|sh[i1]t+\w*|b[i1]tch\w*|a+ss+hole\w*|cunt\w*|d[i1]ck(head|s)?|pussy|cock(s|sucker\w*)?|wh[o0]re\w*|slut\w*|bastard\w*|fag+(ot)?s?|n[i1]gg\w*|retard\w*|kys|kill yourself|piss off|stfu|gtfo)\b/i;
+export const isRough = (s) => ROUGH.test(String(s || ''));
+
 const KEEP_TEXT_DAYS = 90;
 let ready = false;
 export function _resetForTests() { ready = false; tries.clear(); }
@@ -42,6 +51,8 @@ export async function ensure(db) {
   ]);
   // The thumbs table was made before the "my own test" mark existed: add the column once. Nothing already saved is touched.
   try { await db.prepare('ALTER TABLE chat_feedback ADD COLUMN test INTEGER DEFAULT 0').run(); } catch (e) { }
+  // The optional note after a thumbs down: fid ties the note to its thumbs down, cflag 1 = strong language (shown folded).
+  for (const col of ['fid TEXT', 'comment TEXT', 'cflag INTEGER DEFAULT 0']) { try { await db.prepare('ALTER TABLE chat_feedback ADD COLUMN ' + col).run(); } catch (e) { } }
   try {
     const cutoff = new Date(Date.now() - KEEP_TEXT_DAYS * 86400000).toISOString();
     await db.prepare("UPDATE chat_log SET q = '' WHERE q != '' AND at < ?").bind(cutoff).run();
@@ -135,7 +146,7 @@ async function statsData(env, body) {
     q('SELECT ' + bucket + ' AS b, value, COUNT(*) AS n FROM chat_feedback' + W + ' GROUP BY b, value', since, mod),
     q('SELECT reason, COUNT(*) AS n FROM chat_feedback' + W + " AND value = 'down' GROUP BY reason", since),
     q('SELECT kind, value, COUNT(*) AS n FROM chat_feedback' + W + ' GROUP BY kind, value', since),
-    q('SELECT at, reason, kind, q, a, page, COALESCE(test, 0) AS test FROM chat_feedback' + W + " AND value = 'down' ORDER BY at DESC LIMIT 100", since),
+    q("SELECT at, reason, kind, q, a, page, COALESCE(test, 0) AS test, COALESCE(comment, '') AS comment, COALESCE(cflag, 0) AS cflag FROM chat_feedback" + W + " AND value = 'down' ORDER BY at DESC LIMIT 100", since),
     q('SELECT at, kind, q, a, page, COALESCE(test, 0) AS test FROM chat_feedback' + W + " AND value = 'up' ORDER BY at DESC LIMIT 50", since),
     q('SELECT at, model, turn, q, COALESCE(test, 0) AS test FROM chat_log' + W + " AND type = 'q' ORDER BY at DESC LIMIT 300", since),
     q('SELECT tools, COUNT(*) AS n FROM chat_log' + W + " AND type = 'r' AND tools != '' GROUP BY tools", since),

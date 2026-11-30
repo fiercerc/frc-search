@@ -98,6 +98,7 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; padding-righ
 .qa { margin-top: 6px; max-width: 86ch; overflow-wrap: anywhere; }
 .qa b { font-weight: 600; }
 .qa .a { color: var(--ink2); margin-top: 2px; }
+.qa .note { margin-top: 6px; padding-left: 10px; border-left: 3px solid var(--s2); }
 .qa .a.clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .asked li { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: 2px 12px; padding: 9px 0; }
 .asked time { color: var(--ink2); font-size: 13px; padding-top: 2px; }
@@ -291,7 +292,8 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; padding-righ
     var kind = /^t:/.test(r.kind) ? KIND.topic : (KIND[r.kind] || '');
     return '<li><div class="meta">' + (down ? '<span class="why">' + ICON_DOWN + esc(REASON[r.reason] || REASON.other) + '</span>' : '') +
       '<time>' + esc(when(r.at)) + '</time>' + (kind ? '<span>' + esc(kind) + '</span>' : '') + (r.page ? '<span>on ' + esc(r.page) + '</span>' : '') + testTag(r) + '</div>' +
-      '<div class="qa">' + (r.q ? '<p><b>Asked:</b> ' + esc(r.q) + '</p>' : '') + (r.a ? '<p class="a clamp"><b>Answered:</b> ' + esc(r.a) + '</p><button type="button" class="linkish" data-open>Show the whole answer</button>' : '') + '</div></li>';
+      '<div class="qa">' + (r.q ? '<p><b>Asked:</b> ' + esc(r.q) + '</p>' : '') + (r.a ? '<p class="a clamp"><b>Answered:</b> ' + esc(r.a) + '</p><button type="button" class="linkish" data-open>Show the whole answer</button>' : '') +
+      (r.comment ? (r.cflag ? '<p class="note" hidden><b>Customer\u2019s note:</b> ' + esc(r.comment) + '</p><p class="a">Customer\u2019s note hidden: language. <button type="button" class="linkish" data-note>Show it</button></p>' : '<p class="note"><b>Customer\u2019s note:</b> ' + esc(r.comment) + '</p>') : '') + '</div></li>';
   }
   function ratedList(rows, down, period) {
     var shown = down ? state.downs : state.ups;
@@ -394,6 +396,7 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; padding-righ
     if (t.id === 'astable') { state.table = !state.table; render(); $('astable').focus(); }
     else if (t.id === 'more') { state.shown += 40; $('asked').innerHTML = askedList(state.data); }
     else if (t.hasAttribute('data-more')) { var w = t.getAttribute('data-more'); state[w] += 20; $(w).innerHTML = ratedList(state.data[w], w === 'downs', PERIOD[state.data.range]); }
+    else if (t.hasAttribute('data-note')) { var holder = t.parentNode; holder.previousElementSibling.hidden = false; holder.parentNode.removeChild(holder); }
     else if (t.hasAttribute('data-open')) { var a = t.previousElementSibling; var open = a.classList.toggle('clamp'); t.textContent = open ? 'Show the whole answer' : 'Show less'; }
   });
   $('app').addEventListener('input', function (e) {

@@ -185,3 +185,9 @@ Open the store with `?frcchat=off`, or delete the snippet from the Global Footer
 - Worker: tool `oil_finder`, oil rules in the instructions, follow-ups keep earlier numbers, and the stronger model also answers the next two follow-ups after a setup question. Stats page labels the new tool. Needs Pete's double-click on `1-put-chat-online.cmd`.
 - Hub Chat Stats tab needs the label for `oil_finder` ("Matched oils across brands"): one line for the hub chat.
 - 2:35 PM 11/29: bottle sizes (Pete): PT shock 4 oz, PT diff 2 oz, Flash Point 75 ml (shock and diff), Mugen 50 ml (shock and diff), XTR as printed in the product name (200 ml shock, a few 100 ml; 100 ml diff). `oilInfo` adds `size`; `oil_finder` adds `size` and `per_oz` and tells the assistant to give the size with the price. Widget only, no Worker change.
+
+## 5:10 PM 11/30: optional note after a thumbs down (Pete: "Yes")
+- Chat window: after a thumbs down and a reason, an optional 200-character box ("Want to tell us what went wrong?"). It shows only when the Worker's reply to the thumbs down says `comments: true`. Hidden trap field `website`.
+- Worker: `POST /feedback` with `{comment, fid}` attaches the note to the thumbs down with the same `fid`, only if that row is a thumbs down from the last hour with no note yet. 5 notes an hour per visitor. Links removed, emails and phone numbers masked. Strong language kept with `cflag = 1`. Notes are never shown on the site and never sent to the AI.
+- D1 `chat_feedback` gains `fid`, `comment`, `cflag` (added with ALTER TABLE, existing rows untouched).
+- Stats page: the note shows under the answer; flagged notes are folded behind "Show it". Hub tab needs the same two columns (note for the hub chat).

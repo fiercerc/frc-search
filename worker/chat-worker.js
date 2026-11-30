@@ -14,7 +14,7 @@
 //   PER_IP_HOURLY      (text)    optional cap per visitor per hour. Default: 60
 //   KV                 (KV namespace binding) optional. Makes the daily and hourly caps exact across Cloudflare's servers.
 //   STATS_KEY          (secret)  optional. Opens the private Chat Stats page at /stats (set by 3-add-stats-key.cmd). See chat-stats.js.
-import { logEvent, describeCall, handleStats, ensure, mask } from './chat-stats.js';
+import { logEvent, describeCall, handleStats, ensure, mask, cleanComment, isRough } from './chat-stats.js';
 
 const DEFAULT_ORIGINS = ['https://www.fiercercsolutions.com', 'https://fiercercsolutions.com'];
 const TOOLS_OK = ['search_parts', 'kit_parts', 'kit_docs', 'store_policy', 'oil_finder'];
@@ -274,18 +274,40 @@ async function saveFeedback(env, body, ip) {
   fbMem.set(k, n + 1);
   const row = {
     at: new Date().toISOString(), value: body.value === 'up' ? 'up' : 'down', reason: FB_REASONS.includes(body.reason) ? body.reason : 'other',
-    kind: clip(body.kind, 40), q: mask(body.q, 300), a: mask(body.a, 700), page: clip(body.page, 120), test: body.test === true ? 1 : 0
+    kind: clip(body.kind, 40), q: mask(body.q, 300), a: mask(body.a, 700), page: clip(body.page, 120), test: body.test === true ? 1 : 0,
+    fid: FID_RE.test(String(body.fid || '')) ? body.fid : null
   };
   console.log('chat_feedback ' + JSON.stringify(row));
   try {
     if (env.DB) {
       await ensure(env.DB);
-      await env.DB.prepare('INSERT INTO chat_feedback (at, value, reason, kind, q, a, page, test) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').bind(row.at, row.value, row.reason, row.kind, row.q, row.a, row.page, row.test).run();
+      await env.DB.prepare('INSERT INTO chat_feedback (at, value, reason, kind, q, a, page, test, fid) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(row.at, row.value, row.reason, row.kind, row.q, row.a, row.page, row.test, row.fid).run();
     } else if (env.KV) {
       await env.KV.put('fb:' + row.at + ':' + Math.random().toString(36).slice(2, 8), JSON.stringify(row), { expirationTtl: 15552000 });
     }
   } catch (e) { console.log('chat_feedback save failed'); }
   return true;
+}
+
+// The optional note a shopper can add after a thumbs down. It is only kept when it belongs to a thumbs down saved in the last
+// hour that has no note yet, so it cannot be posted on its own or twice. Never shown on the site, never sent to the AI.
+const FID_RE = /^[0-9a-f]{16,32}$/;
+const noteMem = new Map();
+async function saveComment(env, body, ip) {
+  if (!env.DB || !FID_RE.test(String(body.fid || ''))) return 'ignored';
+  if (body.hp) return 'ignored';                        // the hidden trap box was filled in: not a person
+  const hour = new Date().toISOString().slice(0, 13), k = hour + ip, n = noteMem.get(k) || 0;
+  if (noteMem.size > 5000) noteMem.clear();
+  if (n >= 5) return 'limit';
+  noteMem.set(k, n + 1);
+  const text = cleanComment(body.comment);
+  if (!text) return 'ignored';
+  try {
+    await ensure(env.DB);
+    await env.DB.prepare("UPDATE chat_feedback SET comment = ?, cflag = ? WHERE fid = ? AND value = 'down' AND at >= ? AND (comment IS NULL OR comment = '')")
+      .bind(text, isRough(text) ? 1 : 0, body.fid, new Date(Date.now() - 3600000).toISOString()).run();
+  } catch (e) { console.log('chat_feedback note save failed'); }
+  return 'ok';
 }
 
 export default {
@@ -306,9 +328,15 @@ export default {
     let body;
     try { body = JSON.parse(text); } catch (e) { return reply({ error: 'bad request' }, 400, origin); }
     if (path.endsWith('/feedback')) {
+      const fip = req.headers.get('CF-Connecting-IP') || 'unknown';
+      if (body && typeof body.comment === 'string' && body.value === undefined) {
+        const res = await saveComment(env, body, fip);
+        return reply({ ok: res !== 'limit' }, res === 'limit' ? 429 : 200, origin);   // a dropped note looks the same as a saved one
+      }
       if (!body || (body.value !== 'up' && body.value !== 'down')) return reply({ error: 'bad feedback' }, 400, origin);
-      const saved = await saveFeedback(env, body, req.headers.get('CF-Connecting-IP') || 'unknown');
-      return reply({ ok: saved }, saved ? 200 : 429, origin);
+      const saved = await saveFeedback(env, body, fip);
+      // comments: this Worker takes an optional note after a thumbs down (only with a database to keep it in).
+      return reply({ ok: saved, comments: !!env.DB }, saved ? 200 : 429, origin);
     }
     const test = !!(body && body.test === true);   // the owner's own browser: kept apart on the stats page
     if (path.endsWith('/order')) {
