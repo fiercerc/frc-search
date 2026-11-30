@@ -192,3 +192,4 @@ Open the store with `?frcchat=off`, or delete the snippet from the Global Footer
 - D1 `chat_feedback` gains `fid`, `comment`, `cflag` (added with ALTER TABLE, existing rows untouched).
 - Stats page: the note shows under the answer; flagged notes are folded behind "Show it". Hub tab needs the same two columns (note for the hub chat).
 - 5:45 PM 11/30: small x on the floating chat button shrinks it to its icon (Pete: "do 1"). Remembered in that browser (localStorage frcc-mini); the teaser bubble stays off while it is small. Widget only.
+- 5:50 PM 11/30: go-live prep. Test data cleared (backup tables chat_log_backup_20261130 and chat_feedback_backup_20261130 in D1). DAILY_CALLS set to 1000 in wrangler.jsonc on Pete's PC (backup wrangler.before-cap-1000.jsonc.bak); needs his double-click. Hub variable CHAT_DAILY_CALLS must follow (hub chat). Pete plans a post to stress test, then trim the cap with real data.
