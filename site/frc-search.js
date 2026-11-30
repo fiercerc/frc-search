@@ -2044,25 +2044,61 @@
     ensureLoaded();
   }
 
+  /* Keeping the product list fresh.
+   * The browser saves the product file for up to 10 minutes, so right after an update some shoppers (and the chat) still saw the old stock.
+   * Now the copy the browser already has is used straight away, exactly as before, so nothing waits. Once the page is idle the browser
+   * quietly asks GitHub whether the file changed. Nothing changed: a reply of a few hundred bytes. Changed: the new list is swapped in
+   * and an open search box is redrawn with it. */
+  function parseIndexText(t) {
+    return JSON.parse(String(t).replace(/^\s*window\.FRCS_INDEX\s*=\s*/, '').replace(/;\s*$/, ''));
+  }
+  function indexBase(url) { return String(url).replace(/[?#].*$/, ''); } // the 10-minute ?v= label is not needed: asking again is cheap
+  function fetchIndex(url, mode) {
+    return root.fetch(indexBase(url), { credentials: 'omit', cache: mode }).then(function (r) {
+      if (!r.ok) throw new Error('product data failed to load');
+      return r.text();
+    }).then(parseIndexText);
+  }
+  function whenIdle(fn) { if (typeof root.requestIdleCallback === 'function') root.requestIdleCallback(fn); else setTimeout(fn, 300); }
+  function watchIndex(url, have, onNewer) {
+    if (typeof root.fetch !== 'function') return;
+    whenIdle(function () {
+      fetchIndex(url, 'no-cache').then(function (d) {
+        if (d && d.built && (!have || d.built !== have.built)) onNewer(d);
+      }).catch(function () { /* keep the list already on screen */ });
+    });
+  }
+  function adoptIndex(d) {
+    load(d);
+    // Redraw whatever is open, unless the shopper is arrowing through the rows.
+    var inSheet = !!(sheet && !sheet.hidden), inp = inSheet ? $('#frcs-sheet-input', sheet) : (dd && !dd.hidden ? activeInput : null);
+    if (inp && inp.value && inp.value.trim() && activeIdx < 0) renderPanel(inp.value);
+  }
+
   function ensureLoaded() {
     if (engine || loading || !CFG.indexUrl) return;
-    var get;
-    if (/\.js(\?|$)/.test(CFG.indexUrl)) {
+    var get, asScript = /\.js(\?|$)/.test(CFG.indexUrl);
+    if (asScript) {
       // Product data shipped as a script (window.FRCS_INDEX = {...}) for hosts that only accept .js files.
-      get = new Promise(function (res, rej) {
-        if (root.FRCS_INDEX) return res(root.FRCS_INDEX);
-        var s = document.createElement('script');
-        s.src = CFG.indexUrl; s.async = true;
-        s.onload = function () { root.FRCS_INDEX ? res(root.FRCS_INDEX) : rej(new Error('no product data')); };
-        s.onerror = function () { rej(new Error('product data failed to load')); };
-        document.head.appendChild(s);
-      });
+      var viaScript = function () {
+        return new Promise(function (res, rej) {
+          if (root.FRCS_INDEX) return res(root.FRCS_INDEX);
+          var s = document.createElement('script');
+          s.src = CFG.indexUrl; s.async = true;
+          s.onload = function () { root.FRCS_INDEX ? res(root.FRCS_INDEX) : rej(new Error('no product data')); };
+          s.onerror = function () { rej(new Error('product data failed to load')); };
+          document.head.appendChild(s);
+        });
+      };
+      // The saved copy first (nothing waits); if the browser cannot read it that way, the old script way still works.
+      get = typeof root.fetch === 'function' ? fetchIndex(CFG.indexUrl, 'default').catch(viaScript) : viaScript();
     } else {
       get = fetch(CFG.indexUrl, { credentials: 'omit' }).then(function (r) { return r.json(); });
     }
     loading = get.then(function (data) {
       load(data);
       root.FRCS_INDEX = null;
+      if (asScript) watchIndex(CFG.indexUrl, data, adoptIndex);
     }).catch(function (e) { loading = null; if (root.console) console.warn('Fierce RC Search: could not load product data', e); });
   }
 
@@ -2117,7 +2153,7 @@
     init: init,
     load: load,
     Engine: Engine,
-    _util: { prep: prep, textTokens: textTokens, compact: compact, stem: stem, damerau: damerau },
+    _util: { prep: prep, textTokens: textTokens, compact: compact, stem: stem, damerau: damerau, parseIndexText: parseIndexText, indexBase: indexBase, fetchIndex: fetchIndex, watchIndex: watchIndex },
     get engine() { return engine; },
     search: function (q, o) { return engine ? engine.search(q, o) : null; }
   };
