@@ -191,3 +191,4 @@ Open the store with `?frcchat=off`, or delete the snippet from the Global Footer
 - Worker: `POST /feedback` with `{comment, fid}` attaches the note to the thumbs down with the same `fid`, only if that row is a thumbs down from the last hour with no note yet. 5 notes an hour per visitor. Links removed, emails and phone numbers masked. Strong language kept with `cflag = 1`. Notes are never shown on the site and never sent to the AI.
 - D1 `chat_feedback` gains `fid`, `comment`, `cflag` (added with ALTER TABLE, existing rows untouched).
 - Stats page: the note shows under the answer; flagged notes are folded behind "Show it". Hub tab needs the same two columns (note for the hub chat).
+- 5:45 PM 11/30: small x on the floating chat button shrinks it to its icon (Pete: "do 1"). Remembered in that browser (localStorage frcc-mini); the teaser bubble stays off while it is small. Widget only.

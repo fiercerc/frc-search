@@ -1805,7 +1805,8 @@
     host.style.setProperty('--frcc-bottom', Math.max(0, +CFG.bottom || 0) + 'px');
     host.innerHTML =
       '<div class="frcc-teaser" hidden><button type="button" class="frcc-teaser-go"><span class="frcc-teaser-who"><i aria-hidden="true">' + ICON.chat + '</i>Fierce RC Assistant</span>Not sure what fits? Tell me what you drive and I’ll find the right part.</button><button type="button" class="frcc-teaser-x" aria-label="Dismiss">' + ICON.close + '</button></div>' +
-      '<button type="button" class="frcc-launch" aria-label="Open chat: find parts and get help" aria-expanded="false" aria-controls="frcc-panel"><span class="frcc-launch-ic" aria-hidden="true">' + ICON.chat + '<i class="frcc-led"></i></span><span class="frcc-launch-tx"><b class="frcc-launch-label">Ask Fierce RC</b><small>Parts, fitment &amp; setup help</small></span></button>' +
+      '<span class="frcc-launchwrap"><button type="button" class="frcc-launch" aria-label="Open chat: find parts and get help" aria-expanded="false" aria-controls="frcc-panel"><span class="frcc-launch-ic" aria-hidden="true">' + ICON.chat + '<i class="frcc-led"></i></span><span class="frcc-launch-tx"><b class="frcc-launch-label">Ask Fierce RC</b><small>Parts, fitment &amp; setup help</small></span></button>' +
+      '<button type="button" class="frcc-min" aria-label="Make the chat button smaller" title="Make this smaller"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span>' +
       '<div class="frcc-scrim" hidden></div>' +
       '<section class="frcc-panel" id="frcc-panel" role="dialog" aria-label="Fierce RC Solutions help chat" hidden>' +
         '<header class="frcc-head"><span class="frcc-mark" aria-hidden="true">' + ICON.chat + '</span>' +
@@ -1827,6 +1828,16 @@
     };
     renderStatus();
     els.launch.addEventListener('click', function () { setOpen(true); });
+    // The small x shrinks the button to just its icon for shoppers who do not want it in the way. The browser remembers.
+    var minBtn = $('.frcc-min', els.root);
+    try { if (root.localStorage.getItem('frcc-mini') === '1') els.root.setAttribute('data-mini', 'yes'); } catch (e) { }
+    if (minBtn) minBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      els.root.setAttribute('data-mini', 'yes');
+      try { root.localStorage.setItem('frcc-mini', '1'); } catch (x) { }
+      track('chat_minimize', {});
+      els.launch.focus();
+    });
     els.teaser.addEventListener('click', function (e) {
       if (e.target.closest('.frcc-teaser-x')) { hideTeaser(true); return; }
       setOpen(true);

@@ -48,6 +48,15 @@
 .frcc .frcc-launch:hover { transform: translateY(-2px); }
 .frcc .frcc-launch:active { transform: scale(.97); }
 .frcc .frcc-launch[data-state="hidden"] { opacity: 0; transform: scale(.85); pointer-events: none; }
+/* The small x on the corner shrinks the button to its icon. */
+.frcc .frcc-launchwrap { position: relative; display: inline-flex; }
+.frcc .frcc-min { position: absolute; top: -9px; left: -9px; width: 24px; height: 24px; border-radius: 50%; background: #fff; color: #0B1220; display: grid; place-items: center; box-shadow: 0 1px 4px rgba(4, 8, 18, .45), inset 0 0 0 1px rgba(11, 18, 32, .18); transition: opacity .2s; }
+.frcc .frcc-min::before { content: ""; position: absolute; inset: -9px; }
+.frcc .frcc-min svg { width: 12px; height: 12px; }
+.frcc .frcc-launch[data-state="hidden"] + .frcc-min, .frcc[data-mini="yes"] .frcc-min { opacity: 0; pointer-events: none; }
+.frcc[data-mini="yes"] .frcc-launch { height: 54px; padding: 0 6px; gap: 0; border-radius: 16px; }
+.frcc[data-mini="yes"] .frcc-launch-tx { display: none; }
+.frcc[data-mini="yes"] .frcc-teaser { display: none !important; }
 .frcc .frcc-launch-ic { position: relative; width: 42px; height: 42px; border-radius: 10px; background: var(--c-btn); color: var(--c-on); display: grid; place-items: center; }
 .frcc .frcc-launch-ic svg { width: 24px; height: 24px; }
 .frcc .frcc-launch-ic .frcc-led { position: absolute; top: -4px; right: -4px; width: 13px; height: 13px; border: 2.5px solid var(--c-dark); }
