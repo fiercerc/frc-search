@@ -674,8 +674,10 @@
       if (url && typeof fetch === 'function') fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, credentials: 'omit', keepalive: true,
         body: JSON.stringify({ comment: redact(text, 200), fid: form.getAttribute('data-fid'), hp: String(hp && hp.value || '').slice(0, 40) || undefined }) }).catch(function () { });
     } catch (e) { }
-    var done = root.document.createElement('span'); done.className = 'frcc-fbdone'; done.textContent = 'Thanks, we got your note.';
-    form.parentNode.replaceChild(done, form);
+    // One thank-you, not two: the first line becomes the confirmation and the box goes away.
+    var box = form.parentNode, first = box.querySelector('span');
+    if (first && first.className !== 'frcc-fbhelp') { first.className = 'frcc-fbdone'; first.textContent = 'Thanks, we got your note. It goes to our team so we can fix it.'; box.removeChild(form); }
+    else { var done = root.document.createElement('span'); done.className = 'frcc-fbdone'; done.textContent = 'Thanks, we got your note.'; box.replaceChild(done, form); }
   }
   function feedbackHtml(kind) {
     return '<div class="frcc-fb" data-kind="' + esc(kind) + '"><span>Was this answer helpful?</span>' +
