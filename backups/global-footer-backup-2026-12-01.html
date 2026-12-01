@@ -1,0 +1,199 @@
+<!--START: 3dcart stats-->
+<script type="text/javascript" language="JavaScript">
+var file='/stats/count.asp';
+var stats_d=new Date();
+var stats_s=stats_d.getSeconds();
+var stats_m=stats_d.getMinutes();
+var stats_x=stats_s*stats_m;
+var prdID = '[catalogid]';
+var catID = '[catid]';
+stats_f='' + escape(document.referrer); stats_f=stats_f.replace('_','----');
+if (navigator.appName=='Netscape'){stats_b='NS';}
+if (navigator.appName=='Microsoft Internet Explorer'){stats_b='MSIE';}
+if (navigator.appVersion.indexOf('MSIE 3')>0) {stats_b='MSIE';}
+stats_u='' + escape(document.URL); stats_u=stats_u.replace('_','----'); stats_w=screen.width; stats_h=screen.height;
+stats_v=navigator.appName;
+stats_fs = window.screen.fontSmoothingEnabled;
+if (stats_v != 'Netscape') {stats_c=screen.colorDepth;}
+else {stats_c=screen.pixelDepth;}
+stats_j=navigator.javaEnabled();
+info='w=' + stats_w + '&h=' + stats_h + '&c=' + stats_c + '&r=' + stats_f + '&u='+ stats_u + '&fs=' + stats_fs + '&b=' + stats_b + '&x=' + stats_x + '&cat=' + catID + '&prd=' + prdID;
+document.write('<img src="' + file + '?'+info+ '" width=1 height=1 border=0>');
+</script>
+<noscript>
+<img src="/stats/count.asp" width=90 height=30 border=0>
+</noscript>
+<!--END: 3dcart stats-->
+<script>
+(function () {
+  try {
+    var metaTag = document.querySelector('meta[itemprop="availability"]');
+    var statusInput = document.getElementById('availability_itemprop');
+    if (!metaTag || !statusInput) return;
+
+    var status = (statusInput.value || '').trim();
+
+    var map = {
+      'In Stock.': 'https://schema.org/InStock',
+      'Out of Stock.': 'https://schema.org/OutOfStock',
+      'Back Order.': 'https://schema.org/BackOrder',
+      'Discontinued.': 'https://schema.org/Discontinued',
+      'Special Order.': 'https://schema.org/PreOrder'
+    };
+
+    var schemaValue = map[status];
+    if (schemaValue) {
+      metaTag.setAttribute('content', schemaValue);
+    }
+  } catch (e) {
+    // fail silently, never break the page
+  }
+})();
+</script>
+ <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "OnlineStore",
+      "@id": "https://fiercercsolutions.com/#organization",
+      "name": "Fierce RC Solutions",
+      "legalName": "Fierce RC Solutions Inc.",
+      "url": "https://fiercercsolutions.com/",
+      "logo": "https://fiercercsolutions.com/assets/images/FIERCE-RC_MAIN_LOGO_BLUE.png",
+      "image": "https://fiercercsolutions.com/assets/images/og_image_1200x630_v2.jpg",
+      "description": "Race-focused RC hobby shop selling 1/8 and 1/10 RC racing kits, parts and upgrades from Tekno RC, Team Associated, HB Racing, Mugen Seiki and more.",
+      "foundingDate": "2011",
+      "telephone": "+1-708-737-7615",
+      "email": "pete@fiercercsolutions.com",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "16308 107th Ave, Unit 6",
+        "addressLocality": "Orland Park",
+        "addressRegion": "IL",
+        "postalCode": "60467",
+        "addressCountry": "US"
+      },
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "contactType": "customer service",
+        "telephone": "+1-708-737-7615",
+        "email": "pete@fiercercsolutions.com",
+        "availableLanguage": "English"
+      },
+      "sameAs": [
+        "https://www.facebook.com/FierceRCSolutions",
+        "https://www.instagram.com/fierce_rc/"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://fiercercsolutions.com/#website",
+      "url": "https://fiercercsolutions.com/",
+      "name": "Fierce RC Solutions",
+      "publisher": {
+        "@id": "https://fiercercsolutions.com/#organization"
+      }
+    }
+  ]
+}
+</script>
+
+<!-- Fierce RC Search. Loads for every visitor. Emergency off: open the store with ?frcs=off (turn back on with ?frcs=on). -->
+<script>
+(function () {
+  try {
+    var m = location.search.match(/(\?|&)frcs=(on|off)\b/);
+    if (m) localStorage.setItem('frcs-off', m.pop() === 'off' ? '1' : '0');
+    if (localStorage.getItem('frcs-off') === '1') return;
+  } catch (e) { return; }
+  var base = 'https://fiercerc.github.io/frc-search/';
+  var ver = Math.floor(Date.now() / 600000); // refresh files at most every 10 minutes
+  var css = document.createElement('link');
+  css.rel = 'stylesheet'; css.href = base + 'frc-search.css?v=' + ver;
+  document.head.appendChild(css);
+  window.FRCS_MANUAL = true;
+  window.FRCS_CONFIG = { indexUrl: base + 'frc-index.js?v=' + ver, inputSelector: '#frcs-q', resultsMount: '#frcs-results', fonts: false };
+
+  // Search page: hide FusionBot's results the moment this runs (the page is already built here) so shoppers
+  // never see them flash before the new results appear. They come back on their own if the new search can't load.
+  var early = null;
+  function claimResults() {
+    if (location.pathname !== '/search.html') return;
+    Array.prototype.forEach.call(document.getElementsByTagName('span'), function (el) {
+      if (/^\s*FusionBot Search Results\s*$/.test(el.textContent)) el.textContent = 'Search Results';
+    });
+    // FusionBot's "loading" spinner never goes away once FusionBot is cancelled, so it is hidden here.
+    var spin = document.getElementById('fbSpinner');
+    if (spin) spin.style.display = 'none';
+    if (early) return;
+    var fb = document.getElementById('fusionbot-content');
+    if (!fb || document.getElementById('frcs-results')) return;
+    var row = fb;
+    while (row && !(row.classList && row.classList.contains('row'))) row = row.parentNode;
+    var target = row || fb.parentNode;
+    var mount = document.createElement('div');
+    mount.id = 'frcs-results'; mount.style.padding = '0 15px';
+    mount.innerHTML = '<p data-frcs-wait="1" style="margin:0;padding:48px 0;text-align:center;color:#666;font:14px Roboto,Arial,sans-serif">Loading results...</p>';
+    target.parentNode.insertBefore(mount, target);
+    target.style.display = 'none';
+    early = { target: target, mount: mount };
+  }
+  function giveBack() {
+    if (!early) return;
+    early.target.style.display = '';
+    // Say so in plain words and point to the phone and the menu. Styles are inline on purpose: the search's own stylesheet
+    // comes from the same place that just failed. FusionBot's results (if it is still active) show below this note.
+    early.mount.innerHTML = '<div role="alert" style="margin:0 0 24px;padding:20px 22px;border:1px solid #c9ced6;border-left:4px solid #14284b;background:#fff;color:#222;font:15px/1.55 Roboto,Arial,sans-serif">' +
+      '<strong style="display:block;margin-bottom:4px;font-size:17px">Search is taking a break.</strong>' +
+      'We are working on it. Use the categories and manufacturers in the menu, or call <b>708-737-7615</b> (M–F 8am–5pm CST) and we will find your part. ' +
+      '<a href="/contact-us.html" style="color:#14284b;font-weight:700">Send us the part you need</a>.</div>';
+    early = null;
+  }
+  claimResults();
+
+  function swap() {
+    // Take the header search box away from FusionBot.
+    var box = document.getElementById('searchBox');
+    if (box && !document.getElementById('frcs-q')) {
+      var fresh = box.cloneNode(true);
+      box.parentNode.replaceChild(fresh, box);
+      var inp = fresh.getElementsByTagName('input').item(0);
+      if (inp) { inp.id = 'frcs-q'; inp.className = inp.className.replace(/\bsearchlight\b/g, ''); }
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('.searchlight-balloon'), function (b) { b.parentNode.removeChild(b); });
+    claimResults();
+    var s = document.createElement('script');
+    s.src = base + 'frc-search.js?v=' + ver;
+    s.onload = function () {
+      try { if (!window.FRCSearch) throw 0; window.FRCSearch.init(); } catch (e) { giveBack(); }
+    };
+    s.onerror = giveBack;
+    document.body.appendChild(s);
+    // Safety net: if the new results never appear, say so (and show FusionBot's results again if it is still active).
+    setTimeout(function () { if (early && early.mount.querySelector('[data-frcs-wait]')) giveBack(); }, 15000);
+  }
+  if (document.readyState === 'complete') swap();
+  else window.addEventListener('load', swap);
+})();
+</script>
+<!-- end Fierce RC Search -->
+<!-- Fierce RC: line up the Amazon Pay button with the PayPal buttons on the cart page -->
+<style>#AmazonPayButton2,.third-party-payment .amazon_pay_button{width:100% !important;max-width:250px !important;margin-left:0 !important;margin-right:0 !important}</style>
+
+<!-- Fierce RC: private preview of the 2026 theme. Does nothing unless this browser opened the store once with ?frc26=on (turn off with ?frc26=off). -->
+<script>
+(function(){try{var m=location.search.match(/[?&]frc26=(on|off)\b/);if(m)localStorage.setItem('frc26',m[1]);if(localStorage.getItem('frc26')!=='on')return;
+var h=document.documentElement;h.style.visibility='hidden';setTimeout(function(){h.style.visibility=''},4000);
+fetch('/assets/templates/look-core/frc26-preview.html?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){(new Function(t))()}).catch(function(){h.style.visibility=''});
+}catch(e){document.documentElement.style.visibility=''}})();
+</script>
+
+<!-- Fierce RC chat assistant: PREVIEW ONLY. Does nothing unless this browser opened the store with ?frcchat=on (turn off with ?frcchat=off). -->
+<script>
+(function(){try{var m=location.search.match(/[?&]frcchat=(on|off)\b/);if(m)localStorage.setItem('frcchat-preview',m[1]==='on'?'1':'0');if(localStorage.getItem('frcchat-preview')!=='1')return;
+function go(){var s=document.createElement('script');s.src='https://fiercerc.github.io/frc-search/frc-chat-loader.js?v='+Math.floor(Date.now()/600000);document.body.appendChild(s);}
+function idle(){if(window.requestIdleCallback)requestIdleCallback(go,{timeout:2500});else setTimeout(go,600);}
+if(document.readyState==='complete')idle();else window.addEventListener('load',idle);}catch(e){}})();
+</script>
+<!-- end Fierce RC chat preview -->
