@@ -306,7 +306,7 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; padding-righ
   }
   // The assistant's answer as it was written, with its on-screen markers turned into plain notes.
   function answerHtml(a) {
-    return esc(a).replace(/\[\[show:\s*([^\]]*)\]\]/g, '<i>[showed parts: $1]</i>').replace(/\[\[([a-z]+)(?::\s*([^\]]*))?\]\]/g, '<i>[$1 button]</i>').replace(/\n+/g, '<br>');
+    return esc(a).replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>').replace(/\[\[show:\s*([^\]]*)\]\]/g, '<i>[showed parts: $1]</i>').replace(/\[\[([a-z]+)(?::\s*([^\]]*))?\]\]/g, '<i>[$1 button]</i>').replace(/\n+/g, '<br>');
   }
   function askedList(d) {
     var f = state.filter.toLowerCase(), rows = d.questions.filter(function (r) { return !f || (String(r.q) + ' ' + String(r.a || '')).toLowerCase().indexOf(f) >= 0; });

@@ -212,6 +212,12 @@ ok(d.since > '2026-01-01' || new Date(d.since).getTime() > Date.now() - 92 * 864
   const oldRow = DB4.rows("SELECT q, a FROM chat_log WHERE qid = 'aaaaaaaaaaaaaaaa'")[0];
   ok(oldRow.q === '' && oldRow.a === '', 'answers: after 90 days the answer text is cleared along with the question');
   ok(/answerHtml/.test(PAGE) && /what the assistant answered/.test(PAGE), 'answers: the stats page shows the answer under each question');
+  {
+    const src = PAGE.slice(PAGE.indexOf('function answerHtml'), PAGE.indexOf('function askedList'));
+    const esc = (x) => String(x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const answerHtml = new Function('esc', src + '; return answerHtml;')(esc);
+    ok(answerHtml('The arms are **TKR9516**.\n<b>x</b> [[show: TKR9516]] [[docs]]') === 'The arms are <b>TKR9516</b>.<br>&lt;b&gt;x&lt;/b&gt; <i>[showed parts: TKR9516]</i> <i>[docs button]</i>', 'answers: the bot\u2019s bold shows as bold, typed tags stay escaped, markers become plain notes');
+  }
   globalThis.fetch = async () => ai({ input_tokens: 10, output_tokens: 5 });
 }
 
