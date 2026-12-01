@@ -1226,15 +1226,15 @@
   }
 
   // ---------------- oils: one common scale across brands ----------------
-  // cSt is the common scale. CPS (Flash Point) and Mugen's # are the same number as cSt for RC silicone oil.
+  // CST is the common scale. CPS (Flash Point) and Mugen's # are the same number as CST for RC silicone oil.
   // WT is not a standard: every brand has its own chart, so a WT number only means something with its brand.
-  // Team Associated: its own chart (the cSt is printed on its bottles). XTR: the chart published for XTR oils by RSRC, XTR's maker.
-  // Both read 11/29/2026. Pairs are [WT, cSt].
+  // Team Associated: its own chart (the CST is printed on its bottles). XTR: the chart published for XTR oils by RSRC, XTR's maker.
+  // Both read 11/29/2026. Pairs are [WT, CST].
   var WT_SCALES = {
     associated: { name: 'Team Associated', t: [[10, 100], [15, 150], [20, 200], [22.5, 238], [25, 275], [27.5, 313], [30, 350], [32.5, 388], [35, 425], [37.5, 463], [40, 500], [42.5, 538], [45, 575], [47.5, 613], [50, 650], [55, 725], [60, 800], [70, 900], [80, 1000]] },
     xtr: { name: 'XTR', t: [[10, 100], [15, 150], [20, 200], [22.5, 250], [25, 275], [27.5, 300], [30, 350], [32.5, 375], [35, 400], [37.5, 450], [40, 500], [42.5, 525], [45, 550], [47.5, 600], [50, 650], [55, 700], [57.5, 750], [60, 800], [62.5, 850], [65, 900], [70, 950], [75, 1000]] }
   };
-  // Straight-line reading between two chart rows. from/to are the column numbers (0 = WT, 1 = cSt).
+  // Straight-line reading between two chart rows. from/to are the column numbers (0 = WT, 1 = CST).
   function chartRead(t, x, from, to) {
     if (x <= t[0][from]) return t[0][to] * x / t[0][from];
     for (var i = 1; i < t.length; i++) if (x <= t[i][from]) return t[i - 1][to] + (t[i][to] - t[i - 1][to]) * (x - t[i - 1][from]) / (t[i][from] - t[i - 1][from]);
@@ -1246,7 +1246,7 @@
   var OIL_BRANDS = [/^pt\b|pt racing/i, /flash ?point/i, /^xtr\b/i, /mugen/i];
   function oilRank(brand) { for (var i = 0; i < OIL_BRANDS.length; i++) if (OIL_BRANDS[i].test(brand)) return i; return OIL_BRANDS.length; }
   function commas(v) { return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
-  // What a catalog item is as an oil: shock or diff, its rating exactly as the bottle says it, and that rating in cSt.
+  // What a catalog item is as an oil: shock or diff, its rating exactly as the bottle says it, and that rating in CST.
   function oilInfo(E, it) {
     if (!E || !it || !E.cats) return null;
     var cats = (it.k || []).map(function (i) { return E.cats[i]; });
@@ -1255,10 +1255,10 @@
     var n = String(it.n || ''), brand = (E.brands && E.brands[it.b]) || '', m, o = { kind: kind, brand: brand, rank: oilRank(brand) };
     if ((m = n.match(/(\d+(?:\.\d+)?)\s*WT\b/i))) {
       o.scale = /xtr/i.test(brand) ? 'xtr' : 'associated'; o.wt = +m[1]; o.cst = wtToCst(o.scale, o.wt);
-      o.rating = m[1] + ' WT (' + WT_SCALES[o.scale].name + ' scale, about ' + o.cst + ' cSt)';
-    } else if ((m = n.match(/([\d,]+)\s*(CST|CPS)\b/i))) { o.cst = +m[1].replace(/,/g, ''); o.rating = commas(o.cst) + ' ' + (/cps/i.test(m[2]) ? 'CPS' : 'cSt'); }
+      o.rating = m[1] + ' WT (' + WT_SCALES[o.scale].name + ' scale, about ' + o.cst + ' CST)';
+    } else if ((m = n.match(/([\d,]+)\s*(CST|CPS)\b/i))) { o.cst = +m[1].replace(/,/g, ''); o.rating = commas(o.cst) + ' ' + (/cps/i.test(m[2]) ? 'CPS' : 'CST'); }
     else if ((m = n.match(/#\s*([\d,]+)/))) { o.cst = +m[1].replace(/,/g, ''); o.rating = '#' + commas(o.cst); }
-    else if ((m = n.match(/\b(\d+(?:\.\d+)?)K\b/))) { o.cst = Math.round(+m[1] * 1000); o.rating = m[1] + 'K (' + commas(o.cst) + ' cSt)'; }
+    else if ((m = n.match(/\b(\d+(?:\.\d+)?)K\b/))) { o.cst = Math.round(+m[1] * 1000); o.rating = m[1] + 'K (' + commas(o.cst) + ' CST)'; }
     else return null;
     if (!(o.cst > 0)) return null;
     // Bottle size: from the product name when it is printed there (PT shock oil, all XTR), otherwise the sizes Pete gave on 11/29/2026:
@@ -1272,7 +1272,7 @@
     if (o.ml) o.size = o.oz ? o.oz + ' oz (' + o.ml + ' ml)' : o.ml + ' ml (' + (Math.round(o.ml / 29.57 * 10) / 10) + ' oz)';
     return o;
   }
-  // "30wt", "32.5 WT", "350cst", "#450", "7k", "7000" -> cSt. A bare number up to 100 on a shock oil is a WT.
+  // "30wt", "32.5 WT", "350cst", "#450", "7k", "7000" -> CST. A bare number up to 100 on a shock oil is a WT.
   function parseVisc(s, kind, scale) {
     s = String(s == null ? '' : s).toLowerCase().replace(/,/g, '');
     var m = s.match(/(\d+(?:\.\d+)?)\s*(k\b|wt\b|w\b|weight|cst|cps|cs\b)?/);
@@ -1316,10 +1316,10 @@
       if (single || none || g.length === 1) show.push(g[0].it.s);
       else { var byC = g.slice().sort(function (x, y) { return x.o.cst - y.o.cst; }); show.push(byC[0].it.s, byC[byC.length - 1].it.s); }
     });
-    var said = function (p) { return p.wt != null ? p.wt + ' WT' : commas(p.cst) + ' cSt'; };
+    var said = function (p) { return p.wt != null ? p.wt + ' WT' : commas(p.cst) + ' CST'; };
     var out = {
       kind: kind + ' oil',
-      asked: (b && !single ? said(a) + ' to ' + said(b) : said(a)) + (a.wt != null ? ' on the ' + WT_SCALES[a.scale].name + ' scale, which is ' + (single ? commas(lo) : commas(lo) + ' to ' + commas(hi)) + ' cSt' : ''),
+      asked: (b && !single ? said(a) + ' to ' + said(b) : said(a)) + (a.wt != null ? ' on the ' + WT_SCALES[a.scale].name + ' scale, which is ' + (single ? commas(lo) : commas(lo) + ' to ' + commas(hi)) + ' CST' : ''),
       oils: rows.map(function (x) {
         var r = compact(x.it); r.brand = x.o.brand; r.rating = x.o.rating; r.cst = x.o.cst;
         if (x.o.size) { r.size = x.o.size; r.per_oz = '$' + ((r.sale_price || r.price) / (x.o.ml / 29.57)).toFixed(2) + ' per oz'; }
@@ -1328,7 +1328,7 @@
         return r;
       }),
       show_first: show,
-      how_to_answer: 'These are in stock and already in the store\'s preferred brand order: keep that order. Put show_first in [[show:]]. Say each rating exactly as "rating" gives it (add same_as when it helps); never read a weight from a part number. Give each oil\'s bottle size with its price (for example "PT Racing 400 cSt, 4 oz, $10.99"). Bottle sizes differ by brand, so when you show two brands say in a few words which is the bigger bottle or the better value per ounce (per_oz), without putting either brand down. cSt, CPS and Mugen # are the same number. WT is different for every brand, so never compare WT numbers across brands yourself.'
+      how_to_answer: 'These are in stock and already in the store\'s preferred brand order: keep that order. Put show_first in [[show:]]. Say each rating exactly as "rating" gives it (add same_as when it helps); never read a weight from a part number. Give each oil\'s bottle size with its price (for example "PT Racing 400 CST, 4 oz, $10.99"). Bottle sizes differ by brand, so when you show two brands say in a few words which is the bigger bottle or the better value per ounce (per_oz), without putting either brand down. CST, CPS and Mugen # are the same number. Always write the unit as CST, all capitals, the way the bottles and our product names print it. WT is different for every brand, so never compare WT numbers across brands yourself.'
     };
     if (none) out.nothing_in_range = 'Nothing in stock is inside the asked range. These are the closest in stock: say so, and say whether each is thinner or thicker.';
     return out;

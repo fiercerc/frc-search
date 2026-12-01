@@ -1,11 +1,11 @@
 {
- "about": "Box-stock numbers read from each manufacturer's own factory setup sheet (the sheets on our kit pages, or the setup sheet page in the kit's manual), 11/27/2026. A starting point only: track, temperature and driving style change it. Units are as printed on each sheet: Tekno shock oil in cSt, Team Associated shock fluid in wt and springs by color; diff oil in cSt (7k = 7,000); lengths in mm. Some springs are used at both ends, so a spring can appear front and rear. HB Racing sheets print shock oil in wt, springs by color (1/8) or number (1/10), and some camber and toe values without a plus or minus sign: pass those on exactly as printed and say the sheet shows no sign. Mugen oils are Mugen's own numbers (#550 shock oil, #5,000 diff oil).",
+ "about": "Box-stock numbers read from each manufacturer's own factory setup sheet (the sheets on our kit pages, or the setup sheet page in the kit's manual), 11/27/2026. A starting point only: track, temperature and driving style change it. Units are as printed on each sheet: Tekno shock oil in CST, Team Associated shock fluid in wt and springs by color; diff oil in CST (7k = 7,000); lengths in mm. Some springs are used at both ends, so a spring can appear front and rear. HB Racing sheets print shock oil in wt, springs by color (1/8) or number (1/10), and some camber and toe values without a plus or minus sign: pass those on exactly as printed and say the sheet shows no sign. Mugen oils are Mugen's own numbers (#550 shock oil, #5,000 diff oil).",
  "kits": {
   "TKR9005": {
    "name": "Tekno EB48 2.2",
    "sheet": "Tekno Factory Baseline Setup (box stock)",
    "front": {
-    "shock_oil": "500 cSt",
+    "shock_oil": "500 CST",
     "piston": "TKR6138",
     "spring": "TKR6032B",
     "ride_height": "23 mm",
@@ -21,7 +21,7 @@
     "tower": "TKR9268E"
    },
    "rear": {
-    "shock_oil": "600 cSt",
+    "shock_oil": "600 CST",
     "piston": "TKR6139",
     "spring": "TKR6032B",
     "ride_height": "25 mm",
@@ -50,7 +50,7 @@
    "name": "Tekno NB48 2.2",
    "sheet": "Tekno Factory Baseline Setup (box stock)",
    "front": {
-    "shock_oil": "500 cSt",
+    "shock_oil": "500 CST",
     "piston": "TKR6138",
     "spring": "TKR6032B",
     "ride_height": "24 mm",
@@ -66,7 +66,7 @@
     "tower": "TKR9268E"
    },
    "rear": {
-    "shock_oil": "600 cSt",
+    "shock_oil": "600 CST",
     "piston": "TKR6139",
     "spring": "TKR6032B",
     "ride_height": "26 mm",
@@ -90,7 +90,7 @@
    "name": "Tekno ET48 2.2",
    "sheet": "Tekno Factory Baseline Setup (box stock)",
    "front": {
-    "shock_oil": "550 cSt",
+    "shock_oil": "550 CST",
     "piston": "TKR6136",
     "spring": "TKR6090",
     "ride_height": "34 mm",
@@ -105,7 +105,7 @@
     "tower": "TKR9428B"
    },
    "rear": {
-    "shock_oil": "650 cSt",
+    "shock_oil": "650 CST",
     "piston": "TKR6137",
     "spring": "TKR6090",
     "ride_height": "38 mm",
@@ -132,7 +132,7 @@
    "name": "Tekno NT48 2.2",
    "sheet": "Tekno Factory Baseline Setup (box stock)",
    "front": {
-    "shock_oil": "550 cSt",
+    "shock_oil": "550 CST",
     "piston": "TKR6136",
     "spring": "TKR6090",
     "ride_height": "34 mm",
@@ -147,7 +147,7 @@
     "tower": "TKR9428B"
    },
    "rear": {
-    "shock_oil": "650 cSt",
+    "shock_oil": "650 CST",
     "piston": "TKR6137",
     "spring": "TKR6090",
     "ride_height": "38 mm",
@@ -170,7 +170,7 @@
    "name": "Tekno MT48 2.0",
    "sheet": "Tekno Factory Baseline Setup (box stock)",
    "front": {
-    "shock_oil": "850 cSt",
+    "shock_oil": "850 CST",
     "piston": "TKR6008",
     "spring": "TKR6492",
     "ride_height": "chassis level",
@@ -183,7 +183,7 @@
     "shock_build": "bladder, 0% rebound"
    },
    "rear": {
-    "shock_oil": "850 cSt",
+    "shock_oil": "850 CST",
     "piston": "TKR6008",
     "spring": "TKR6492",
     "ride_height": "bones level",
@@ -208,7 +208,7 @@
    "name": "Tekno ET410.2",
    "sheet": "Tekno Factory Baseline Setup (box stock)",
    "front": {
-    "shock_oil": "450 cSt",
+    "shock_oil": "450 CST",
     "piston": "5x1.1",
     "spring": "TKR7042",
     "ride_height": "22 mm",
@@ -221,7 +221,7 @@
     "shock_build": "emulsion, 0% rebound"
    },
    "rear": {
-    "shock_oil": "450 cSt",
+    "shock_oil": "450 CST",
     "piston": "5x1.2",
     "spring": "TKR7247",
     "ride_height": "23 mm",
@@ -247,7 +247,7 @@
    "name": "Tekno SCT410 2.0",
    "sheet": "Tekno Factory Baseline Setup (box stock)",
    "front": {
-    "shock_oil": "700 cSt",
+    "shock_oil": "700 CST",
     "piston": "TKR6705E",
     "spring": "TKR6107",
     "ride_height": "24 mm",
@@ -260,7 +260,7 @@
     "shock_build": "emulsion, 0% rebound"
    },
    "rear": {
-    "shock_oil": "600 cSt",
+    "shock_oil": "600 CST",
     "piston": "TKR6705E",
     "spring": "TKR6037",
     "ride_height": "24 mm",
@@ -285,7 +285,7 @@
    "name": "Tekno EB410.2",
    "sheet": "Tekno box-stock setup sheet (instruction manual, page 31)",
    "front": {
-    "shock_oil": "600 cSt",
+    "shock_oil": "600 CST",
     "piston": "8x1.2",
     "spring": "TKR6787",
     "ride_height": "19 mm",
@@ -299,7 +299,7 @@
     "shock_build": "emulsion, 0% rebound"
    },
    "rear": {
-    "shock_oil": "600 cSt",
+    "shock_oil": "600 CST",
     "piston": "8x1.3",
     "spring": "TKR6793",
     "ride_height": "20 mm",
@@ -325,7 +325,7 @@
    "name": "Tekno SCT410SL",
    "sheet": "Tekno box-stock setup sheet (instruction manual, page 30)",
    "front": {
-    "shock_oil": "400 cSt",
+    "shock_oil": "400 CST",
     "piston": "5x1.1",
     "spring": "TKR7042",
     "ride_height": "20 mm",
@@ -338,7 +338,7 @@
     "shock_build": "emulsion, 0% rebound"
    },
    "rear": {
-    "shock_oil": "400 cSt",
+    "shock_oil": "400 CST",
     "piston": "5x1.2",
     "spring": "TKR7247",
     "ride_height": "20 mm",
@@ -364,7 +364,7 @@
    "name": "Tekno MT410 2.0",
    "sheet": "Tekno box-stock setup sheet (instruction manual, page 29)",
    "front": {
-    "shock_oil": "700 cSt",
+    "shock_oil": "700 CST",
     "piston": "TKR6705E",
     "spring": "TKR6107",
     "ride_height": "chassis level",
@@ -377,7 +377,7 @@
     "shock_build": "emulsion, 0% rebound"
    },
    "rear": {
-    "shock_oil": "600 cSt",
+    "shock_oil": "600 CST",
     "piston": "TKR6705E",
     "spring": "TKR6037",
     "ride_height": "bones level",
@@ -2702,7 +2702,7 @@
      "toe": "printed as 40.75 mm (a tie-rod measurement)",
      "anti_roll_bar": "none",
      "piston": "2 x 1.7 mm (2.5 mm)",
-     "shock_fluid": "500 cSt",
+     "shock_fluid": "500 CST",
      "spring": "#91946 13mm Purple",
      "stroke": "24.50 mm",
      "eyelet": "0",
@@ -2716,7 +2716,7 @@
      "camber": "3 deg (printed without a sign)",
      "anti_roll_bar": "none",
      "piston": "2 x 1.9 mm (2.5 mm)",
-     "shock_fluid": "450 cSt",
+     "shock_fluid": "450 CST",
      "spring": "1up Blue Rear",
      "stroke": "30.00 mm",
      "eyelet": "0",

@@ -191,19 +191,19 @@ ok(C.fmt('a <b>x</b> **bold** {phone}').indexOf('<b>x') < 0 && /<strong>bold<\/s
     ok(C.runTool('kit_docs', { kit: 'MT48 2.0' }, E, null, {}).error, 'kit_docs: says so when a kit page has no documents');
     const setups = JSON.parse(require('fs').readFileSync(path.resolve(__dirname, '../site/setups.json'), 'utf8'));
     const d2 = C.runTool('kit_docs', { kit: 'MT48 2.0' }, E, null, { kit: kp, setups });
-    ok(d2.factory_setup && d2.factory_setup.front.shock_oil === '850 cSt' && d2.factory_setup.diff_oil.rear === '100k' && /may state them/.test(d2.note), 'kit_docs: returns the box-stock factory setup when we have the sheet read in');
+    ok(d2.factory_setup && d2.factory_setup.front.shock_oil === '850 CST' && d2.factory_setup.diff_oil.rear === '100k' && /may state them/.test(d2.note), 'kit_docs: returns the box-stock factory setup when we have the sheet read in');
     ok(!d.factory_setup && /cannot read the numbers/.test(d.note), 'kit_docs: no factory numbers when the sheet is not read in');
     ok(setups.kits.TKR9005.front.camber === '-2 deg' && setups.kits.TKR9005.rear.camber === '-2 deg' && setups.kits.TKR9005.front.spring === 'TKR6032B' && setups.kits.TKR9605.rear.spring === 'TKR6090', 'setups: EB48 2.2 camber is in; springs are as printed on the sheet (Pete: some fit both ends)');
     ok(Object.values(setups.kits).every((k) => k.front && k.rear && (k.front.shock_oil || k.front.shock_fluid) && (k.rear.shock_oil || k.rear.shock_fluid) && (!k.diff_oil || (k.diff_oil.front && k.diff_oil.center && k.diff_oil.rear))), 'setups: every kit has front and rear shock oil, and diff oils are always front, center, rear kept apart');
     ok(Object.entries(setups.kits).filter(([s]) => /^TKR/.test(s)).every(([, k]) => k.diff_oil && k.front.shock_oil), 'setups: every Tekno kit has its diff oils');
-    ok(setups.kits.TKR9005.front.shock_oil === '500 cSt' && setups.kits.TKR9005.rear.shock_oil === '600 cSt' && setups.kits.TKR9605.diff_oil.front === '10k' && setups.kits.TKR9605.diff_oil.rear === '5k' && setups.kits.TKR9500.front.shock_oil === '700 cSt' && setups.kits.TKR9500.rear.shock_oil === '600 cSt', 'setups: front and rear values match the sheets (EB48 2.2, ET48 2.2, SCT410 2.0)');
+    ok(setups.kits.TKR9005.front.shock_oil === '500 CST' && setups.kits.TKR9005.rear.shock_oil === '600 CST' && setups.kits.TKR9605.diff_oil.front === '10k' && setups.kits.TKR9605.diff_oil.rear === '5k' && setups.kits.TKR9500.front.shock_oil === '700 CST' && setups.kits.TKR9500.rear.shock_oil === '600 CST', 'setups: front and rear values match the sheets (EB48 2.2, ET48 2.2, SCT410 2.0)');
     ok(Object.keys(setups.kits).filter((k) => !E.items.some((it) => it.s === k)).length <= 4, 'setups: kit numbers are real kits in the catalog (a few newer kits are not in the test snapshot)');
     {
       const a = setups.kits;
       ok(Object.keys(a).filter((s) => /^ASC/.test(s)).length === 12 && a.ASC90046.front.shock_fluid === '35wt' && a.ASC90046.rear.shock_fluid === '30wt' && a.ASC90046.front.camber === '-1 deg' && a.ASC90046.rear.camber === '-2 deg' && a.ASC90047.front.spring === 'Blue' && a.ASC90047.rear.spring === 'Gray', 'setups: Team Associated B7.1 and B7.1D front and rear values match the sheets');
       ok(a.ASC90057.diff_oil.front === '30K' && a.ASC90057.diff_oil.center === '500K' && a.ASC90057.diff_oil.rear === '20K' && a.ASC90059.diff_oil.center === '200K' && a.ASC80955.diff_oil.front === '15k' && a.ASC80954.diff_oil.front === '10K' && a.ASC80954.gearing.clutch_bell === '13T' && /no center diff/.test(a.ASC90050.diff_oil.center) && /slipper/.test(a.ASC90058.diff_oil.center), 'setups: Team Associated diff oils are front, center, rear as printed; the carpet B84 says it has a slipper, not a center diff');
     }
-    ok(Object.keys(setups.kits).filter((s) => /^TKR/.test(s)).length === 10 && setups.kits.TKR6502.diff_oil.front === '15k' && setups.kits.TKR6502.diff_oil.center === '30k' && setups.kits.TKR6502.diff_oil.rear === '10k' && setups.kits.TKR7000.rear.toe === '3.5 deg' && setups.kits.TKR9501.diff_oil.rear === '50k' && setups.kits.TKR9501.front.shock_oil === '700 cSt' && setups.kits.TKR9501.rear.shock_oil === '600 cSt', 'setups: all ten Tekno kits are in, with the three read from their manuals');
+    ok(Object.keys(setups.kits).filter((s) => /^TKR/.test(s)).length === 10 && setups.kits.TKR6502.diff_oil.front === '15k' && setups.kits.TKR6502.diff_oil.center === '30k' && setups.kits.TKR6502.diff_oil.rear === '10k' && setups.kits.TKR7000.rear.toe === '3.5 deg' && setups.kits.TKR9501.diff_oil.rear === '50k' && setups.kits.TKR9501.front.shock_oil === '700 CST' && setups.kits.TKR9501.rear.shock_oil === '600 CST', 'setups: all ten Tekno kits are in, with the three read from their manuals');
     {
       const eb = C.findKitItem(E, null, 'EB48 2.2');
       const g1 = C.runTool('kit_docs', { kit: 'EB48 2.2' }, E, null, { kit: { name: eb.n, sku: eb.s, url: '/x', manual: '/m.pdf', sheets: [] }, setups });
@@ -257,7 +257,7 @@ ok(C.fmt('a <b>x</b> **bold** {phone}').indexOf('<b>x') < 0 && /<strong>bold<\/s
         const r8e = run('ASC80955', 'Team Associated RC8B4.2e Team Kit', 'what do team drivers run on carpet');
         ok(r8e.driver_sheets.length === 3 && r8e.driver_setups[0].driver === 'HyunKyu Jung' && r8e.driver_setups[0].diff_oil.front === '40K' && r8e.driver_setups[0].diff_oil.rear === '30k' && !r8e.driver_setups[0].clutch && r8e.driver_setups[0].rear.droop_block === '-8 mm', 'driver sheets: the electric RC8B4.2e carpet setup has no clutch and keeps front and rear droop apart');
         const t7c = run('ASC70005', 'Team Associated RC10T7 Team Kit', 'team driver setup for carpet');
-        ok(t7c.driver_sheets.length === 3 && t7c.driver_setups.every((x) => /carpet/.test(x.conditions)) && /gear diff/.test(t7c.driver_setups[0].diff) && JSON.stringify(t7c).length <= 8800 && run('ASC70010', 'Team Associated RC10SC7 Team Kit', 'nick wautlet').driver_setups[0].front.shock_fluid === '500 cSt', 'driver sheets: T7 carpet setups and the SC7 sheet are in');
+        ok(t7c.driver_sheets.length === 3 && t7c.driver_setups.every((x) => /carpet/.test(x.conditions)) && /gear diff/.test(t7c.driver_setups[0].diff) && JSON.stringify(t7c).length <= 8800 && run('ASC70010', 'Team Associated RC10SC7 Team Kit', 'nick wautlet').driver_setups[0].front.shock_fluid === '500 CST', 'driver sheets: T7 carpet setups and the SC7 sheet are in');
         const b71dd = run('ASC90047', 'Team Associated RC10B7.1D Team Kit', 'what do the pros run');
         ok(b71dd.driver_sheets.length === 2 && b71dd.driver_setups.every((x) => x.driver !== 'Brady Carrico') && b71dd.factory_setup.front.spring === 'Blue', 'driver sheets: the B7.1D lists only its own two sheets beside its own factory setup');
         const ebc = run('TKR6502', 'Tekno RC EB410.2 1/10th 4WD Competition Electric Buggy Kit', 'what do team drivers run on carpet');
@@ -388,29 +388,29 @@ ok(C.fmt('a <b>x</b> **bold** {phone}').indexOf('<b>x') < 0 && /<strong>bold<\/s
 // Oils: one scale across brands, the store's brand order, and never a weight read off a part number.
 {
   const of = (inp) => C.oilFinder(E, inp);
-  ok(C.wtToCst('associated', 30) === 350 && C.wtToCst('associated', 32.5) === 388 && C.wtToCst('associated', 35) === 425 && C.wtToCst('associated', 50) === 650, 'oils: Team Associated WT chart (30 = 350, 32.5 = 388, 35 = 425 cSt)');
-  ok(C.wtToCst('xtr', 32.5) === 375 && C.wtToCst('xtr', 35) === 400 && C.wtToCst('xtr', 55) === 700 && C.wtToCst('xtr', 52.5) === 675, 'oils: XTR WT chart is its own (35 = 400 cSt), and 52.5 is read between 50 and 55');
-  ok(C.cstToWt('associated', 350) === 30 && C.cstToWt('associated', 375) === 31.5 && C.wtToCst('associated', 100) === null, 'oils: cSt back to Team Associated WT, and nothing past the end of the chart');
+  ok(C.wtToCst('associated', 30) === 350 && C.wtToCst('associated', 32.5) === 388 && C.wtToCst('associated', 35) === 425 && C.wtToCst('associated', 50) === 650, 'oils: Team Associated WT chart (30 = 350, 32.5 = 388, 35 = 425 CST)');
+  ok(C.wtToCst('xtr', 32.5) === 375 && C.wtToCst('xtr', 35) === 400 && C.wtToCst('xtr', 55) === 700 && C.wtToCst('xtr', 52.5) === 675, 'oils: XTR WT chart is its own (35 = 400 CST), and 52.5 is read between 50 and 55');
+  ok(C.cstToWt('associated', 350) === 30 && C.cstToWt('associated', 375) === 31.5 && C.wtToCst('associated', 100) === null, 'oils: CST back to Team Associated WT, and nothing past the end of the chart');
   const info = (sku) => C.oilInfo(E, data.items.find((it) => it.s === sku));
-  ok(info('XTR325').wt === 32.5 && info('XTR325').cst === 375 && /^32\.5 WT/.test(info('XTR325').rating), 'oils: XTR325 is 32.5 WT (about 375 cSt), not 25');
+  ok(info('XTR325').wt === 32.5 && info('XTR325').cst === 375 && /^32\.5 WT/.test(info('XTR325').rating), 'oils: XTR325 is 32.5 WT (about 375 CST), not 25');
   ok(info('XTR525').wt === 52.5 && info('XTR55').wt === 55 && info('XTR55').cst === 700, 'oils: XTR525 is 52.5 WT and XTR55 is 55 WT');
-  ok(info('PTOSHOCKOIL350CST').cst === 350 && info('FP0350').cst === 350 && info('FP0350').rating === '350 CPS' && info('MUGB0315B').cst === 350 && info('MUGB0315B').rating === '#350', 'oils: PT cSt, Flash Point CPS and Mugen # all read as the same 350');
+  ok(info('PTOSHOCKOIL350CST').cst === 350 && info('FP0350').cst === 350 && info('FP0350').rating === '350 CPS' && info('MUGB0315B').cst === 350 && info('MUGB0315B').rating === '#350', 'oils: PT CST, Flash Point CPS and Mugen # all read as the same 350');
   ok(info('PTODIFFOIL2.5K').cst === 2500 && info('FP01000000').cst === 1000000 && info('MUGB0317C').cst === 10000 && info('XTR3K').cst === 3000 && info('PTODIFFOIL7K').kind === 'diff', 'oils: diff oil ratings (2.5K, 1,000,000 CPS, #10,000, 3000 CST)');
   ok(info('PTOPTDIFFCLEANER') === null && info('ASC1105') === null && info('TKR6252') === null, 'oils: cleaners, lubes and other parts are not oils');
   ok([info('PTOSHOCKOIL350CST'), info('FP0350'), info('XTR325'), info('MUGB0315B')].map((o) => o.rank).join() === '0,1,2,3', 'oils: brand order is PT Racing, Flash Point, XTR, Mugen');
   let r = of({ kind: 'shock', from: '30wt', to: '35wt' });
-  ok(/350 to 425 cSt/.test(r.asked) && r.oils.every((o) => o.cst >= 346 && o.cst <= 430 && o.in_stock), 'oil_finder: 30 to 35 WT returns only in-stock oils from 350 to 425 cSt');
+  ok(/350 to 425 CST/.test(r.asked) && r.oils.every((o) => o.cst >= 346 && o.cst <= 430 && o.in_stock), 'oil_finder: 30 to 35 WT returns only in-stock oils from 350 to 425 CST');
   ok(!r.oils.some((o) => o.sku === 'XTR525' || o.sku === 'XTR55') && r.oils.some((o) => o.sku === 'XTR325'), 'oil_finder: the 52.5 and 55 WT oils are not offered for a 30 to 35 WT answer; the 32.5 WT is');
   const brands = r.oils.map((o) => o.brand), firstOf = (re) => brands.findIndex((b) => re.test(b));
   ok(firstOf(/^PT/) === 0 && firstOf(/Flash/) > firstOf(/^PT/) && firstOf(/XTR/) > firstOf(/Flash/) && firstOf(/Mugen/) > firstOf(/XTR/), 'oil_finder: PT Racing first, then Flash Point, then XTR, Mugen last');
   ok(r.show_first.join() === 'PTOSHOCKOIL350CST,PTOSHOCKOIL425CST,FP0350,FP0425', 'oil_finder: shows the low and high end from the two preferred brands');
   ok(r.oils.find((o) => o.sku === 'PTOSHOCKOIL350CST').same_as === 'about 30 WT on the Team Associated scale' && /31\.5 WT/.test(r.oils.find((o) => o.sku === 'XTR325').same_as), 'oil_finder: each oil says what it equals in Team Associated WT');
   r = of({ kind: 'shock', from: '25wt', to: '30wt' });
-  ok(/275 to 350 cSt/.test(r.asked) && r.oils.every((o) => o.cst >= 272 && o.cst <= 354), 'oil_finder: the rear range (25 to 30 WT) is 275 to 350 cSt');
+  ok(/275 to 350 CST/.test(r.asked) && r.oils.every((o) => o.cst >= 272 && o.cst <= 354), 'oil_finder: the rear range (25 to 30 WT) is 275 to 350 CST');
   r = of({ kind: 'shock', from: '#550' });
-  ok(r.oils[0].sku === 'PTOSHOCKOIL550CST' && r.oils[0].versus_asked === 'exact' && r.show_first.join() === 'PTOSHOCKOIL550CST,FP0550', 'oil_finder: a Mugen #550 matches the 550 cSt oils from the preferred brands');
+  ok(r.oils[0].sku === 'PTOSHOCKOIL550CST' && r.oils[0].versus_asked === 'exact' && r.show_first.join() === 'PTOSHOCKOIL550CST,FP0550', 'oil_finder: a Mugen #550 matches the 550 CST oils from the preferred brands');
   r = of({ kind: 'shock', from: '35wt', scale: 'xtr' });
-  ok(/XTR scale, which is 400 cSt/.test(r.asked) && r.oils[0].cst === 400, 'oil_finder: a WT on the XTR chart converts with the XTR chart');
+  ok(/XTR scale, which is 400 CST/.test(r.asked) && r.oils[0].cst === 400, 'oil_finder: a WT on the XTR chart converts with the XTR chart');
   r = of({ kind: 'diff', from: '7k', to: '10k' });
   ok(r.oils.every((o) => o.cst >= 6900 && o.cst <= 10100) && r.oils[0].sku === 'PTODIFFOIL7K' && !r.oils[0].same_as, 'oil_finder: diff oils by range, no WT on diff oils');
   r = of({ kind: 'diff', from: '150000' });
@@ -422,7 +422,7 @@ ok(C.fmt('a <b>x</b> **bold** {phone}').indexOf('<b>x') < 0 && /<strong>bold<\/s
   const pt4 = r.oils.find((o) => o.sku === 'PTOSHOCKOIL400CST'), fp4 = r.oils.find((o) => o.sku === 'FP0400');
   ok(pt4.size === '4 oz (118 ml)' && pt4.per_oz === '$' + (pt4.price / (118 / 29.57)).toFixed(2) + ' per oz' && fp4.size === '75 ml (2.5 oz)' && /bottle size/.test(r.how_to_answer), 'oil_finder: every oil carries its bottle size and price per ounce');
   const sp = C.runTool('search_parts', { query: 'shock oil' }, E, null);
-  ok(sp.oil_note && /cSt$/.test(sp.results[0].rating) && /^PT/.test(sp.results[0].name) && sp.results.every((x) => x.in_stock), 'search: an oil search lists in-stock oils in the store order, each with its rating');
+  ok(sp.oil_note && /CST$/.test(sp.results[0].rating) && /^PT/.test(sp.results[0].name) && sp.results.every((x) => x.in_stock), 'search: an oil search lists in-stock oils in the store order, each with its rating');
   ok(!C.runTool('search_parts', { query: 'tkr6252' }, E, null).oil_note, 'search: other searches are left alone');
 }
 

@@ -160,7 +160,7 @@ ok(c2.filter((x) => x === 429).length >= 1, 'the daily cap stops everyone: ' + c
     { type: 'content_block_start', index: 1, content_block: { type: 'text', text: '' } },
     { type: 'content_block_delta', index: 1, delta: { type: 'text_delta', text: 'Front oil is ' } },
     { type: 'ping' },
-    { type: 'content_block_delta', index: 1, delta: { type: 'text_delta', text: '500 cSt.' } },
+    { type: 'content_block_delta', index: 1, delta: { type: 'text_delta', text: '500 CST.' } },
     { type: 'content_block_stop', index: 1 },
     { type: 'content_block_start', index: 2, content_block: { type: 'tool_use', id: 'tu1', name: 'kit_docs', input: {} } },
     { type: 'content_block_delta', index: 2, delta: { type: 'input_json_delta', partial_json: '{"kit":"EB' } },
@@ -173,8 +173,8 @@ ok(c2.filter((x) => x === 429).length >= 1, 'the daily cap stops everyone: ' + c
   let out = await readAll(rr);
   const last = out[out.length - 1].done;
   ok(sentBody.stream === true && /event-stream/.test(rr.headers.get('content-type')) && rr.headers.get('access-control-allow-origin') === ORIGIN, 'stream: asks Anthropic for a stream and answers the store with one');
-  ok(out.filter((o) => o.t).map((o) => o.t).join('') === 'Front oil is 500 cSt.', 'stream: text pieces are passed on in order');
-  ok(last && last.stop_reason === 'tool_use' && last.content.length === 3 && last.content[0].signature === 'SIG1' && last.content[1].text === 'Front oil is 500 cSt.' && last.content[2].input.kit === 'EB48 2.2' && last.content[2].id === 'tu1', 'stream: the whole message is rebuilt (thinking signature, text, tool call) for the last line');
+  ok(out.filter((o) => o.t).map((o) => o.t).join('') === 'Front oil is 500 CST.', 'stream: text pieces are passed on in order');
+  ok(last && last.stop_reason === 'tool_use' && last.content.length === 3 && last.content[0].signature === 'SIG1' && last.content[1].text === 'Front oil is 500 CST.' && last.content[2].input.kit === 'EB48 2.2' && last.content[2].id === 'tu1', 'stream: the whole message is rebuilt (thinking signature, text, tool call) for the last line');
   globalThis.fetch = async () => sse([{ type: 'content_block_start', index: 0, content_block: { type: 'text', text: '' } }, { type: 'content_block_delta', index: 0, delta: { type: 'mystery_delta', x: 1 } }, { type: 'message_delta', delta: { stop_reason: 'end_turn' } }]);
   rr = await post({ messages: [{ role: 'user', content: 'x' }], stream: true }, ORIGIN, { ANTHROPIC_API_KEY: 'k' }, '6.6.6.2');
   out = await readAll(rr);
