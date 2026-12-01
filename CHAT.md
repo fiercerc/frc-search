@@ -200,3 +200,10 @@ Open the store with `?frcchat=off`, or delete the snippet from the Global Footer
 - Chat window sends `qid` with every AI call of a question. Stats page shows "Answered:" under each question in "What customers asked" (filter searches answers too). Quick-answer buttons and other non-AI replies are fixed store text and are not logged.
 - Hub tab needs the same (note for the hub chat). Privacy line should say questions and answers are saved.
 - Stress test started 6:37 PM 11/30 via the preview link posts (FB, IG). First visitor asked 3 questions; Pete: "first guy loves it".
+
+## 12/1/2026 (Holiday theme day)
+- Store confirmed on the Holiday theme at 8:02 AM; bot now says CST in its own sentences (double-click took effect).
+- Rebuilt the three post pictures in Holiday colors (gold #E4B04D, green #0B2522, red #C80F2E): /mnt/user-data/outputs/chat-post/ask-fierce-rc-holiday-1..3.png. Sent to Pete; he swaps them on FB/IG himself.
+- My 4 test rows (ids 84-87) deleted from chat_log; table back to 30 rows, max id 83.
+- Pete changed the Instagram bio link to https://www.fiercercsolutions.com/?frcchat=on (10:43 AM). REVERT to plain fiercercsolutions.com when the chat goes live for everyone (remind him).
+- 11:30 AM: Worker prompt rule added after Pete flagged the 9:11 PM 11/30 answer (xb2c 26 diff fluid carpet): diff type comes before diff oil. No factory_setup / unknown kit -> no oil range, no oil_finder, no oils shown; ask gear vs ball first; ball diff = no fluid, adjust slip (general, point to manual); never state from memory which kits use ball/gear diffs. chat-worker.js md5 a6252ad8... staged on Pete's PC, waiting for his double-click on 1-put-chat-online. Then test "xb2c 26 diff fluid carpet" and "b74.2 high bite carpet setup" in the browser and delete my test rows.
