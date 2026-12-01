@@ -178,6 +178,43 @@ ok(d.since > '2026-01-01' || new Date(d.since).getTime() > Date.now() - 92 * 864
   ok(/data-note/.test(PAGE) && /note hidden: language/.test(PAGE), 'notes: the stats page folds flagged notes');
 }
 
+// ---- every answer is kept with its question ----
+{
+  _resetForTests();
+  const DB4 = fakeD1(), e4 = Object.assign({}, env, { DB: DB4 });
+  const qid = '0123456789abcdef';
+  globalThis.fetch = async () => ai({ input_tokens: 5, output_tokens: 5 }, { content: [{ type: 'tool_use', id: 't1', name: 'kit_parts', input: { kit: 'MT410 2.0' } }], stop_reason: 'tool_use' });
+  await send('/chat', { messages: [{ role: 'user', content: 'front arms for my MT410 2.0' }], qid }, e4, '5.5.5.1'); await settle();
+  globalThis.fetch = async () => ai({ input_tokens: 5, output_tokens: 9 }, { content: [{ type: 'text', text: 'The front arms are TKR9516.\nIn stock, $15.49. Call 708 555 0142 [[show: TKR9516]]' }], stop_reason: 'end_turn' });
+  await send('/chat', { messages: [{ role: 'user', content: 'front arms for my MT410 2.0' }, { role: 'assistant', content: [{ type: 'tool_use', id: 't1', name: 'kit_parts', input: { kit: 'MT410 2.0' } }] }, { role: 'user', content: [{ type: 'tool_result', tool_use_id: 't1', content: '{}' }] }], qid }, e4, '5.5.5.1'); await settle();
+  let rows = DB4.rows('SELECT type, q, a, qid, stop FROM chat_log ORDER BY id');
+  ok(rows.length === 2 && rows[0].type === 'q' && rows[0].a === '' && rows[0].qid === qid && rows[1].type === 'r' && rows[1].qid === qid, 'answers: a step that only asks for a tool saves no answer text, and both steps carry the question id');
+  ok(rows[1].a === 'The front arms are TKR9516.\nIn stock, $15.49. Call [number] [[show: TKR9516]]', 'answers: the finishing step saves the answer, line breaks kept and phone numbers masked');
+  globalThis.fetch = async () => ai({ input_tokens: 5, output_tokens: 5 }, { content: [{ type: 'text', text: 'We ship to Canada from $8.99.' }], stop_reason: 'end_turn' });
+  await send('/chat', { messages: [{ role: 'user', content: 'do you ship to canada' }], qid: 'not-hex!' }, e4, '5.5.5.2'); await settle();
+  rows = DB4.rows("SELECT q, a, qid FROM chat_log WHERE q = 'do you ship to canada'");
+  ok(rows[0].a === 'We ship to Canada from $8.99.' && rows[0].qid === null, 'answers: a one-step answer is saved on the question itself, and a bad question id is ignored');
+  {
+    const sse = (evs) => new Response(evs.map((e) => 'event: ' + e.type + '\ndata: ' + JSON.stringify(e) + '\n\n').join(''), { status: 200, headers: { 'content-type': 'text/event-stream' } });
+    globalThis.fetch = async () => sse([{ type: 'message_start', message: { usage: { input_tokens: 7 } } }, { type: 'content_block_start', index: 0, content_block: { type: 'text', text: '' } },
+      { type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: 'Yes, 400 CST ' } }, { type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: 'is in stock.' } }, { type: 'content_block_stop', index: 0 },
+      { type: 'message_delta', delta: { stop_reason: 'end_turn' }, usage: { output_tokens: 6 } }, { type: 'message_stop' }]);
+    await (await send('/chat', { messages: [{ role: 'user', content: 'streamed oil question' }], stream: true, qid: 'fedcba9876543210' }, e4, '5.5.5.3')).text(); await settle();
+    ok(DB4.rows("SELECT a FROM chat_log WHERE q = 'streamed oil question'")[0].a === 'Yes, 400 CST is in stock.', 'answers: a streamed answer is saved whole');
+  }
+  _resetForTests();
+  const d4 = await (await stats({ key: KEY, range: '7', who: 'all', since: new Date(Date.now() - 86400000).toISOString().replace(/\.\d+Z$/, 'Z') }, e4, '8.8.6.1')).json();
+  const byQ = (t) => d4.questions.find((x) => x.q === t);
+  ok(d4.questions.length === 3 && /^The front arms are TKR9516/.test(byQ('front arms for my MT410 2.0').a) && byQ('do you ship to canada').a === 'We ship to Canada from $8.99.' && byQ('streamed oil question').a === 'Yes, 400 CST is in stock.', 'answers: the stats numbers pair every question with its answer');
+  DB4.raw.prepare("INSERT INTO chat_log (at, type, model, turn, q, a, qid) VALUES (?, 'q', 'claude-haiku-5-5', 1, 'old q', 'old answer', 'aaaaaaaaaaaaaaaa')").run(new Date(Date.now() - 100 * 86400000).toISOString());
+  _resetForTests();
+  await send('/feedback', { value: 'up' }, e4, '5.5.5.4');
+  const oldRow = DB4.rows("SELECT q, a FROM chat_log WHERE qid = 'aaaaaaaaaaaaaaaa'")[0];
+  ok(oldRow.q === '' && oldRow.a === '', 'answers: after 90 days the answer text is cleared along with the question');
+  ok(/answerHtml/.test(PAGE) && /what the assistant answered/.test(PAGE), 'answers: the stats page shows the answer under each question');
+  globalThis.fetch = async () => ai({ input_tokens: 10, output_tokens: 5 });
+}
+
 // ---- housekeeping ----
 DB.raw.prepare("INSERT INTO chat_log (at, type, model, turn, q) VALUES (?, 'q', 'claude-haiku-5-5', 1, 'an old question')").run(new Date(Date.now() - 100 * 86400000).toISOString());
 _resetForTests();

@@ -23,8 +23,8 @@ const PRICES = [
 export const PRICES_CHECKED = '11/29/2026';
 
 // Emails and phone-length numbers are masked before a question is saved.
-export function mask(s, max) {
-  s = String(s == null ? '' : s).replace(/[\u0000-\u001f]/g, ' ').trim();
+export function mask(s, max, keepLines) {
+  s = String(s == null ? '' : s).replace(keepLines ? /[\u0000-\u0009\u000b-\u001f]/g : /[\u0000-\u001f]/g, ' ').trim();
   s = s.replace(/[^\s@]+@[^\s@]+/g, '[email]');
   s = s.replace(/\+?\(?\d[\d\s().\-\/]{7,}\d/g, (m) => (m.replace(/\D/g, '').length >= 10 ? '[number]' : m));
   return s.slice(0, max || 200);
@@ -53,9 +53,13 @@ export async function ensure(db) {
   try { await db.prepare('ALTER TABLE chat_feedback ADD COLUMN test INTEGER DEFAULT 0').run(); } catch (e) { }
   // The optional note after a thumbs down: fid ties the note to its thumbs down, cflag 1 = strong language (shown folded).
   for (const col of ['fid TEXT', 'comment TEXT', 'cflag INTEGER DEFAULT 0']) { try { await db.prepare('ALTER TABLE chat_feedback ADD COLUMN ' + col).run(); } catch (e) { } }
+  // Every AI answer is kept with its question so Pete can read them all, thumbs or not: a = the answer text, qid ties the
+  // steps of one answer to the question that started it.
+  for (const col of ['a TEXT', 'qid TEXT']) { try { await db.prepare('ALTER TABLE chat_log ADD COLUMN ' + col).run(); } catch (e) { } }
+  try { await db.prepare('CREATE INDEX IF NOT EXISTS chat_log_qid ON chat_log (qid)').run(); } catch (e) { }
   try {
     const cutoff = new Date(Date.now() - KEEP_TEXT_DAYS * 86400000).toISOString();
-    await db.prepare("UPDATE chat_log SET q = '' WHERE q != '' AND at < ?").bind(cutoff).run();
+    await db.prepare("UPDATE chat_log SET q = '', a = '' WHERE (q != '' OR COALESCE(a, '') != '') AND at < ?").bind(cutoff).run();
   } catch (e) { }
   ready = true;
 }
@@ -66,10 +70,11 @@ export async function logEvent(env, row) {
   try {
     await ensure(env.DB);
     const u = row.usage || {};
-    await env.DB.prepare('INSERT INTO chat_log (at, type, model, turn, q, tools, tin, tout, cread, cwrite, stop, ms, note, test) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(
+    await env.DB.prepare('INSERT INTO chat_log (at, type, model, turn, q, tools, tin, tout, cread, cwrite, stop, ms, note, test, a, qid) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(
       new Date().toISOString(), row.type, clip(row.model, 60), row.turn | 0, row.type === 'q' ? mask(row.q, 200) : '', clip(row.tools, 80),
       u.input_tokens | 0, u.output_tokens | 0, u.cache_read_input_tokens | 0, u.cache_creation_input_tokens | 0,
-      clip(row.stop, 30), row.ms | 0, clip(row.note, 200), row.test ? 1 : 0
+      clip(row.stop, 30), row.ms | 0, clip(row.note, 200), row.test ? 1 : 0,
+      row.a ? mask(row.a, 1500, true) : '', /^[0-9a-f]{12,32}$/.test(String(row.qid || '')) ? row.qid : null
     ).run();
   } catch (e) { console.log('chat_log save failed'); }
 }
@@ -148,7 +153,8 @@ async function statsData(env, body) {
     q('SELECT kind, value, COUNT(*) AS n FROM chat_feedback' + W + ' GROUP BY kind, value', since),
     q("SELECT at, reason, kind, q, a, page, COALESCE(test, 0) AS test, COALESCE(comment, '') AS comment, COALESCE(cflag, 0) AS cflag FROM chat_feedback" + W + " AND value = 'down' ORDER BY at DESC LIMIT 100", since),
     q('SELECT at, kind, q, a, page, COALESCE(test, 0) AS test FROM chat_feedback' + W + " AND value = 'up' ORDER BY at DESC LIMIT 50", since),
-    q('SELECT at, model, turn, q, COALESCE(test, 0) AS test FROM chat_log' + W + " AND type = 'q' ORDER BY at DESC LIMIT 300", since),
+    // Each typed question with the answer that ended it (the answer sits on the last step that shares the question's qid).
+    q("SELECT l.at, l.model, l.turn, l.q, COALESCE(l.test, 0) AS test, COALESCE((SELECT x.a FROM chat_log x WHERE l.qid IS NOT NULL AND x.qid = l.qid AND COALESCE(x.a, '') != '' ORDER BY x.id DESC LIMIT 1), l.a, '') AS a FROM chat_log l" + W.replace(/\bat >=/, 'l.at >=').replace(/COALESCE\(test/g, 'COALESCE(l.test') + " AND l.type = 'q' ORDER BY l.at DESC LIMIT 300", since),
     q('SELECT tools, COUNT(*) AS n FROM chat_log' + W + " AND type = 'r' AND tools != '' GROUP BY tools", since),
     q('SELECT at, type, model, note FROM chat_log' + W + " AND type IN ('error', 'limit') ORDER BY at DESC LIMIT 50", since),
     q('SELECT note, COUNT(*) AS n FROM chat_log' + W + " AND type = 'order' GROUP BY note", since)

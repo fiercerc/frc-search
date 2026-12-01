@@ -452,7 +452,7 @@
 
   var STORE_KEY = 'frcc2', AI_KEY = 'frcc2m', TEASE_KEY = 'frcc2t';
   var els = null, history = [], opened = false, busy = false, started = false;
-  var aiMsgs = [], aiFails = 0, aiDown = false, aiDownAt = 0, turnTools = [], lastAsk = '';
+  var aiMsgs = [], aiFails = 0, aiDown = false, aiDownAt = 0, turnTools = [], lastAsk = '', curQid = '';
   var CARD_ITEMS = [], cartQty = {};
   var SCRIPT_BASE = (function () { try { var s = document.currentScript; return s && s.src ? s.src.replace(/[^\/]*$/, '').replace(/\?.*$/, '') : ''; } catch (e) { return ''; } })() || 'https://fiercerc.github.io/frc-search/';
 
@@ -1527,7 +1527,7 @@
   function aiPlain(convo) {
     var ctl = typeof AbortController === 'function' ? new AbortController() : null;
     var timer = ctl ? setTimeout(function () { ctl.abort(); }, 25000) : 0;
-    return fetch(CFG.aiUrl, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: convo, test: owner() || undefined }), signal: ctl ? ctl.signal : undefined, credentials: 'omit' })
+    return fetch(CFG.aiUrl, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: convo, qid: curQid || undefined, test: owner() || undefined }), signal: ctl ? ctl.signal : undefined, credentials: 'omit' })
       .then(function (r) { clearTimeout(timer); return r.json().then(function (j) { if (!r.ok) { var e = new Error(j && j.error || 'http'); e.status = r.status; throw e; } return j; }); });
   }
   // Word-by-word: the Worker sends each piece of text as it is written, then the whole message. If the browser cannot read a
@@ -1537,7 +1537,7 @@
     if (streamOff || CFG.stream === false || !onText || typeof TextDecoder !== 'function' || typeof ReadableStream !== 'function') return aiPlain(convo);
     var ctl = typeof AbortController === 'function' ? new AbortController() : null;
     var timer = ctl ? setTimeout(function () { ctl.abort(); }, 40000) : 0;
-    return fetch(CFG.aiUrl, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: convo, stream: true, test: owner() || undefined }), signal: ctl ? ctl.signal : undefined, credentials: 'omit' })
+    return fetch(CFG.aiUrl, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: convo, stream: true, qid: curQid || undefined, test: owner() || undefined }), signal: ctl ? ctl.signal : undefined, credentials: 'omit' })
       .then(function (r) {
         if (!/event-stream/i.test(r.headers.get('content-type') || '') || !r.body || !r.body.getReader) {
           clearTimeout(timer);
@@ -1574,7 +1574,7 @@
     var typing = showTyping(function () { }, 1 << 30); // stays until the answer is ready
     busy = true;
     aiMsgs.push({ role: 'user', content: raw });
-    turnTools = []; lastAsk = String(raw || '');
+    turnTools = []; lastAsk = String(raw || ''); curQid = newFid().slice(0, 16);
     var convo = aiMsgs.slice(-10).map(function (m) { return { role: m.role, content: m.content }; });
     var done = false;
     var stop = function () { done = true; if (typing.parentNode) typing.parentNode.removeChild(typing); busy = false; };

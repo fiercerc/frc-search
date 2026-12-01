@@ -197,6 +197,8 @@ function pickModel(env, messages) {
 // ({"t":"..."}), and rebuilds the whole message itself so the last line ({"done":{...}}) has the same shape as a normal reply.
 // Anything it does not recognise ends with {"retry":true}: the chat window then asks again the plain way, so a format
 // change at Anthropic can slow an answer down but cannot break it.
+// The words of an answer, without the tool calls.
+function answerText(content) { return (Array.isArray(content) ? content : []).filter((b) => b && b.type === 'text' && b.text).map((b) => b.text).join('\n'); }
 function streamReply(up, model, fallback, origin, log, keep) {
   const enc = new TextEncoder(), dec = new TextDecoder();
   const { readable, writable } = new TransformStream();
@@ -235,7 +237,7 @@ function streamReply(up, model, fallback, origin, log, keep) {
       }
       const content = blocks.filter(Boolean);
       if (bad || !stop || !content.length) { console.log('anthropic_stream_unreadable ' + model); await send({ retry: true }); result = { ok: false }; }
-      else { await send({ done: { content, stop_reason: stop, usage, model, fallback: fallback || undefined } }); result = { ok: true, usage, stop }; }
+      else { await send({ done: { content, stop_reason: stop, usage, model, fallback: fallback || undefined } }); result = { ok: true, usage, stop, text: answerText(content) }; }
     } catch (e) { try { await send({ retry: true }); } catch (x) { } }
     try { await w.close(); } catch (e) { }
     // The chat window asks again the plain way after a retry, and that second try is the one that gets counted.
@@ -361,7 +363,9 @@ export default {
     const ip = req.headers.get('CF-Connecting-IP') || 'unknown';
     const info = describeCall(messages), t0 = Date.now();
     if (!(await underLimits(env, ip))) { later(logEvent(env, { type: 'limit', model, note: 'busy', test })); return reply({ error: 'busy' }, 429, origin); }
-    const logCall = (usage, stop) => logEvent(env, { type: info.type, model, turn: info.turn, q: info.q, tools: info.tools, usage, stop, ms: Date.now() - t0, note: fallback ? 'settings_fallback' : '', test });
+    // The answer text is saved on the step that finishes the answer (not on steps that only ask for a tool), with the
+    // question's id from the chat window so the stats page can show each question with what the assistant said.
+    const logCall = (usage, stop, text) => logEvent(env, { type: info.type, model, turn: info.turn, q: info.q, tools: info.tools, usage, stop, ms: Date.now() - t0, note: fallback ? 'settings_fallback' : '', test, a: stop === 'tool_use' ? '' : text, qid: body.qid });
     // Everyday model: no thinking, so answers come back fast. Stronger model (setup and fitment): thinks first, at medium effort.
     // max_tokens covers thinking plus the reply, so the stronger model gets more room.
     const call = (extra, maxTokens) => fetch('https://api.anthropic.com/v1/messages', {
@@ -395,9 +399,9 @@ export default {
       later(logEvent(env, { type: 'error', model, note: r.status + ' ' + detail, test }));
       return reply({ error: 'upstream', status: r.status, detail }, 502, origin);
     }
-    if (wantStream && r.body && /event-stream/i.test(r.headers.get('content-type') || '')) return streamReply(r, model, fallback, origin, (res) => (res.ok ? logCall(res.usage, res.stop) : logEvent(env, { type: 'error', model, note: 'answer stream unreadable (the chat asked again)', test })), later);
+    if (wantStream && r.body && /event-stream/i.test(r.headers.get('content-type') || '')) return streamReply(r, model, fallback, origin, (res) => (res.ok ? logCall(res.usage, res.stop, res.text) : logEvent(env, { type: 'error', model, note: 'answer stream unreadable (the chat asked again)', test })), later);
     const d = await r.json();
-    later(logCall(d.usage, d.stop_reason));
+    later(logCall(d.usage, d.stop_reason, answerText(d.content)));
     return reply({ content: d.content || [], stop_reason: d.stop_reason, usage: d.usage, model, fallback: fallback || undefined }, 200, origin);
   }
 };

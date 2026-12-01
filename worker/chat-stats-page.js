@@ -103,6 +103,8 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; padding-righ
 .asked li { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: 2px 12px; padding: 9px 0; }
 .asked time { color: var(--ink2); font-size: 13px; padding-top: 2px; }
 .asked p { overflow-wrap: anywhere; }
+.asked .ans { grid-column: 2; margin-top: 0; }
+.asked .ans i { font-style: normal; color: var(--ink2); }
 .filter { width: 100%; max-width: 340px; padding: 7px 10px; border: 1px solid var(--axis); border-radius: 6px; background: var(--surface); margin-bottom: 8px; }
 .more { margin-top: 12px; }
 .foot { color: var(--ink2); font-size: 13px; margin-top: 14px; max-width: 80ch; }
@@ -122,6 +124,7 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; padding-righ
   .figs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .figs div, .figs div + div { padding: 14px 10px 0 0; border-left: 0; }
   .asked li { grid-template-columns: minmax(0, 1fr); }
+  .asked .ans { grid-column: 1; }
   .legend .linkish { margin-left: 0; }
 }
 </style>
@@ -301,12 +304,17 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; padding-righ
     return '<ul class="list">' + rows.slice(0, shown).map(function (r) { return rated(r, down); }).join('') + '</ul>' +
       (rows.length > shown ? '<button type="button" class="linkish more" data-more="' + (down ? 'downs' : 'ups') + '">Show ' + Math.min(20, rows.length - shown) + ' more</button>' : '');
   }
+  // The assistant's answer as it was written, with its on-screen markers turned into plain notes.
+  function answerHtml(a) {
+    return esc(a).replace(/\[\[show:\s*([^\]]*)\]\]/g, '<i>[showed parts: $1]</i>').replace(/\[\[([a-z]+)(?::\s*([^\]]*))?\]\]/g, '<i>[$1 button]</i>').replace(/\n+/g, '<br>');
+  }
   function askedList(d) {
-    var f = state.filter.toLowerCase(), rows = d.questions.filter(function (r) { return !f || String(r.q).toLowerCase().indexOf(f) >= 0; });
+    var f = state.filter.toLowerCase(), rows = d.questions.filter(function (r) { return !f || (String(r.q) + ' ' + String(r.a || '')).toLowerCase().indexOf(f) >= 0; });
     if (!rows.length) return '<p class="empty">' + (f ? 'No questions match that filter.' : 'No questions in this period yet.') + '</p>';
     return '<ul class="list asked">' + rows.slice(0, state.shown).map(function (r) {
       return '<li><time>' + esc(when(r.at)) + '</time><p>' + (r.q ? esc(r.q) : '<span class="sub">(text cleared after ' + d.keepTextDays + ' days)</span>') +
-        (d.names.smart && r.model === d.names.smart ? ' <span class="tag">Setup and fitment model</span>' : '') + (r.turn > 1 ? ' <span class="tag">Follow-up</span>' : '') + ' ' + testTag(r) + '</p></li>';
+        (d.names.smart && r.model === d.names.smart ? ' <span class="tag">Setup and fitment model</span>' : '') + (r.turn > 1 ? ' <span class="tag">Follow-up</span>' : '') + ' ' + testTag(r) + '</p>' +
+        (r.a ? '<div class="qa ans"><p class="a clamp"><b>Answered:</b> ' + answerHtml(r.a) + '</p><button type="button" class="linkish" data-open>Show the whole answer</button></div>' : '') + '</li>';
     }).join('') + '</ul>' + (rows.length > state.shown ? '<button type="button" class="linkish more" id="more">Show ' + Math.min(40, rows.length - state.shown) + ' more</button>' : '');
   }
 
@@ -350,7 +358,7 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; padding-righ
       '<div id="downs">' + ratedList(d.downs, true, period) + '</div></section>';
 
     // what they asked + side column
-    h += '<div class="cols"><section class="sheet" aria-labelledby="h-asked"><h2 id="h-asked">What customers asked</h2><p class="sub">Every typed question, newest first. Emails and phone numbers are masked, and the text clears itself after ' + d.keepTextDays + ' days.</p>' +
+    h += '<div class="cols"><section class="sheet" aria-labelledby="h-asked"><h2 id="h-asked">What customers asked</h2><p class="sub">Every typed question and what the assistant answered, newest first. Emails and phone numbers are masked, and the text clears itself after ' + d.keepTextDays + ' days.</p>' +
       '<input class="filter" id="filter" type="search" placeholder="Filter, for example: clutch" aria-label="Filter questions" value="' + esc(state.filter) + '"><div id="asked">' + askedList(d) + '</div></section><div class="stack">';
     var tools = Object.keys(TOOL).map(function (k) { return { label: TOOL[k], n: d.tools[k] || 0 }; }).filter(function (r) { return r.n; }).sort(function (a, b) { return b.n - a.n; });
     h += '<section class="sheet" aria-labelledby="h-tools"><h2 id="h-tools">What the assistant looked up</h2><p class="sub">How often it checked each source to answer.</p>' + (tools.length ? bars(tools, 'Lookups') : '<p class="empty">No lookups ' + period + '.</p>') + '</section>';

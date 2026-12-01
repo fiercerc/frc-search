@@ -194,3 +194,9 @@ Open the store with `?frcchat=off`, or delete the snippet from the Global Footer
 - 5:45 PM 11/30: small x on the floating chat button shrinks it to its icon (Pete: "do 1"). Remembered in that browser (localStorage frcc-mini); the teaser bubble stays off while it is small. Widget only.
 - 5:50 PM 11/30: go-live prep. Test data cleared (backup tables chat_log_backup_20261130 and chat_feedback_backup_20261130 in D1). DAILY_CALLS set to 1000 in wrangler.jsonc on Pete's PC (backup wrangler.before-cap-1000.jsonc.bak); needs his double-click. Hub variable CHAT_DAILY_CALLS must follow (hub chat). Pete plans a post to stress test, then trim the cap with real data.
 - 6:20 PM 11/30: unit written as CST everywhere (Pete: cSt looked odd next to CPS and WT, and the bottles say CST): widget ratings, setups.json values, tool instructions, Worker prompt. Worker copy staged on Pete's PC, rides along with his next double-click (not required: the widget and data carry it).
+
+## 6:55 PM 11/30: every answer is kept (Pete: "so i can see the answers all the time no matter the thumb")
+- D1 `chat_log` gains `a` (answer text, up to 1,500 characters, line breaks kept, emails and phone numbers masked) and `qid` (question id from the chat window, ties the steps of one answer to its question). Answer text is saved on the step that finishes the answer; cleared with the question after 90 days.
+- Chat window sends `qid` with every AI call of a question. Stats page shows "Answered:" under each question in "What customers asked" (filter searches answers too). Quick-answer buttons and other non-AI replies are fixed store text and are not logged.
+- Hub tab needs the same (note for the hub chat). Privacy line should say questions and answers are saved.
+- Stress test started 6:37 PM 11/30 via the preview link posts (FB, IG). First visitor asked 3 questions; Pete: "first guy loves it".
