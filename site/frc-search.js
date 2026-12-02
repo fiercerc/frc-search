@@ -1657,17 +1657,36 @@
       return true;
     }
     inp.addEventListener('touchend', function (e) { maybeSheet(e); }, { passive: false });
-    inp.addEventListener('focus', function (e) {
+    // The entry point for showing results for this box — phones go to the sheet,
+    // desktops get the dropdown. Shared by the focus handler and the catch-up below,
+    // so the mobile check lives in one place.
+    function showForInput() {
       syncClear(inp);
       if (isMobile()) { if (!sheet || sheet.hidden) { inp.blur(); openSheet(inp); } return; }
       activeInput = inp;
       whenReady(function () { renderPanel(inp.value.trim() ? inp.value : ''); });
-    });
+    }
+    inp.addEventListener('focus', showForInput);
     inp.addEventListener('input', function () { activeInput = inp; syncClear(inp); onInput(); queueTypedLog(inp.value); });
     inp.addEventListener('keydown', onKey);
     inp.addEventListener('blur', function () { setTimeout(function () { if (document.activeElement !== inp) hidePanel(); }, 120); });
     var form = inp.form;
     if (form) form.addEventListener('submit', function (e) { e.preventDefault(); submitSearch(inp.value); });
+    // The box may already be focused when this runs — the shopper tapped it
+    // before the script loaded, with or without text. Run the same entry point
+    // the focus handler uses, once the index is ready. A shopper who tapped and
+    // waited (no text) should get the sheet on a phone / the dropdown on desktop,
+    // as a normal focus would. For the typed case, only if the text is still
+    // there: stand down if text that was there when this ran has since been
+    // cleared (or if the box lost focus). If the text changed but is still
+    // there, run anyway — the input handler may have fired while the index was
+    // still loading, and its onInput no-op'd.
+    var typedAtBind = inp.value;
+    if (document.activeElement === inp) whenReady(function () {
+      if (document.activeElement !== inp) return;
+      if (typedAtBind.trim() && !inp.value.trim()) return;
+      showForInput();
+    });
   }
 
   if (typeof document !== 'undefined') document.addEventListener('mousedown', function (e) {
