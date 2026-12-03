@@ -217,3 +217,9 @@ Open the store with `?frcchat=off`, or delete the snippet from the Global Footer
 - Backup of the footer BEFORE the change: backups/global-footer-backup-2026-12-01.html (sha256 aa9c3ecf...7666, 9,912 chars). Global undo = paste that back into Settings > Design > Header & Footer > Global Footer, Save, Clear Cache.
 - ?frcchat=off only turns the chat off in ONE browser (not a global switch).
 - TODO for Pete: set IG bio link back to plain fiercercsolutions.com; change "not live yet / use the link" wording in posts. Then draft the Constant Contact "try the chat" email (draft only; Affirm banner + disclosure).
+
+## 12/2 6:55 PM - Near-match kit rule (staged, waiting on Pete's double-click)
+- Trigger: customer typed "do you have any eb2.2"; bot said "we don't have EB2.2, is it the EB48 2.2?" and showed spindles/driveshafts picked by catalog tag.
+- Fix (worker/chat-worker.js prompt): a clear single near-match kit name is treated as that kit; first sentence answers yes/no with price and stock, kit shown via [[show:]], then ONE question (kit or parts). Parts shown only if kit_parts confirmed (manual/option) or exact-vehicle tag + manual-check sentence. Two possible versions -> ask which.
+- Tests 298 / 74 / 67 pass. Pushed (05713be, merged main's search fix). PC chat-worker.js md5 2159d4cb...; backup chat-worker.before-near-match-20261202.bak.
+- After deploy: ask the bot "do you have any eb2.2" on the live site and check the answer (Pete's phone/desktop; tag test rows or delete after).
