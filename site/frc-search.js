@@ -1682,7 +1682,15 @@
     // there, run anyway — the input handler may have fired while the index was
     // still loading, and its onInput no-op'd.
     var typedAtBind = inp.value;
-    if (document.activeElement === inp) whenReady(function () {
+    // Phones: open the sheet straight away, without blurring the box first.
+    // The shopper's tap already raised the keyboard; moving focus from one
+    // input to another keeps it up on iPhone, but a blur closes it and a
+    // later focus() outside a tap can't bring it back. The sheet waits for
+    // the index on its own (openSheet -> whenReady).
+    if (document.activeElement === inp && isMobile()) {
+      syncClear(inp);
+      if (!sheet || sheet.hidden) openSheet(inp);
+    } else if (document.activeElement === inp) whenReady(function () {
       if (document.activeElement !== inp) return;
       if (typedAtBind.trim() && !inp.value.trim()) return;
       showForInput();
