@@ -223,3 +223,7 @@ Open the store with `?frcchat=off`, or delete the snippet from the Global Footer
 - Fix (worker/chat-worker.js prompt): a clear single near-match kit name is treated as that kit; first sentence answers yes/no with price and stock, kit shown via [[show:]], then ONE question (kit or parts). Parts shown only if kit_parts confirmed (manual/option) or exact-vehicle tag + manual-check sentence. Two possible versions -> ask which.
 - Tests 298 / 74 / 67 pass. Pushed (05713be, merged main's search fix). PC chat-worker.js md5 2159d4cb...; backup chat-worker.before-near-match-20261202.bak.
 - After deploy: ask the bot "do you have any eb2.2" on the live site and check the answer (Pete's phone/desktop; tag test rows or delete after).
+
+## 12/2 6:55 PM - Near-match kit rule DEPLOYED and tested live
+- Deployed from Pete's PC (version 5e39bf4f). Live test "do you have any eb2.2": answered "Yes, we carry the Tekno RC EB48 2.2, $699.99, currently out of stock" + Waiting List note, showed the kit card (TKR9005, out of stock), then asked kit or parts and showed in-stock EB48 2.2 parts (Exotek steering set etc.). Test rows 100-101 deleted (baseline back to max id 99 + earlier).
+- Note: ?frcs_owner=1 did not tag the test rows (test=0); delete my test rows by id.
