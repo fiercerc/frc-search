@@ -60,7 +60,7 @@
         'Shipping is calculated in your cart from your address and live carrier rates (USPS, UPS and FedEx), so you see the cost before you pay. Orders to Alaska, Hawaii and international addresses are charged for shipping.',
         'Canada has a lower-cost option delivered by Canada Post, with a bigger discount on orders of $100 or more.'
       ],
-      note: 'If asked where orders ship from: most orders ship from our warehouse in Orland Park, Illinois (call it a warehouse, never a shop); some items ship directly from our distributor partners the same day with tracking, seamless for the customer (topic dropship has the wording).',
+      note: 'If asked where orders ship from: most orders ship from our warehouse in Orland Park, Illinois (call it a warehouse, never a shop); some items ship directly from our distributor partners the same day with tracking, seamless for the customer (topic dropship has the wording). Every order comes with a packing list, not an invoice.',
       links: ['shipping', 'international'], follow: ['delivery', 'international', 'coupons']
     },
     {
@@ -238,12 +238,22 @@
     },
     {
       id: 'dropship', chip: 'Where orders ship from',
-      keys: [[/\bdrop ?-?ship(s|ped|ping)?\b/, 6], [/\bship(s|ped)? (directly )?from (the |a |your )?(distributor|manufacturer|warehouse|somewhere else)\b/, 5], [/\bwhere (do|does|are|is|will|would) .*\bship(ped|ping)? from\b/, 6], [/\bship(s|ped)? (out )?from where\b/, 6], [/\b(paper )?invoice\b/, 3], [/\bpacking slip\b/, 3]],
+      keys: [[/\bdrop ?-?ship(s|ped|ping)?\b/, 6], [/\bship(s|ped)? (directly )?from (the |a |your )?(distributor|manufacturer|warehouse|somewhere else)\b/, 5], [/\bwhere (do|does|are|is|will|would) .*\bship(ped|ping)? from\b/, 6], [/\bship(s|ped)? (out )?from where\b/, 6]],
       text: [
         'Most orders ship from our **warehouse in Orland Park, Illinois**.',
         'Some items ship directly from our distributor partners, and it’s seamless for you: they go out the same day with tracking, and you can see the order and tracking in your account like any other order.'
       ],
-      note: 'Where orders ship from: call it our warehouse in Orland Park, Illinois, never a shop. Drop-shipped items are seamless for the customer, so do not suggest calling to find out where an order ships from.',
+      note: 'Where orders ship from: call it our warehouse in Orland Park, Illinois, never a shop. Drop-shipped items are seamless for the customer, so do not suggest calling to find out where an order ships from. Every order comes with a packing list, not an invoice (topic invoice).',
+      links: ['account'], follow: ['tracking']
+    },
+    {
+      id: 'invoice', chip: 'Invoice or packing list',
+      keys: [[/\b(paper |printed )?invoices?\b/, 5], [/\bpacking (slip|list)s?\b/, 5], [/\breceipt (in|with) (the )?(box|package|order)\b/, 5]],
+      text: [
+        'Every order comes with a **packing list**, not an invoice.',
+        'You can view and print your order anytime in your account.'
+      ],
+      note: 'Invoices: no order comes with an invoice, only a packing list. The customer can view and print the order in their account. Do not suggest calling about this.',
       links: ['account'], follow: ['tracking']
     },
     {
