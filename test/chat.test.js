@@ -13,6 +13,9 @@ function ok(cond, msg) { n++; if (!cond) { fails++; console.error('FAIL: ' + msg
 // 1. Questions that should get a ready answer.
 const topics = {
   'how much is shipping': 'shipping',
+  'where are these shipped from': 'dropship',
+  'where do you ship from': 'dropship',
+  'do you drop ship': 'dropship',
   'do you offer free shipping?': 'shipping',
   'what are your shipping rates': 'shipping',
   'how long does shipping take': 'delivery',

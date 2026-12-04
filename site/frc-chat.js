@@ -60,6 +60,7 @@
         'Shipping is calculated in your cart from your address and live carrier rates (USPS, UPS and FedEx), so you see the cost before you pay. Orders to Alaska, Hawaii and international addresses are charged for shipping.',
         'Canada has a lower-cost option delivered by Canada Post, with a bigger discount on orders of $100 or more.'
       ],
+      note: 'If asked where orders ship from: most orders ship from our warehouse in Orland Park, Illinois (call it a warehouse, never a shop); some items ship directly from our distributor partners the same day with tracking, seamless for the customer (topic dropship has the wording).',
       links: ['shipping', 'international'], follow: ['delivery', 'international', 'coupons']
     },
     {
@@ -236,12 +237,13 @@
       links: ['contact'], call: true, follow: ['coupons']
     },
     {
-      id: 'dropship', chip: 'Drop ship',
-      keys: [[/\bdrop ?-?ship(s|ped|ping)?\b/, 6], [/\bship(s|ped)? (directly )?from (the |a |your )?(distributor|manufacturer|warehouse|somewhere else)\b/, 5], [/\b(paper )?invoice\b/, 3], [/\bpacking slip\b/, 3]],
+      id: 'dropship', chip: 'Where orders ship from',
+      keys: [[/\bdrop ?-?ship(s|ped|ping)?\b/, 6], [/\bship(s|ped)? (directly )?from (the |a |your )?(distributor|manufacturer|warehouse|somewhere else)\b/, 5], [/\bwhere (do|does|are|is|will|would) .*\bship(ped|ping)? from\b/, 6], [/\bship(s|ped)? (out )?from where\b/, 6], [/\b(paper )?invoice\b/, 3], [/\bpacking slip\b/, 3]],
       text: [
-        'Some items can ship directly from one of our distributors. They ship the same day with tracking, and it is typically seamless for you.',
-        'A drop-shipped order does not include a paper invoice. You can view and print your orders from your account page.'
+        'Most orders ship from our **warehouse in Orland Park, Illinois**.',
+        'Some items ship directly from our distributor partners, and it’s seamless for you: they go out the same day with tracking, and you can see the order and tracking in your account like any other order.'
       ],
+      note: 'Where orders ship from: call it our warehouse in Orland Park, Illinois, never a shop. Drop-shipped items are seamless for the customer, so do not suggest calling to find out where an order ships from.',
       links: ['account'], follow: ['tracking']
     },
     {
@@ -1366,6 +1368,7 @@
         outP.topic = t.id;
         outP.text = topicText(t).filter(function (p) { return !(p === '{open}' && !vars.open); }).map(function (p) { return fmt(p, vars).replace(/<[^>]+>/g, ''); });
         outP.links = topicLinks(t);
+        if (t.note) outP.wording_note = t.note;
       }
       if (help.length) outP.help_page = help;
       if (sale) outP.sale_now = sale.name + ': discounts apply automatically at checkout, no code needed. Monthly coupon codes are paused until the sale ends. Do not offer or mention coupon codes.';
