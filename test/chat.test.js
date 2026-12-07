@@ -161,7 +161,7 @@ ok(C.fmt('a <b>x</b> **bold** {phone}').indexOf('<b>x') < 0 && /<strong>bold<\/s
     const pin = vk({ kit: 'MT48 2.0', part: 'pinion' });
     ok(pin.parts.some((x) => x.sku === 'TKR4177' && x.fit === 'catalog_tag') && pin.parts.some((x) => x.fit === 'manual'), 'parts the manual does not list (motor pinions) still come back from the catalog tags, next to the manual rows');
     const big = vk({ kit: 'MT48 2.0' });
-    ok(big.parts.length === 14 && big.matched > 150 && /Narrow/.test(big.note), 'a broad ask is capped at 14 rows with a note');
+    ok(big.parts.length === 14 && big.matched > 100 && /Narrow/.test(big.note) && /general hardware/.test(big.generic_hidden), 'a broad ask is capped at 14 rows with a note, general hardware left out');
     ok(vk({ kit: 'mt482.0', part: 'arms' }).manual_on_file === true, 'run-together names still find the manual (mt482.0)');
     const f = C.runTool('search_parts', { query: 'suspension arms', vehicle: 'ET48 2.2' }, E, manuals);
     const fid = E.veh.indexOf('Tekno RC ET48 2.2');
@@ -200,10 +200,12 @@ ok(C.fmt('a <b>x</b> **bold** {phone}').indexOf('<b>x') < 0 && /<strong>bold<\/s
         '</table></div></div><div id="tab-10" class="r-tabs-panel"><div class="frcp"><table>' + row('ASC1105', 1, 'FT Green Slime Shock Lube') + row('ASC1596', 1, 'FT Thread Locking Adhesive, blue') + row('ASC1737', 1, 'Factory Team Body Scissors') + '</table></div></div></nav>';
       const tk = C.parseKitPage(thin); tk.name = 'Team Associated RC8B4.2e Team Kit Electric'; tk.url = '/rc8b42e.html';
       const t1 = C.runTool('kit_parts', { kit: 'rc8b4.2e' }, E, { kits: {} }, { kit: tk });
-      ok(t1.parts.length === 9 && t1.parts.every((x) => x.generic === true), 'kit_parts: screws, grease, washers, o-rings, ballstuds, gaskets, lube, thread lock and scissors are marked generic');
-      ok(t1.kit_specific_in_stock === 0 && /very limited/.test(t1.limited_selection), 'kit_parts: a kit with only generic parts in stock is a limited selection');
+      ok(t1.parts.length === 0 && /^9 general hardware/.test(t1.generic_hidden), 'kit_parts: screws, grease, washers, o-rings, ballstuds, gaskets, lube, thread lock and scissors are left out of a plain parts ask');
+      ok(t1.kit_specific_in_stock === 0 && /very limited/.test(t1.limited_selection.note) && t1.limited_selection.answer_first === 'Honestly, our parts selection for the RC8B4.2e is very limited right now, but we do plan to stock more in the near future.', 'kit_parts: a kit with only generic parts in stock is a limited selection, with a ready first sentence');
+      const t3 = C.runTool('kit_parts', { kit: 'rc8b4.2e', part: 'screws' }, E, { kits: {} }, { kit: tk });
+      ok(t3.parts.length === 1 && t3.parts[0].sku === 'ASC25188' && t3.parts[0].generic === true, 'kit_parts: generic items come back, marked generic, when the customer asks for that kind of item');
       const t2 = C.runTool('kit_parts', { kit: 'rc8b4.2e', part: 'front arms' }, E, { kits: {} }, { kit: tk });
-      ok(t2.matched === 0 && /very limited/.test(t2.limited_selection), 'kit_parts: the limited note comes back even when the part asked for is not listed');
+      ok(t2.matched === 0 && /very limited/.test(t2.limited_selection.note), 'kit_parts: the limited note comes back even when the part asked for is not listed');
       const m1 = C.runTool('kit_parts', { kit: 'MT48 2.0', part: 'arms' }, E, manuals), m2 = C.runTool('kit_parts', { kit: 'MT48 2.0' }, E, manuals);
       ok(m1.kit_specific_in_stock > 50 && m1.kit_specific_in_stock === m2.kit_specific_in_stock && !m1.limited_selection, 'kit_parts: a well-stocked kit is not limited, and the count covers the whole kit, not just the words asked about');
       ok(m1.parts.find((x) => x.sku === 'TKR9616').generic === undefined, 'kit_parts: a suspension arm is not generic');

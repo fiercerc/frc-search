@@ -1200,6 +1200,7 @@
 
   // General hardware and shop supplies: they fit many kits, so they are not "parts for" a kit and do not count as our selection for it.
   var GENERIC_RE = /\b(screws?|bhcs|fhcs|shcs|bhs|fhs|button ?head|flat ?head|socket ?head|cap ?screws?|set ?screws?|washers?|nuts?|locknuts?|lock ?nuts?|grease|lube|slime|oils?|thread ?lock\w*|adhesive|glue|cement|ball ?studs?|o-?rings?|gaskets?|bearings?|[ce]-?clips?|clips|shims?|tape|zip ?ties?|scissors|wrench\w*|tools?|fuel bottle)\b/i;
+  function shortKitName(n) { return String(n || 'this kit').replace(/^(Team Associated|Tekno RC|HB Racing|Mugen Seiki|Serpent|Sparko( RC)?|Kyosho)\s+/i, '').replace(/\b(RC10)(?=[A-Z])/, '').replace(/\s+(Team Kit|Kit|Buggy Kit|Truck Kit)\b.*$/i, '').replace(/\s+1\/\d+.*$/, '').trim() || 'this kit'; }
   function isGeneric(name) { return GENERIC_RE.test(String(name || '')); }
   // Below this many kit-specific parts in stock, our selection for a kit is limited.
   var LIMITED_UNDER = 5;
@@ -1487,7 +1488,10 @@
         if (it.o && it.x > 0 && it.x < it.p) o.sale_price = it.x;
         rows.push(o);
       });
+      // General hardware and supplies fit many kits: they only come back when the part words ask for them ("screws", "bearings").
+      var hidden = 0;
       rows.forEach(function (o) { if (isGeneric(o.name)) o.generic = true; });
+      if (!want.length) rows = rows.filter(function (o) { if (o.generic) { hidden++; return false; } return true; });
       // How much we stock for this kit, counted over its whole list (not just the part words asked about)
       var cov = {}, covAdd = function (sku, nm, inCat, inStock, otherModel) { sku = String(sku).toUpperCase(); if (cov[sku] || otherModel || !inCat || !inStock || isGeneric(nm)) return; cov[sku] = 1; };
       if (kp) ['replacement', 'option'].forEach(function (g) { (kp[g] || []).forEach(function (p) { var it = E ? itemBySku(E, p.s) : null; covAdd(p.s, it ? it.n : p.n, !!it, it ? it.q > 0 : false); }); });
@@ -1500,7 +1504,7 @@
         vehicle: kp ? kp.name : vf.pick != null ? E.veh[vf.pick] : found.name,
         manual_on_file: !!(found || (kp && kp.replacement.length)),
         kit_specific_in_stock: specific,
-        limited_selection: specific < LIMITED_UNDER ? 'Our parts selection for this kit is very limited: ' + (specific ? 'only ' + specific + ' kit-specific part' + (specific === 1 ? '' : 's') : 'no kit-specific parts') + ' in stock. Parts marked generic are general hardware or supplies that fit many kits.' : undefined,
+        limited_selection: specific < LIMITED_UNDER ? { note: 'Our parts selection for this kit is very limited: ' + (specific ? 'only ' + specific + ' kit-specific part' + (specific === 1 ? '' : 's') : 'no kit-specific parts') + ' in stock.', answer_first: 'Honestly, our parts selection for the ' + shortKitName(kp ? kp.name : vf.pick != null ? E.veh[vf.pick] : found.name) + ' is very limited right now, but we do plan to stock more in the near future.' } : undefined,
         matched: rows.length, parts: rows.slice(0, 14),
         fit_key: 'manual = in this kit’s own replacement parts list; option = listed as an option part for this kit; catalog_tag = our catalog lists it for this vehicle'
       };
@@ -1508,6 +1512,8 @@
       if (found) { out.kit_sku = found.kitSku; out.source = found.source; }
       if (vf.pick != null && vf.all.length > 1) out.other_matches = vf.all.slice(1, 6).map(function (i) { return E.veh[i]; });
       if (rows.length > 14) out.note = rows.length + ' parts matched; showing the first 14. Narrow with the part words.';
+      if (hidden) out.generic_hidden = hidden + ' general hardware or supply items (screws, grease, washers and the like) fit this kit too; they are left out because they fit many kits. Pass part words such as "screws" to see them.';
+      if (!rows.length && hidden && !want.length) return out;
       if (!rows.length) { var secs = {}; if (found) found.parts.forEach(function (p) { secs[p.g] = 1; }); out.sections = Object.keys(secs); out.note = 'Nothing matched those words.' + (found ? ' Try a section name.' : ' Try search_parts.'); }
       return out;
     }
