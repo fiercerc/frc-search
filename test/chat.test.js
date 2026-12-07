@@ -192,6 +192,24 @@ ok(C.fmt('a <b>x</b> **bold** {phone}').indexOf('<b>x') < 0 && /<strong>bold<\/s
     ok(by.TKR9415 && by.TKR9415.fit === 'option', 'kit_parts: option-tab parts are labelled option');
     ok(by.ZZZ0001 && by.ZZZ0001.in_catalog === false && r.parts.indexOf(by.ZZZ0001) > r.parts.indexOf(by.TKR9616), 'kit_parts: parts we do not carry sort last');
     ok(r.manual_on_file === true && r.docs && r.docs.kit_page === '/kit.html' && r.docs.setup_sheets === 2, 'kit_parts: says a parts list is on file and reports the kit documents');
+    // A kit we carry few parts for (RC8B4.2e, 12/7/2026): only general hardware and supplies on its lists.
+    {
+      const row = (sku, inn, n) => '<tr data-sku="' + sku + '" data-in="' + inn + '"><td class="ds">' + n + '</td></tr>';
+      const thin = '<a href="#tab-9">Replacement Parts</a><a href="#tab-10">Option Parts</a><div id="tab-9" class="r-tabs-panel"><div class="frcp"><table>' +
+        row('ASC25188', 1, 'Screws, M3x20 mm BHCS') + row('ASC6588', 0, 'Black Grease, 4cc') + row('ASC81186', 1, 'RC8B3 Shock O-Rings') + row('ASC89278', 1, 'Washers, 2.6x6 mm') + row('ASC91048', 0, 'Heavy-duty Ballstuds, 8 mm') + row('ASC91492', 1, '12mm V2 Bleeder Gasket') +
+        '</table></div></div><div id="tab-10" class="r-tabs-panel"><div class="frcp"><table>' + row('ASC1105', 1, 'FT Green Slime Shock Lube') + row('ASC1596', 1, 'FT Thread Locking Adhesive, blue') + row('ASC1737', 1, 'Factory Team Body Scissors') + '</table></div></div></nav>';
+      const tk = C.parseKitPage(thin); tk.name = 'Team Associated RC8B4.2e Team Kit Electric'; tk.url = '/rc8b42e.html';
+      const t1 = C.runTool('kit_parts', { kit: 'rc8b4.2e' }, E, { kits: {} }, { kit: tk });
+      ok(t1.parts.length === 9 && t1.parts.every((x) => x.generic === true), 'kit_parts: screws, grease, washers, o-rings, ballstuds, gaskets, lube, thread lock and scissors are marked generic');
+      ok(t1.kit_specific_in_stock === 0 && /very limited/.test(t1.limited_selection), 'kit_parts: a kit with only generic parts in stock is a limited selection');
+      const t2 = C.runTool('kit_parts', { kit: 'rc8b4.2e', part: 'front arms' }, E, { kits: {} }, { kit: tk });
+      ok(t2.matched === 0 && /very limited/.test(t2.limited_selection), 'kit_parts: the limited note comes back even when the part asked for is not listed');
+      const m1 = C.runTool('kit_parts', { kit: 'MT48 2.0', part: 'arms' }, E, manuals), m2 = C.runTool('kit_parts', { kit: 'MT48 2.0' }, E, manuals);
+      ok(m1.kit_specific_in_stock > 50 && m1.kit_specific_in_stock === m2.kit_specific_in_stock && !m1.limited_selection, 'kit_parts: a well-stocked kit is not limited, and the count covers the whole kit, not just the words asked about');
+      ok(m1.parts.find((x) => x.sku === 'TKR9616').generic === undefined, 'kit_parts: a suspension arm is not generic');
+      const firstGen = m2.parts.findIndex((x) => x.generic), lastSpec = m2.parts.map((x) => !x.generic && x.in_catalog && x.fit === 'manual').lastIndexOf(true);
+      ok(firstGen < 0 || firstGen > lastSpec, 'kit_parts: generic hardware sorts after the kit-specific parts');
+    }
     const d = C.runTool('kit_docs', { kit: 'MT48 2.0' }, E, null, { kit: kp });
     ok(d.kit_sku === 'TKR9603' && d.setup_sheets.length === 2 && d.instruction_manual, 'kit_docs: lists the manual and setup sheets for the kit');
     ok(C.runTool('kit_docs', { kit: 'MT48 2.0' }, E, null, {}).error, 'kit_docs: says so when a kit page has no documents');

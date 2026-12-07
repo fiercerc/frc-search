@@ -1198,6 +1198,11 @@
   }
   function loadFaq() { if (!faqP) faqP = getText(LINKS.help[1]).then(parseFaq); return faqP; }
 
+  // General hardware and shop supplies: they fit many kits, so they are not "parts for" a kit and do not count as our selection for it.
+  var GENERIC_RE = /\b(screws?|bhcs|fhcs|shcs|bhs|fhs|button ?head|flat ?head|socket ?head|cap ?screws?|set ?screws?|washers?|nuts?|locknuts?|lock ?nuts?|grease|lube|slime|oils?|thread ?lock\w*|adhesive|glue|cement|ball ?studs?|o-?rings?|gaskets?|bearings?|[ce]-?clips?|clips|shims?|tape|zip ?ties?|scissors|wrench\w*|tools?|fuel bottle)\b/i;
+  function isGeneric(name) { return GENERIC_RE.test(String(name || '')); }
+  // Below this many kit-specific parts in stock, our selection for a kit is limited.
+  var LIMITED_UNDER = 5;
   function partWords(s) { return String(s || '').toLowerCase().split(/[^a-z0-9]+/).filter(function (w) { return w.length > 1; }).map(function (w) { return w.replace(/s$/, ''); }); }
   // What the assistant's tools return. Pure data in, plain objects out, so it is easy to test.
   // Keeps a tuning guide inside a size budget. Topics that match the customer's words come first; the names of the ones left out are
@@ -1482,11 +1487,20 @@
         if (it.o && it.x > 0 && it.x < it.p) o.sale_price = it.x;
         rows.push(o);
       });
-      var rank = function (o) { return (o.in_catalog ? 0 : 6) + (o.other_model ? 3 : 0) + (o.fit === 'manual' ? 0 : o.fit === 'option' ? 1 : 2); };
+      rows.forEach(function (o) { if (isGeneric(o.name)) o.generic = true; });
+      // How much we stock for this kit, counted over its whole list (not just the part words asked about)
+      var cov = {}, covAdd = function (sku, nm, inCat, inStock, otherModel) { sku = String(sku).toUpperCase(); if (cov[sku] || otherModel || !inCat || !inStock || isGeneric(nm)) return; cov[sku] = 1; };
+      if (kp) ['replacement', 'option'].forEach(function (g) { (kp[g] || []).forEach(function (p) { var it = E ? itemBySku(E, p.s) : null; covAdd(p.s, it ? it.n : p.n, !!it, it ? it.q > 0 : false); }); });
+      if (found) found.parts.forEach(function (p) { var it = E ? itemBySku(E, p.s) : null; covAdd(p.s, p.n, !!it, it ? it.q > 0 : false, p.o); });
+      if (vf.pick != null && E && E.items) E.items.forEach(function (it) { if (it.v && it.v.indexOf(vf.pick) >= 0) covAdd(it.s, it.n, true, it.q > 0); });
+      var specific = Object.keys(cov).length;
+      var rank = function (o) { return (o.in_catalog ? 0 : 10) + (o.other_model ? 5 : 0) + (o.generic ? 3 : 0) + (o.fit === 'manual' ? 0 : o.fit === 'option' ? 1 : 2); };
       rows.sort(function (a, b) { return rank(a) - rank(b); });
       var out = {
         vehicle: kp ? kp.name : vf.pick != null ? E.veh[vf.pick] : found.name,
         manual_on_file: !!(found || (kp && kp.replacement.length)),
+        kit_specific_in_stock: specific,
+        limited_selection: specific < LIMITED_UNDER ? 'Our parts selection for this kit is very limited: ' + (specific ? 'only ' + specific + ' kit-specific part' + (specific === 1 ? '' : 's') : 'no kit-specific parts') + ' in stock. Parts marked generic are general hardware or supplies that fit many kits.' : undefined,
         matched: rows.length, parts: rows.slice(0, 14),
         fit_key: 'manual = in this kit’s own replacement parts list; option = listed as an option part for this kit; catalog_tag = our catalog lists it for this vehicle'
       };
