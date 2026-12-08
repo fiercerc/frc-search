@@ -262,3 +262,9 @@ Open the store with `?frcchat=off`, or delete the snippet from the Global Footer
 - Pete said "Go live" 1:00 PM. PC chat-worker.js backed up to chat-worker.before-charge-questions-20261208.bak (md5 924f0858...), replaced (md5 b2def311...), deployed with 1-put-chat-online.cmd.
 - Live test (his exact two messages): first answer explained the green home page price, cart vs checkout discount line, shipping and Illinois tax, then sales@ (fastest) or phone, [[call]] only. But it opened with "This is a charge question, so I won't search for the product." Follow-up built on it ("Include the item and the amount you expected"), no repeat. Test rows to delete after Pete's OK.
 - Follow-up fix built and tested (not deployed, waiting on Pete): rule ends "Just answer: never say that this is a charge question or that you are not searching." Tests chat 313, worker 78, stats 67.
+
+## 12/8 1:14 PM - Charge-answer wording fixed live (main 34cd034, Worker 016b0d1e-c9d7-44f2-ba6a-ef279b9b2e22)
+- Pete said "Yes" 1:09 PM. First correction (a1e078b, Worker 3e6afdae, PC backup chat-worker.before-charge-wording-20261208.bak md5 b2def311) still opened with "This is a price question, so I won't search for the product."
+- Reworded (same approved fix): rule now says "answer from the facts below with no tool call" and "Start with the explanation itself, for example ..."; "Never say what kind of question it is or what you are or are not looking up." Deployed 1:13 PM (PC md5 9162950...).
+- Live test: "That green price is what it costs after the sale discount comes off at checkout. Your item page and cart show the higher listed price until then ... email your order number to sales@fiercercsolutions.com (fastest) or call us, and we'll check it." [[call]] only. Clean.
+- Test rows 128-131 deleted (Pete OK'd).
