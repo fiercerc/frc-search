@@ -32,6 +32,9 @@ def headers():
         'Token': os.environ['S4S_TOKEN'],
         'Accept': 'application/json',
         'Content-Type': 'application/json',
+        # Shift4Shop's API (behind Cloudflare) started refusing Python's default "Python-urllib" name on Dec 9, 2026 (error 1010,
+        # "access denied based on browser signature"). Say who we are instead.
+        'User-Agent': 'FRC-Search/1.0 (+https://fiercercsolutions.com)',
     }
 
 
