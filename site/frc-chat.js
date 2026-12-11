@@ -1200,7 +1200,8 @@
   // A product's specs, from the Description tab of its own page on our site (the div with itemprop="description" inside #tab-1;
   // the short description above the price carries the same itemprop and is used only when the tab is missing).
   // Returned as plain lines, so a spec list like "Operating Voltage: 4.8V - 7.4V" keeps one spec per line.
-  var SPEC_MAX = 2000;
+  // Our product pages often take 3 to 12 seconds to come back from Shift4Shop, so wait up to 12 seconds for one before giving up.
+  var SPEC_MAX = 2000, SPEC_WAIT = 12000;
   // Index where the div whose opening tag ends at `from` closes (nested divs counted), or `limit` if it never does.
   function divClose(html, from, limit) {
     var dre = /<(\/?)div\b[^>]*>/gi, d, depth = 0;
@@ -1283,7 +1284,7 @@
         var t = parseSpecs(h, max);
         if (t === null) { delete pageCache[url]; return { err: 'could not read the product page' }; }
         return { text: t };
-      }, function () { delete pageCache[url]; return { err: 'could not read the product page' }; }), 6000, { err: 'page did not load in time' });
+      }, function () { delete pageCache[url]; return { err: 'could not read the product page' }; }), SPEC_WAIT, { err: 'page did not load in time' });
     })).then(function (got) {
       rows.forEach(function (r, i) { if (got[i].err) r.page_specs_error = got[i].err; else r.page_specs = got[i].text; });
       out.specs_note = 'Each result\'s page_specs is the Description tab of THAT product\'s own page on our site. Use specs only from the result whose sku or name is the product the customer asked about; never give one product\'s specs for another. State specs only from it, exactly as written. page_specs empty: our product page lists no specs. page_specs_error, or no page_specs at all: we could not read that page right now; say so and point to the product page or a call, and never say the page does not list the spec.';
@@ -1711,7 +1712,7 @@
       var u = uses[0] || {}, inp = u.input || {}, cut = function (x) { x = String(x || '').replace(/\s+/g, ' ').trim(); return x.length > 28 ? x.slice(0, 27) + '…' : x; };
       if (u.name === 'kit_docs') return 'Checking the ' + (cut(inp.kit) || 'kit') + ' setup sheet…';
       if (u.name === 'kit_parts') return 'Checking the ' + (cut(inp.kit) || 'kit') + ' parts list…';
-      if (u.name === 'search_parts') return 'Checking stock for ' + (cut(inp.query) || 'that') + '…';
+      if (u.name === 'search_parts') return (inp.specs === 'yes' ? 'Reading the product page for ' : 'Checking stock for ') + (cut(inp.query) || 'that') + '…';
       if (u.name === 'store_policy') return 'Checking our store policies…';
       if (u.name === 'oil_finder') return 'Matching oils across brands…';
       return 'Working on it…';
