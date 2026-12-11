@@ -459,5 +459,58 @@ ok(C.fmt('a <b>x</b> **bold** {phone}').indexOf('<b>x') < 0 && /<strong>bold<\/s
   ok(/data-fid="a1b2c3d4e5f60718293a"/.test(f) && /maxlength="200"/.test(f) && /name="website"[^>]*tabindex="-1"/.test(f) && /Only our team sees this/.test(f) && /frcc-fbsend/.test(f) && !/frcc-chip/.test(f), 'thumbs-down note: optional box, 200 characters, hidden trap field, says who sees it');
 }
 
-console.log(n + ' checks, ' + fails + ' failed');
-process.exit(fails ? 1 : 0);
+// Specs from our own product pages (search_parts with specs: "yes"). The page shape copies the live store's product page:
+// a short description above the price and the full one in the Description tab (#tab-1), both with itemprop="description".
+const specTests = (async () => {
+  const page = '<html><body><div class="short-description" itemprop="description">Short blurb: 0.08 sec and 535 oz-in at 7.4V.</div>' +
+    '<ul class="r-tabs-nav"><li><a href="#tab-1">Description</a></li><li><a href="#tab-4">Customer Reviews</a></li></ul>' +
+    '<div id="tab-1"><div class="item" itemprop="description"><p>ProTek RC 170SBL Black Label servo. Part number PTK170SBL.</p>' +
+    '<p><strong>Features</strong></p><ul><li>High voltage circuitry</li><li>0.08 transit speed, and 535 oz-in of torque @ 7.4V</li></ul>' +
+    '<p><strong>Specifications</strong></p><ul><li>Operating Voltage: 4.8V - 7.4V</li><li>Operating Temperature: 14&deg; to 140&deg; F</li><li>Output Shaft: 25 Tooth</li><li>Weight: 72g</li></ul></div></div>' +
+    '<div id="tab-4" class="r-tabs-panel"><div class="review-longDesc" itemprop="description">Great servo, 10/10</div></div></body></html>';
+  const ps = C.parseSpecs(page);
+  ok(/Operating Voltage: 4\.8V - 7\.4V/.test(ps) && /Output Shaft: 25 Tooth/.test(ps) && /14° to 140° F/.test(ps), 'specs: the Description tab is read, one spec per line, entities decoded: ' + JSON.stringify(ps));
+  ok(!/Short blurb/.test(ps) && !/Great servo/.test(ps), 'specs: the short description and customer reviews are left out');
+  ok(ps.split('\n').indexOf('- Output Shaft: 25 Tooth') >= 0, 'specs: list items keep their own line');
+  ok(/Short blurb/.test(C.parseSpecs('<div class="short-description" itemprop="description">Short blurb</div>')), 'specs: with no Description tab the short description is used');
+  ok(C.parseSpecs('<html>nothing here</html>') === null, 'specs: a page with no description is "could not read", not "no specs"');
+  ok(C.parseSpecs('<div id="tab-1"><div class="item" itemprop="description">  </div></div>') === '', 'specs: an empty description gives empty text (page lists no specs)');
+  const noTabs = '<div id="tab-1"><div class="item" itemprop="description">Arms (front)<br><div><br></div><div><span>Vehicle Compatibility</span></div><ul><li>Fits the MT48 2.0</li></ul></div></div><div class="related">Related Items Steering Posts $14.99 Add To Cart</div><div>Sign up for our free newsletter</div>';
+  const nt = C.parseSpecs(noTabs);
+  ok(/Fits the MT48 2\.0/.test(nt) && /Vehicle Compatibility/.test(nt) && !/Related Items|newsletter|Add To Cart/.test(nt), 'specs: reading stops where the description itself ends: ' + JSON.stringify(nt));
+  const long = '<div id="tab-1"><div itemprop="description"><p>' + 'Intro words here. '.repeat(200) + '</p><p>Specifications</p><ul><li>Output Shaft: 25 Tooth</li></ul></div></div>';
+  const lp = C.parseSpecs(long);
+  ok(lp.length <= 1900 && /Output Shaft: 25 Tooth/.test(lp) && /^Intro words/.test(lp), 'specs: a long page keeps its opening and the spec list');
+
+  const urls = [];
+  const realFetch = global.fetch;
+  global.fetch = (u) => { urls.push(u); return Promise.resolve({ ok: true, text: () => Promise.resolve(page) }); };
+  try {
+    const r = await C.runToolAsync('search_parts', { query: 'PTK170SBL', specs: 'yes' });
+    const top = r.results && r.results[0];
+    ok(top && top.sku === 'PTK170SBL' && /Output Shaft: 25 Tooth/.test(top.page_specs || '') && /Description tab/.test(r.specs_note || ''), 'specs: search_parts with specs reads the product page: ' + JSON.stringify(r).slice(0, 300));
+    ok(urls.length === 1 && /^\/[^/]/.test(urls[0]), 'specs: an exact part number reads only that one product page: ' + JSON.stringify(urls));
+    ok(r.results.slice(1).every((x) => x.page_specs === undefined && x.page_specs_error === undefined), 'specs: other results carry no specs when the part number was exact');
+    ok(/whose sku or name is the product the customer asked about/.test(r.specs_note) && /never say the page does not list the spec/.test(r.specs_note), 'specs: the note says to use only the asked-about product and not to call an unread page "no specs"');
+    const rn = await C.runToolAsync('search_parts', { query: 'protek servo', specs: 'yes' });
+    const read = (rn.results || []).filter((x) => x.page_specs !== undefined || x.page_specs_error !== undefined).length;
+    ok(read >= 1 && read <= 3 && urls.length <= 4 && urls.every((u) => /^\/[^/]/.test(u)), 'specs: a name search reads only our own pages, at most 3: ' + JSON.stringify(urls));
+    const n0 = urls.length;
+    const r2 = await C.runToolAsync('search_parts', { query: 'PTK170SBL' });
+    ok(r2.results && r2.results[0] && r2.results[0].page_specs === undefined && !r2.specs_note && urls.length === n0, 'specs: a plain search reads no pages');
+    await C.runToolAsync('search_parts', { query: 'PTK170SBL', specs: 'yes' });
+    ok(urls.length === n0, 'specs: a page already read is not fetched again');
+    global.fetch = () => Promise.resolve({ ok: false, text: () => Promise.resolve('') });
+    const r3 = await C.runToolAsync('search_parts', { query: 'HW30113400', specs: 'yes' });
+    ok(r3.results && r3.results.length && r3.results[0].page_specs === undefined && /could not read/.test(r3.results[0].page_specs_error || ''), 'specs: a page that fails gives page_specs_error, never empty specs: ' + JSON.stringify(r3.results && r3.results[0]).slice(0, 200));
+    global.fetch = (u) => { urls.push(u); return Promise.resolve({ ok: true, text: () => Promise.resolve(page) }); };
+    const nA = urls.length;
+    const r4 = await C.runToolAsync('search_parts', { query: 'HW30113400', specs: 'yes' });
+    ok(urls.length === nA + 1 && typeof r4.results[0].page_specs === 'string' && !r4.results[0].page_specs_error, 'specs: a failed page is tried again next time, not kept as failed');
+  } finally { global.fetch = realFetch; }
+})();
+
+specTests.then(() => {
+  console.log(n + ' checks, ' + fails + ' failed');
+  process.exit(fails ? 1 : 0);
+}, (e) => { console.error(e); process.exit(1); });

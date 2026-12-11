@@ -1197,6 +1197,71 @@
     return kitCache[it.s];
   }
   function loadFaq() { if (!faqP) faqP = getText(LINKS.help[1]).then(parseFaq); return faqP; }
+  // A product's specs, from the Description tab of its own page on our site (the div with itemprop="description" inside #tab-1;
+  // the short description above the price carries the same itemprop and is used only when the tab is missing).
+  // Returned as plain lines, so a spec list like "Operating Voltage: 4.8V - 7.4V" keeps one spec per line.
+  var SPEC_MAX = 2000;
+  function parseSpecs(html, max) {
+    html = String(html || '');
+    var tab = html.indexOf('id="tab-1"'), re = /<div\b[^>]*itemprop="description"[^>]*>/gi, m, start = -1, first = -1;
+    while ((m = re.exec(html))) {
+      if (/review/i.test(m[0])) continue;
+      if (first < 0) first = m.index + m[0].length;
+      if (tab >= 0 && m.index > tab) { start = m.index + m[0].length; break; }
+    }
+    if (start < 0) start = first;
+    if (start < 0) return null; // no description on the page (or not our product page): "could not read", not "lists no specs".
+    // The description ends where its own div closes (divs counted, so nested divs inside it are kept).
+    var dre = /<(\/?)div\b[^>]*>/gi, d, depth = 0, end = Math.min(html.length, start + 40000);
+    dre.lastIndex = start;
+    while ((d = dre.exec(html)) && d.index < end) { if (d[1]) { if (depth === 0) { end = d.index; break; } depth--; } else depth++; }
+    var seg = html.slice(start, end);
+    var text = seg.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ' ')
+      .replace(/<li\b[^>]*>/gi, '\n- ').replace(/<br\s*\/?>|<\/(p|div|li|ul|ol|h[1-6]|tr|table)>/gi, '\n').replace(/<\/t[dh]>/gi, ' ').replace(/<[^>]+>/g, ' ')
+      .replace(/&nbsp;|&#160;/gi, ' ').replace(/&amp;/g, '&').replace(/&deg;|&#176;/gi, '°').replace(/&#39;|&#8217;|&rsquo;|&lsquo;/g, '’').replace(/&quot;|&ldquo;|&rdquo;|&#8221;|&#8220;/g, '"').replace(/&[a-z#0-9]+;/gi, ' ');
+    var lines = text.split('\n').map(function (l) { return l.replace(/\s+/g, ' ').trim(); }).filter(function (l) { return l && l !== '-'; });
+    return fitSpecs(lines, max || SPEC_MAX);
+  }
+  // Long descriptions: keep the opening, then the spec list (from its "Specifications" heading, or "Features" when there is
+  // none). With no heading, keep the lines that carry numbers and units, since those are the specs.
+  function fitSpecs(lines, max) {
+    var out = lines.join('\n');
+    if (out.length <= max) return out;
+    var head = '', i, h = -1;
+    for (i = 0; i < lines.length && h < 0; i++) if (/^(tech(nical)?\s+)?(specifications?|specs)\b.{0,25}$/i.test(lines[i])) h = i;
+    for (i = 0; i < lines.length && h < 0; i++) if (/^(key\s+)?features\b.{0,25}$/i.test(lines[i])) h = i;
+    for (i = 0; i < lines.length && head.length < 350; i++) head += (head ? '\n' : '') + lines[i];
+    head = head.slice(0, 450);
+    var rest = h >= 0 ? lines.slice(Math.max(h, i)) : lines.slice(i).filter(function (l) { return /\d\s*(v|a|mah|kv|mm|g|oz|kg|t|s|sec|ms|hz|in|"|°|%)\b|\d+\s*(-|to)\s*\d+\s*s\b|:\s*\S/i.test(l); });
+    var tail = '';
+    for (i = 0; i < rest.length && head.length + tail.length + rest[i].length + 6 <= max; i++) tail += '\n' + rest[i];
+    return head + '\n...' + tail;
+  }
+  function withTimeout(p, ms, fallback) { return Promise.race([p, new Promise(function (res) { setTimeout(function () { res(fallback); }, ms); })]); }
+  // search_parts with specs: "yes" also reads the top results' own product pages (up to 3, read in parallel and cached).
+  // When the query is exactly one result's part number, only that product's page is read.
+  // page_specs is set only when the page was read: '' means the description is there but lists nothing; a page that
+  // failed, timed out or had no description gets page_specs_error instead, so "couldn't read it" never reads as "has no specs".
+  function addSpecs(E, out, query) {
+    var rows = (out && out.results || []).slice(0, 3), qk = String(query || '').toLowerCase().replace(/[\s-]+/g, '');
+    var exact = qk ? rows.filter(function (r) { return String(r.sku || '').toLowerCase().replace(/[\s-]+/g, '') === qk; }) : [];
+    if (exact.length === 1) rows = exact;
+    if (!rows.length) return Promise.resolve(out);
+    return Promise.all(rows.map(function (r, i) {
+      var it = itemBySku(E, r.sku), url = it && it.u ? itemHref(it) : '';
+      if (!url || !/^\/[^\/]/.test(url)) return Promise.resolve({ err: 'no product page to read' });
+      var max = i === 0 ? SPEC_MAX : 900;
+      return withTimeout(getText(url).then(function (h) {
+        var t = parseSpecs(h, max);
+        if (t === null) { delete pageCache[url]; return { err: 'could not read the product page' }; }
+        return { text: t };
+      }, function () { delete pageCache[url]; return { err: 'could not read the product page' }; }), 6000, { err: 'page did not load in time' });
+    })).then(function (got) {
+      rows.forEach(function (r, i) { if (got[i].err) r.page_specs_error = got[i].err; else r.page_specs = got[i].text; });
+      out.specs_note = 'Each result\'s page_specs is the Description tab of THAT product\'s own page on our site. Use specs only from the result whose sku or name is the product the customer asked about; never give one product\'s specs for another. State specs only from it, exactly as written. page_specs empty: our product page lists no specs. page_specs_error, or no page_specs at all: we could not read that page right now; say so and point to the product page or a call, and never say the page does not list the spec.';
+      return out;
+    });
+  }
 
   // General hardware and shop supplies: they fit many kits, so they are not "parts for" a kit and do not count as our selection for it.
   var GENERIC_RE = /\b(screws?|bhcs|fhcs|shcs|bhs|fhs|button ?head|flat ?head|socket ?head|cap ?screws?|set ?screws?|washers?|nuts?|locknuts?|lock ?nuts?|grease|lube|slime|oils?|thread ?lock\w*|adhesive|glue|cement|ball ?studs?|o-?rings?|gaskets?|bearings?|[ce]-?clips?|clips|shims?|tape|zip ?ties?|scissors|wrench\w*|tools?|fuel bottle)\b/i;
@@ -1527,7 +1592,8 @@
       if ((name === 'kit_parts' || name === 'kit_docs') && E) pre = Promise.all([loadKitPage(E, findVehicles(E, String(input && input.kit || '')).pick, String(input && input.kit || '')), name === 'kit_docs' ? loadSetups() : Promise.resolve(null)]).then(function (r) { if (r[0]) lastKit = r[0]; return { kit: r[0], setups: r[1] }; });
       else if (name === 'store_policy') pre = loadFaq().then(function (f) { return { faq: f }; });
       var run = function (extra) { extra = extra || {}; extra.ask = lastAsk; try { return runTool(name, input, E, a[1], extra); } catch (e) { return { error: 'tool failed' }; } };
-      return pre.then(run, function () { return run({}); });
+      var wantSpecs = name === 'search_parts' && input && /^(yes|true|1)$/i.test(String(input.specs || ''));
+      return pre.then(run, function () { return run({}); }).then(function (out) { return wantSpecs && E && out && !out.error ? addSpecs(E, out, input.query) : out; });
     });
   }
 
@@ -1968,7 +2034,7 @@
     route: route, topics: TOPICS, cleanQuery: cleanQuery, topicScores: topicScores, phonesOpen: phonesOpen, openLine: openLine,
     fmt: fmt, norm: norm, looksLikeCard: looksLikeCard, redact: redact, money: money, MANUAL_LINE: MANUAL_LINE,
     statusLine: statusLine, parseReply: parseReply, mdHtml: mdHtml, runTool: runTool, commentFormHtml: commentFormHtml, oilInfo: oilInfo, oilFinder: oilFinder, parseVisc: parseVisc, wtToCst: wtToCst, cstToWt: cstToWt, WT_SCALES: WT_SCALES,
-    parseKitPage: parseKitPage, docsHtml: docsHtml, orderResultHtml: orderResultHtml, trackUrl: trackUrl, parseFaq: parseFaq, faqMatches: faqMatches, findKitItem: findKitItem, findVehicles: findVehicles, fitGuide: fitGuide, pickDrivers: pickDrivers, sheetFor: sheetFor, saleInfo: saleInfo, topicText: topicText,
+    parseKitPage: parseKitPage, parseSpecs: parseSpecs, runToolAsync: runToolAsync, docsHtml: docsHtml, orderResultHtml: orderResultHtml, trackUrl: trackUrl, parseFaq: parseFaq, faqMatches: faqMatches, findKitItem: findKitItem, findVehicles: findVehicles, fitGuide: fitGuide, pickDrivers: pickDrivers, sheetFor: sheetFor, saleInfo: saleInfo, topicText: topicText,
     _set: function (o) { var c = {}, k; for (k in CFG) c[k] = CFG[k]; for (k in o) c[k] = o[k]; CFG = c; }
   };
 
