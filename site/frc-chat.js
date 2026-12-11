@@ -1201,24 +1201,52 @@
   // the short description above the price carries the same itemprop and is used only when the tab is missing).
   // Returned as plain lines, so a spec list like "Operating Voltage: 4.8V - 7.4V" keeps one spec per line.
   var SPEC_MAX = 2000;
+  // Index where the div whose opening tag ends at `from` closes (nested divs counted), or `limit` if it never does.
+  function divClose(html, from, limit) {
+    var dre = /<(\/?)div\b[^>]*>/gi, d, depth = 0;
+    dre.lastIndex = from;
+    while ((d = dre.exec(html)) && d.index < limit) { if (d[1]) { if (depth === 0) return d.index; depth--; } else depth++; }
+    return limit;
+  }
+  // Store pages write ranges and sizes with entities ("6.0V&ndash;8.4V", "40&times;20mm"): keep them as "-" and "x" so a spec
+  // never loses its meaning, and decode any numeric entity instead of dropping it.
+  var SPEC_ENT = { nbsp: ' ', amp: '&', lt: '<', gt: '>', quot: '"', apos: '\'', deg: '°', ndash: '-', mdash: '-', minus: '-', times: 'x',
+    plusmn: '±', micro: 'µ', frac12: '½', frac14: '¼', frac34: '¾', rsquo: '’', lsquo: '’', ldquo: '"', rdquo: '"', hellip: '...',
+    bull: '•', middot: '·', reg: '®', trade: '™', copy: '©', ohm: 'Ω', sup2: '²', sup3: '³', asymp: '≈', le: '≤', ge: '≥' };
+  function decodeEnt(s) {
+    return s.replace(/&(#x[0-9a-f]+|#\d+|[a-z][a-z0-9]*);/gi, function (all, e) {
+      if (e.charAt(0) === '#') {
+        var n = /^#x/i.test(e) ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
+        if (n === 8211 || n === 8212 || n === 8722) return '-';
+        if (n === 215) return 'x';
+        if (n === 160) return ' ';
+        try { return n > 31 && n < 0x110000 ? String.fromCodePoint(n) : ' '; } catch (er) { return ' '; }
+      }
+      return Object.prototype.hasOwnProperty.call(SPEC_ENT, e) ? SPEC_ENT[e] : (SPEC_ENT[e.toLowerCase()] || ' ');
+    });
+  }
   function parseSpecs(html, max) {
     html = String(html || '');
-    var tab = html.indexOf('id="tab-1"'), re = /<div\b[^>]*itemprop="description"[^>]*>/gi, m, start = -1, first = -1;
+    var tab = html.search(/<div\b[^>]*\bid="tab-1"[^>]*>/i), tabStart = -1, tabEnd = -1, start = -1, end = -1, m;
+    if (tab >= 0) { tabStart = html.indexOf('>', tab) + 1; tabEnd = divClose(html, tabStart, html.length); }
+    // Reviews also use itemprop="description"; nothing inside a review is ever read as our specs.
+    var reviews = [], rre = /<div\b[^>]*itemprop="review"[^>]*>/gi;
+    while ((m = rre.exec(html))) { var rs = m.index + m[0].length; reviews.push([m.index, divClose(html, rs, html.length)]); }
+    var inReview = function (i) { return reviews.some(function (r) { return i >= r[0] && i < r[1]; }); };
+    var re = /<div\b[^>]*itemprop="description"[^>]*>/gi, first = -1;
     while ((m = re.exec(html))) {
-      if (/review/i.test(m[0])) continue;
-      if (first < 0) first = m.index + m[0].length;
-      if (tab >= 0 && m.index > tab) { start = m.index + m[0].length; break; }
+      if (/review/i.test(m[0]) || inReview(m.index)) continue;
+      var at = m.index + m[0].length;
+      if (tab >= 0) { if (m.index > tab && m.index < tabEnd) { start = at; break; } continue; }
+      if (first < 0) first = at;
     }
-    if (start < 0) start = first;
+    if (start >= 0) end = divClose(html, start, Math.min(html.length, start + 40000));
+    else if (tab >= 0) { start = tabStart; end = Math.min(tabEnd, start + 40000); } // the Description tab with no itemprop block: read the tab itself
+    else if (first >= 0) { start = first; end = divClose(html, start, Math.min(html.length, start + 40000)); } // no tabs: the short description
     if (start < 0) return null; // no description on the page (or not our product page): "could not read", not "lists no specs".
-    // The description ends where its own div closes (divs counted, so nested divs inside it are kept).
-    var dre = /<(\/?)div\b[^>]*>/gi, d, depth = 0, end = Math.min(html.length, start + 40000);
-    dre.lastIndex = start;
-    while ((d = dre.exec(html)) && d.index < end) { if (d[1]) { if (depth === 0) { end = d.index; break; } depth--; } else depth++; }
     var seg = html.slice(start, end);
-    var text = seg.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ' ')
-      .replace(/<li\b[^>]*>/gi, '\n- ').replace(/<br\s*\/?>|<\/(p|div|li|ul|ol|h[1-6]|tr|table)>/gi, '\n').replace(/<\/t[dh]>/gi, ' ').replace(/<[^>]+>/g, ' ')
-      .replace(/&nbsp;|&#160;/gi, ' ').replace(/&amp;/g, '&').replace(/&deg;|&#176;/gi, '°').replace(/&#39;|&#8217;|&rsquo;|&lsquo;/g, '’').replace(/&quot;|&ldquo;|&rdquo;|&#8221;|&#8220;/g, '"').replace(/&[a-z#0-9]+;/gi, ' ');
+    var text = decodeEnt(seg.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ' ')
+      .replace(/<li\b[^>]*>/gi, '\n- ').replace(/<br\s*\/?>|<\/(p|div|li|ul|ol|h[1-6]|tr|table)>/gi, '\n').replace(/<\/t[dh]>/gi, ' ').replace(/<[^>]+>/g, ' '));
     var lines = text.split('\n').map(function (l) { return l.replace(/\s+/g, ' ').trim(); }).filter(function (l) { return l && l !== '-'; });
     return fitSpecs(lines, max || SPEC_MAX);
   }

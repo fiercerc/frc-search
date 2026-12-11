@@ -473,6 +473,12 @@ const specTests = (async () => {
   ok(!/Short blurb/.test(ps) && !/Great servo/.test(ps), 'specs: the short description and customer reviews are left out');
   ok(ps.split('\n').indexOf('- Output Shaft: 25 Tooth') >= 0, 'specs: list items keep their own line');
   ok(/Short blurb/.test(C.parseSpecs('<div class="short-description" itemprop="description">Short blurb</div>')), 'specs: with no Description tab the short description is used');
+  // Entities keep their meaning (12/11 review): ranges and sizes must not lose the dash or the x.
+  ok(C.parseSpecs('<div id="tab-1"><div itemprop="description"><ul><li>Voltage: 6.0V&ndash;8.4V</li><li>Size: 40&times;20&times;38mm</li><li>Range: 4.8V&#8211;7.4V &lt;5%</li></ul></div></div>') === '- Voltage: 6.0V-8.4V\n- Size: 40x20x38mm\n- Range: 4.8V-7.4V <5%', 'specs: dashes, x and < in specs are kept, not dropped');
+  // Customer reviews are never read as our specs, whatever the page layout.
+  ok(C.parseSpecs('<div id="tab-1"><p>See manual</p></div><div id="tab-4"><div itemprop="review"><div itemprop="description">Great servo, runs 8.4V fine!</div></div></div>') === 'See manual', 'specs: a Description tab with no description block is read as itself, never a review');
+  ok(C.parseSpecs('<div itemprop="review"><div itemprop="description">Great servo</div></div>') === null, 'specs: a page with only a review has no specs to read');
+  ok(C.parseSpecs('<div itemprop="description">Short blurb</div><div id="tab-1"><div itemprop="description">Weight: 55g</div><div class="related">Related</div></div>') === 'Weight: 55g', 'specs: with a Description tab, only its own description is read (not the short one, not related items)');
   ok(C.parseSpecs('<html>nothing here</html>') === null, 'specs: a page with no description is "could not read", not "no specs"');
   ok(C.parseSpecs('<div id="tab-1"><div class="item" itemprop="description">  </div></div>') === '', 'specs: an empty description gives empty text (page lists no specs)');
   const noTabs = '<div id="tab-1"><div class="item" itemprop="description">Arms (front)<br><div><br></div><div><span>Vehicle Compatibility</span></div><ul><li>Fits the MT48 2.0</li></ul></div></div><div class="related">Related Items Steering Posts $14.99 Add To Cart</div><div>Sign up for our free newsletter</div>';
