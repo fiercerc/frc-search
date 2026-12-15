@@ -282,3 +282,9 @@ Open the store with `?frcchat=off`, or delete the snippet from the Global Footer
 - Typos live: "ET4B 2.2" -> "Tekno RC ET48 2.2 (1/8 truggy)", no assuming/correct-me; "eb2.2" -> EB48 2.2 (1/8 buggy) parts; "E48 2.2" -> asks truggy or buggy; "mt48" -> MT48 2.0 front arms TKR9616.
 - Test rows 143-157 deleted from chat_log (part of the plan Pete OK'd).
 
+
+## 12/15 11:47 AM - Team sponsorship answers (Pete: "lets get the new team sponsorship info on the website in the bot")
+- Why: on 12/14 a customer asked "sponsor applications" and the bot only said to contact us (log row 166).
+- Site 39afd67: new topic `sponsorship` (chip "Team sponsorship") built from /team-sponsorship.html; link key `sponsorship`. Says "open until Tuesday, December 22, 2026" only between 12/1 and 12/22 (Central), otherwise "closed right now, opens at the end of every year". UPDATE `window` in the topic each year when the page changes.
+- Worker: store_policy lists topic sponsorship; rule to always give the how-to-apply details; [[link: sponsorship]] key. PC chat-worker.js backed up to chat-worker.before-sponsorship-20261215.bak (md5 29ae73fb...), replaced (md5 29074518...), deployed 11:47 AM with 1-put-chat-online.cmd, Version ba8adc64-3a39-4540-93fa-17b601f4d5ac.
+- Tests: chat 351, worker 83, stats 67, engine and prefix pass. Live check: "sponsor applications" gives the quick answer; a long question (age limit) went to the AI, which used store_policy and said no age limit is published, gave the deadline and how to apply. Test rows 167-168 deleted.
