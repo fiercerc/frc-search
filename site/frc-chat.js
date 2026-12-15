@@ -41,7 +41,8 @@
     account: ['My Account', '/myaccount.asp'],
     international: ['International shipping rates', '/international-shipping.html'],
     help: ['Help & FAQ', '/help-and-faq.html'],
-    about: ['About us', '/about-us.html']
+    about: ['About us', '/about-us.html'],
+    sponsorship: ['Team Sponsorship page', '/team-sponsorship.html']
   };
 
   var MANUAL_LINE = 'Please use the instruction manual for the kit(s) listed to verify compatibility and no additional items are necessary before purchasing.';
@@ -119,6 +120,21 @@
         'Yes, we offer a **military discount** for active and retired servicemen and women. Create an account with your .mil email address, then email us your username for verification. Retirees also send a copy of their DD214. Once approved, your discount applies when you order.'
       ],
       links: ['military'], call: true, follow: ['coupons']
+    },
+    {
+      id: 'sponsorship', chip: 'Team sponsorship',
+      keys: [[/\bsponsor(s|ed|ing|ship|ships)?\b/, 5], [/\bteam drivers?\b/, 5], [/\b(race|racing|driver) team\b/, 4], [/\bjoin\b.*\bteam\b/, 4], [/\bracing resume\b/, 5], [/\bresume\b/, 2], [/\b(setups?|sheets?)\b/, -6]],
+      // window: the dates on our Team Sponsorship page. Update both each year when the page changes.
+      window: { opens: '2026-12-01', until: '2026-12-22', label: 'Tuesday, December 22, 2026' },
+      text: [
+        'We pick our **team drivers once a year**. Fierce RC Solutions backs racers who represent FRC at their home tracks and at big events.',
+        '{window}',
+        '**How to apply:** email your racing resume (PDF preferred) to **info@fiercercsolutions.com** with the subject “Team Driver Application – Your Name”. Include your name, city and state, home tracks, the classes you race, your current equipment (kits, electronics, motor, tires, radio), race results from the last season or two (biggest events first), any current sponsors, your social media links and a recent photo of you at the track.',
+        '**Current team drivers:** spots don’t renew on their own. Send an updated resume each year to stay on the team.',
+        'We look for good sportsmanship, a positive attitude at the track and online, and helping newer racers. Results matter, but how you represent FRC matters more. We review every resume after the deadline and email every applicant with our decision.'
+      ],
+      note: 'Answer only from this text. Benefits, discounts, product support and age limits are not published: never list or guess any; say those details come from us after a driver is picked, or to email info@fiercercsolutions.com. Never promise a spot. Resumes sent outside the application window are not reviewed. Add [[link: sponsorship]] so they can open the page.',
+      links: ['sponsorship'], follow: ['contact']
     },
     {
       id: 'special', chip: 'Can’t find a part?',
@@ -340,7 +356,7 @@
     TOPICS.forEach(function (t) {
       var s = 0;
       t.keys.forEach(function (k) { if (k[0].test(n)) s += k[1]; });
-      if (s) out.push({ id: t.id, score: s, soft: !!t.soft });
+      if (s > 0) out.push({ id: t.id, score: s, soft: !!t.soft });
     });
     out.sort(function (a, b) { return b.score - a.score; });
     return out;
@@ -726,7 +742,15 @@
     if (CFG.sale) return CFG.sale.id ? CFG.sale : null;
     try { var m = /\bf26-sk-(blackfriday|cybermonday|holiday)\b/.exec(document.body.className); return m ? { id: m[1], name: SALE_NAMES[m[1]] } : null; } catch (e) { return null; }
   }
-  function topicText(t) {
+  // Team sponsorship: say the applications are open (with the deadline) only inside the window on the page.
+  function sponsorWindow(t, now) {
+    var w = t.window || {}, d = now || new Date(), day;
+    try { day = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d); } catch (e) { day = d.toISOString().slice(0, 10); }
+    if (w.opens && w.until && day >= w.opens && day <= w.until) return 'Applications are **open until ' + w.label + '**.';
+    return 'Applications are **closed right now**. We open them at the end of every year for the next season and announce it on our Facebook and Instagram. Resumes sent outside that window aren’t reviewed.';
+  }
+  function topicText(t, now) {
+    if (t.id === 'sponsorship') { var wl = sponsorWindow(t, now); return t.text.map(function (p) { return p === '{window}' ? wl : p; }); }
     var sale = t.id === 'coupons' ? saleInfo() : null;
     if (!sale) return t.text;
     return ['Our **' + sale.name + '** is on now. The sale discount applies automatically at checkout, no code needed.',

@@ -35,6 +35,11 @@ const topics = {
   'is there a promo code': 'coupons',
   'military discount': 'military',
   'do you give a discount to veterans': 'military',
+  'sponsor applications': 'sponsorship',
+  'do you sponsor racers': 'sponsorship',
+  'how do I become a team driver': 'sponsorship',
+  'how can I join your race team': 'sponsorship',
+  'where do I send my racing resume': 'sponsorship',
   'I can\'t find the part I need': 'special',
   'do you do special orders': 'special',
   'when will it be back in stock': 'stock',
@@ -96,6 +101,24 @@ ok(/manufacturers handle warranty directly/.test(text('warranty')) && !/\d+ days
 ok(/708-737-7615|\{phone\}/.test(text('contact')), 'phone number');
 ok(C.MANUAL_LINE === 'Please use the instruction manual for the kit(s) listed to verify compatibility and no additional items are necessary before purchasing.', 'the approved instruction-manual line is unchanged');
 ok(!/military/i.test(text('coupons')), 'coupon answer does not mention military pricing');
+// Team sponsorship: facts from the Team Sponsorship page, and "open" only inside the application window.
+{
+  const sp = C.topics.find((t) => t.id === 'sponsorship');
+  const all = text('sponsorship');
+  ok(/info@fiercercsolutions\.com/.test(all) && /PDF preferred/.test(all) && /Team Driver Application/.test(all) && /don’t renew on their own/.test(all) && /email every applicant/.test(all), 'sponsorship: how to apply, renewals and replies come from the page');
+  ok(!/local hobby shop|age|free product|discount/i.test(all), 'sponsorship: no benefits, ages or local-shop wording');
+  const before = C.topicText(sp, new Date('2026-12-15T18:00:00Z')).join(' ');
+  const last = C.topicText(sp, new Date('2026-12-23T05:30:00Z')).join(' '); // 11:30 PM Dec 22 in Chicago
+  const after = C.topicText(sp, new Date('2026-12-23T06:30:00Z')).join(' '); // 12:30 AM Dec 23 in Chicago
+  ok(/open until Tuesday, December 22, 2026/.test(before) && !/\{window\}/.test(before), 'sponsorship: open with the deadline before Dec 22');
+  ok(/open until/.test(last), 'sponsorship: still open late on Dec 22 Central time');
+  ok(/closed right now/.test(after) && !/December 22/.test(after), 'sponsorship: closed after Dec 22, no stale date');
+  ok(/\[\[link: sponsorship\]\]/.test(sp.note) && sp.links.indexOf('sponsorship') === 0, 'sponsorship: page button');
+}
+['team driver setup for my eb48 2.2', 'team driver setups', 'team associated b7 front arms', 'tekno team driver setup sheet'].forEach((q) => {
+  const r = C.route(q);
+  ok(!(r.kind === 'topic' && r.id === 'sponsorship') && r.fallback !== 'sponsorship', `"${q}" is not a sponsorship question, got ${JSON.stringify(r)}`);
+});
 // every follow-up chip and link points at something real
 const ids = new Set(C.topics.map((t) => t.id));
 C.topics.forEach((t) => (t.follow || []).forEach((f) => ok(ids.has(f), `${t.id} follows up with unknown topic ${f}`)));
