@@ -228,6 +228,7 @@ ok(c2.filter((x) => x === 429).length >= 1, 'the daily cap stops everyone: ' + c
   ok(codes.filter((c) => c === 200).length === 6 && codes.filter((c) => c === 429).length === 2, 'order route: six tries an hour per visitor, then it stops');
   globalThis.fetch = realFetch;
   ok(/\[\[order\]\]/.test(calls[calls.length - 1].body.system[0].text) && /Never ask the customer to type an order number or email into the chat/.test(calls[calls.length - 1].body.system[0].text), 'instructions: the AI points to the form and never asks for the order number or email itself');
+  ok(/No order confirmation email: say to check spam/.test(calls[calls.length - 1].body.system[0].text) && /Thank You page shown right after checkout/.test(calls[calls.length - 1].body.system[0].text) && /can't look up an order by email alone/.test(calls[calls.length - 1].body.system[0].text), 'instructions: no confirmation email gets spam, Thank You page order number and the by-email note');
 }
 
 
