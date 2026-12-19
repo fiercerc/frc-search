@@ -126,6 +126,10 @@ def build(rows):
             if kw and kw.lower() != sku.lower() and len(kw) <= 40:
                 aux.append(kw)
         aux += fitment_tokens(r.get('extended_description'))
+        # Drop-down choice names (13.5T, 2250KV) so a search for the choice finds the product.
+        opts = [o for o in (r.get('options') or []) if isinstance(o, dict)]
+        opt_names = [o.get('n') for o in opts if o.get('n')] + list(r.get('option_names') or [])
+        aux += [n for n in opt_names if len(n) <= 60]
         seen, aux_clean = set(), []
         for a in aux:
             if a.lower() not in seen:
@@ -164,7 +168,28 @@ def build(rows):
         if v:
             item['v'] = v
         if aux_clean:
-            item['a'] = ' '.join(aux_clean)[:240]
+            # Option names go last and get their own room, so they are never cut off by long keyword lists.
+            plain = [a for a in aux_clean if a not in opt_names]
+            named = [a for a in aux_clean if a in opt_names]
+            item['a'] = (' '.join(plain)[:240] + ' ' + ' '.join(named)[:400]).strip()
+        # Each advanced option: its part number, the name shown in the drop-down, and its own stock.
+        op = []
+        for o in opts:
+            if not o.get('s'):
+                continue
+            e = {'s': o['s'], 'n': o.get('n') or ''}
+            if o.get('alt'):
+                e['a'] = list(o['alt'])[:2]
+            if o.get('q') is not None:
+                e['q'] = int(o['q'])
+            op.append(e)
+        if op:
+            item['op'] = op
+            # Shift4Shop keeps the product's stock as the total of its options. If the two ever disagree, the options win,
+            # so a product shows Out of stock only when every option is out.
+            counted = [e['q'] for e in op if 'q' in e]
+            if counted and len(counted) == len(op):
+                item['q'] = sum(max(0, n) for n in counted)
         if flags:
             item['f'] = flags
         d = date_int(r.get('date_created'))

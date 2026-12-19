@@ -151,6 +151,74 @@ def category_paths(categories):
     return {cid: path(cid) for cid in by_id}
 
 
+def option_part_numbers(parent, code, suffix):
+    """Part numbers one advanced option sells under, the same way the FRC Hub works them out.
+
+    Shift4Shop's Advanced Options page calls the part number "Code", but its API sends that as AdvancedOptionSufix, while
+    AdvancedOptionCode is an internal number (like 373). A suffix that starts with the product's number, or is 6+ characters
+    and begins with the same two letters (HW... on Hobbywing), is the whole part number; a short one (-6) is added to the
+    product's number. Internal numbers are never used.
+    """
+    p = parent.lower()
+
+    def full(x):
+        x = x.lower()
+        return bool(x) and (x.startswith(p) or (len(x) >= 6 and x[:2] == p[:2]))
+    out = []
+    if code and code.lower() != p and full(code):
+        out.append(code)
+    if suffix:
+        out.append(suffix if full(suffix) else parent + suffix)
+    seen, uniq = set(), []
+    for x in out:
+        if x.lower() not in seen and x.lower() != p:
+            seen.add(x.lower())
+            uniq.append(x)
+    return uniq
+
+
+def options_of(p, parent):
+    """Each advanced option as {s: part number, n: name, q: stock or None}. Stock is None when Shift4Shop didn't send it."""
+    out = []
+    for o in pick(p, 'AdvancedOptionList', default=[]) or []:
+        if not isinstance(o, dict):
+            continue
+        code = str(pick(o, 'AdvancedOptionCode')).strip()
+        suffix = str(pick(o, 'AdvancedOptionSufix', 'AdvancedOptionSuffix')).strip()
+        name = ' '.join(str(pick(o, 'AdvancedOptionName')).split())[:80]
+        nums = option_part_numbers(parent, code, suffix)
+        if not nums and not name:
+            continue
+        raw = pick(o, 'AdvancedOptionStock', default=None)
+        try:
+            q = int(float(raw)) if raw not in (None, '') else None
+        except (TypeError, ValueError):
+            q = None
+        out.append({'s': nums[0] if nums else '', 'alt': nums[1:], 'n': name, 'q': q})
+    return out
+
+
+def option_set_names(p):
+    """Choice names from the product's option sets (what shows in the drop-down), e.g. '13.5T'. Names only."""
+    def as_list(v):
+        if isinstance(v, str):  # the storefront sends this as JSON text; the API may too
+            try:
+                v = json.loads(v)
+            except ValueError:
+                return []
+        return v if isinstance(v, list) else []
+    names = []
+    for s in as_list(pick(p, 'OptionSetList', default=[])):
+        if not isinstance(s, dict):
+            continue
+        for o in as_list(pick(s, 'OptionList', 'Options', default=[])):
+            if isinstance(o, dict):
+                n = ' '.join(str(pick(o, 'OptionName', 'Name')).split())[:60]
+                if n and n.lower() not in ('please choose one', 'none'):
+                    names.append(n)
+    return names
+
+
 def to_row(p, cat_paths, links):
     sku = pick(p, 'SKUInfo', default={}) or {}
     cid = str(pick(sku, 'CatalogID') or pick(p, 'CatalogID'))
@@ -164,7 +232,10 @@ def to_row(p, cat_paths, links):
         link = urllib.parse.urlparse(link).path.lstrip('/')
     if not link:
         link = links.get(cid, '')
+    parent = str(pick(sku, 'SKU') or pick(p, 'SKU'))
     return {
+        'options': options_of(p, parent),
+        'option_names': option_set_names(p),
         'catalogid': cid,
         'id': str(pick(sku, 'SKU') or pick(p, 'SKU')),
         'name': str(pick(sku, 'Name') or pick(p, 'Name')),
@@ -209,8 +280,15 @@ def main():
     rows = [to_row(p, cat_paths, links) for p in products]
     data = build(rows)
     write_js(data, dst)
+    with_opts = [i for i in data['items'] if i.get('op')]
     info = {'built': data.get('built'), 'products': len(products), 'repeats_skipped': len(raw) - len(products),
-            'fields': field_report(products)}
+            'fields': field_report(products),
+            # Field names inside the option lists (names only, never values), so a change on Shift4Shop's side shows up here.
+            'option_fields': sorted({k for p in products for o in (pick(p, 'AdvancedOptionList', default=[]) or []) if isinstance(o, dict) for k in o}),
+            'option_set_fields': sorted({k for p in products for s in (pick(p, 'OptionSetList', default=[]) if isinstance(pick(p, 'OptionSetList', default=[]), list) else []) if isinstance(s, dict) for k in s}),
+            'products_with_options': len(with_opts),
+            'options_indexed': sum(len(i['op']) for i in with_opts)}
+    print(f"Options: {info['options_indexed']} on {info['products_with_options']} products")
     with open(os.path.join(os.path.dirname(os.path.abspath(dst)), 'frc-build-info.json'), 'w') as f:
         json.dump(info, f, indent=1)
     print(f"Built {data['count']} products ({len(data['brands'])} brands, {len(data['cats'])} categories, {len(data['veh'])} vehicles)")

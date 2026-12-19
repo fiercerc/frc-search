@@ -35,6 +35,12 @@ const items = [
   { c: 21, s: 'HWA3040431', n: 'Hobbywing QuicRun Fusion SE (2in1 FOC system)', b: 5, k: [6], p: 89.99, r: 89.99, q: 0, a: 'Hobbywing QUICRUN Fusion SE 2in1 FOC system' },
   { c: 22, s: 'TKR5548', n: 'Tekno RC Decal Sheet (SCT410.3)', b: 0, k: [1], p: 9.99, r: 9.99, q: 4 },
   { c: 23, s: 'TKR1121', n: 'Tekno RC Pit Mat (large, black)', b: 0, k: [3], p: 39.99, r: 39.99, q: 2 },
+  // A product sold in drop-down choices, each with its own part number and stock (from real missed searches: 38020504, hw38020504).
+  { c: 24, s: 'HWXR8G2SCOMBO', n: 'Hobbywing XR8 Plus G2S Combo (2-6s)', b: 5, k: [6], p: 359.99, r: 359.99, q: 5, a: 'Offroad C 4274 SD G3 2250KV Onroad B 4268 SD G3 2800KV',
+    op: [{ s: 'HW38020504', n: 'Offroad C 4274 SD G3 2250KV', q: 5 }, { s: 'HW38020503', n: 'Onroad B 4268 SD G3 2800KV', q: 0 }] },
+  // Brand letters with a digit in them (from a real missed search: 6970).
+  { c: 25, s: 'M2C6970', n: 'M2C Racing Tekno MT410 V2 G2 Go Big Rear Tower Chassis Stiffener Kit', k: [2], p: 94.99, r: 94.99, q: 1 },
+  { c: 26, s: 'GEA60WC1AS', n: 'Gens Ace IMARS Mini G-Tech USB-C 2-4S 60W Battery Charger', b: 6, k: [5], p: 39.99, r: 39.99, q: 2 },
 ];
 const E = new S.Engine({ brands, cats, items });
 const names = (r, n = 4) => r.hits.slice(0, n).map(h => h.s);
@@ -79,6 +85,15 @@ const cases = [
   ['1800zz', r => r.hits.length === 0],
   // A dot between two words is a space.
   ['pit.mat', r => r.hits[0].s === 'TKR1121'],
+  // A choice's part number goes to its product and says which choice it is, with that choice's own stock.
+  ['hw38020504', r => r.exactSku && r.exactSku.s === 'HWXR8G2SCOMBO' && r.option && r.option.n === 'Offroad C 4274 SD G3 2250KV' && r.option.q === 5],
+  ['38020504', r => r.exactSku && r.exactSku.s === 'HWXR8G2SCOMBO' && r.option && r.option.s === 'HW38020504'],
+  ['HW38020503', r => r.exactSku && r.exactSku.s === 'HWXR8G2SCOMBO' && r.option && r.option.q === 0],
+  ['offroad c 2250kv', r => r.hits[0].s === 'HWXR8G2SCOMBO'],
+  ['HWXR8G2SCOMBO', r => r.exactSku && r.exactSku.s === 'HWXR8G2SCOMBO' && !r.option],
+  ['6970', r => r.hits.length === 1 && r.hits[0].s === 'M2C6970'],
+  ['m2c6970', r => r.exactSku && r.exactSku.s === 'M2C6970'],
+  ['charging', r => r.hits[0].s === 'GEA60WC1AS'],
 ];
 let fail = 0;
 for (const [q, ok] of cases) {

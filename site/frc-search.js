@@ -28,7 +28,8 @@
     shock: ['damper'], damper: ['shock'], arm: ['suspension'],
     sticker: ['decal'], decal: ['sticker'],
     buggy: ['buggie'], truggy: ['truggie'], nitro: ['engine'], engine: ['nitro'],
-    screw: ['screws'], bearing: ['bearings'], pinion: ['pinions']
+    screw: ['screws'], bearing: ['bearings'], pinion: ['pinions'],
+    charging: ['charger'], charge: ['charger']
   };
 
   // Other names people use for brands. Matched against the lowercase brand name.
@@ -116,6 +117,9 @@
       var d = m[1].match(/^(\d{3,})[a-z]+\d*$/); // 6031c -> 6031
       if (d) out.push(d[1]);
     }
+    // Brand letters with a digit in them (M2C6970, B3D1234): the number after the last letter, 4 digits or more (m2c6970 -> 6970).
+    var t = norm.match(/[a-z](\d{4,}[a-z]?\d*)$/);
+    if (t && /\d[a-z]/.test(norm.slice(0, norm.length - t[1].length)) && out.indexOf(t[1]) < 0) out.push(t[1]);
     return out;
   }
 
@@ -174,6 +178,7 @@
     this.df = Object.create(null);
     this.surface = Object.create(null); // stem -> a readable word
     this.skuExact = Object.create(null);
+    this.optExact = Object.create(null); // option part number -> {doc, option}
     var N = this.items.length;
 
     function add(tok, doc, bit) {
@@ -228,6 +233,22 @@
         (self.skuExact[m] = self.skuExact[m] || []).push(doc);
         skuCores(m).forEach(function (c, i) { add(c, doc, i ? FIELD.CORE2 : FIELD.CORE); });
       }
+      // Advanced options (drop-down choices with their own part numbers, like HW38020504 on the XR8 Plus G2S Combo).
+      (it.op || []).forEach(function (o) {
+        [o.s].concat(o.a || []).forEach(function (code) {
+          var c = compact(code);
+          if (!c || c === s || c === m) return;
+          add(c, doc, FIELD.MFG);
+          if ((self.skuExact[c] = self.skuExact[c] || []).indexOf(doc) < 0) self.skuExact[c].push(doc);
+          if (!self.optExact[c]) self.optExact[c] = { doc: doc, o: o };
+          skuCores(c).forEach(function (k) {
+            add(k, doc, FIELD.CORE2);
+            // The maker's own number without our letters (38020504 for HW38020504) also goes straight to the product, when it is long
+            // enough to be a real part number and nothing else already answers to it.
+            if (k.length >= 6 && /^\d+$/.test(k) && !self.optExact[k]) { self.optExact[k] = { doc: doc, o: o, core: 1 }; }
+          });
+        });
+      });
     });
 
     // Part-number prefixes that belong to one brand (tkr = Tekno RC, asc = Team Associated, jco = JConcepts).
@@ -748,6 +769,10 @@
 
     var ex = this.skuExact[cq];
     if (ex && ex.length === 1) res.exactSku = items[ex[0]];
+    else if (!ex && this.optExact[cq] && this.optExact[cq].core && res.hits.length && res.hits[0] === items[this.optExact[cq].doc]) res.exactSku = items[this.optExact[cq].doc];
+    // The part number of one drop-down choice: say which choice it is and whether that choice is in stock.
+    var oe = this.optExact[cq];
+    if (oe && res.exactSku === items[oe.doc]) res.option = { it: items[oe.doc], s: oe.o.s, n: oe.o.n, q: oe.o.q };
     return res;
   };
 
@@ -1257,24 +1282,27 @@
     dd.style.maxHeight = Math.max(280, root.innerHeight - r.bottom - 24) + 'px';
   }
 
-  function rowHtml(it, i, ms, exact) {
+  function rowHtml(it, i, ms, exact, opt) {
     var img = imgUrl(it);
+    // A search for one choice's part number shows that choice and its own stock (the product page hides a sold-out choice).
+    var shown = opt && typeof opt.q === 'number' ? Object.assign({}, it, { q: opt.q }) : it;
     return '<div class="frcs-item' + (exact ? ' is-exact' : '') + (cartQty[it.c] ? ' ajaxcart-complete' : '') + '" data-addcart-callback="FRCS_added">' +
       '<a class="frcs-row' + (exact ? ' is-exact' : '') + '" href="' + esc(productUrl(it)) + '" data-idx="' + i + '" role="option" id="frcs-opt-' + i + '">' +
       '<span class="frcs-thumb">' + (img ? '<img src="' + esc(img) + '" alt="" loading="lazy">' : '') + '</span>' +
       '<span class="frcs-row-main">' +
       (exact ? '<span class="frcs-exact-tag">' + ICON.bolt + 'Exact part match</span>' : '') +
       '<span class="frcs-row-name">' + highlight(it.n, ms) + '</span>' +
+      (opt && opt.n ? '<span class="frcs-row-opt">Choice: ' + esc(opt.n) + '</span>' : '') +
       '<span class="frcs-row-meta">' +
-      (it.s ? '<span class="frcs-sku">' + esc(it.s) + '</span>' : '') +
+      ((opt ? opt.s : it.s) ? '<span class="frcs-sku">' + esc(opt ? opt.s : it.s) + '</span>' : '') +
       (it.b != null && engine.brands[it.b] ? '<span class="frcs-brand">' + esc(engine.brands[it.b]) + '</span>' : '') +
       starsHtml(it, 'frcs-row-stars') +
       '</span>' +
-      stockHtml(it, 'frcs-stock') +
+      stockHtml(shown, 'frcs-stock') +
       '</span>' +
       priceHtml(it, 'frcs-row-price') +
       '</a>' +
-      rowCartHtml(it, i) +
+      rowCartHtml(shown, i) +
       '</div>';
   }
 
@@ -1344,7 +1372,7 @@
     else if (res.partial && !res.pinned) notice = '<div class="frcs-notice">No exact match. Showing close matches.</div>';
     else if (res.brandCode) notice = '<div class="frcs-notice">' + (res.brandCode.isPrefix ? '<b>' + esc(res.brandCode.code) + '</b> is the part-number prefix for <b>' + esc(res.brandCode.brand) + '</b>' : 'Showing all <b>' + esc(res.brandCode.brand) + '</b> parts') + '</div>';
 
-    var list = rows.map(function (it, i) { return rowHtml(it, i, ms, it === exact); }).join('');
+    var list = rows.map(function (it, i) { return rowHtml(it, i, ms, it === exact, res.option && res.option.it === it ? res.option : null); }).join('');
 
     if (mobile) {
       var n = res.hits.length.toLocaleString();
