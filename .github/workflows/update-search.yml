@@ -65,6 +65,11 @@ jobs:
           node test/verify_index.js site/frc-index.js
           node test/brand_sweep.js site/frc-index.js
 
+      # Which "needs a fix" searches the new list answers now (read by the FRC Hub). Never stops a publish.
+      - name: Re-check searches that needed a fix
+        continue-on-error: true
+        run: node test/recheck_issues.js site/frc-index.js
+
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3
