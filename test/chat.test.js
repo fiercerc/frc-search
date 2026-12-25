@@ -432,6 +432,17 @@ ok(C.fmt('a <b>x</b> **bold** {phone}').indexOf('<b>x') < 0 && /<strong>bold<\/s
   ok(at('2026-11-05T07:00:00Z').open === false && /opens 8:00 AM Central/.test(at('2026-11-05T07:00:00Z').text) && !/tomorrow|Mon/.test(at('2026-11-05T07:00:00Z').text), 'Thursday 1 AM Central: opens at 8:00 AM today');
   ok(/tomorrow/.test(at('2026-11-05T23:30:00Z').text), 'Thursday evening: opens tomorrow');
   ok(/Mon/.test(at('2026-11-07T18:00:00Z').text), 'Saturday: opens Monday');
+  // Phones closed on holidays.
+  const line = (iso) => C.openLine(new Date(iso));
+  ok(at('2026-12-25T18:00:00Z').open === false && /opens Mon 8:00/.test(at('2026-12-25T18:00:00Z').text) && /closed today \(Christmas Day\)/.test(line('2026-12-25T18:00:00Z')), 'Christmas at noon: closed, opens Monday');
+  ok(at('2027-01-01T18:00:00Z').open === false && /New Year/.test(line('2027-01-01T18:00:00Z')), 'New Year’s Day: closed');
+  ok(/open right now.*closed Fri 12\/25 \(Christmas Day\)/.test(line('2026-12-23T18:00:00Z')), 'two days before Christmas: open now, and says Christmas is closed');
+  ok(/closed tomorrow \(Christmas Day\)/.test(line('2026-12-24T18:00:00Z')) && !/will be closed/.test(line('2026-12-10T18:00:00Z')), 'the day before says tomorrow; two weeks before says nothing extra');
+  [['2027-05-31', 'Memorial Day'], ['2027-07-04', 'July 4th'], ['2027-09-06', 'Labor Day'], ['2027-11-25', 'Thanksgiving'], ['2028-05-29', 'Memorial Day'], ['2028-09-04', 'Labor Day'], ['2028-11-23', 'Thanksgiving'], ['2026-11-26', 'Thanksgiving']].forEach(([d, name]) =>
+    ok(at(d + 'T18:00:00Z').open === false && C.closedSoon(new Date(d + 'T18:00:00Z'), 0, 0) === 'today (' + name + ')', d + ' is ' + name));
+  ['2027-05-24', '2027-09-13', '2027-11-18', '2028-11-30', '2026-12-28'].forEach((d) => ok(at(d + 'T18:00:00Z').open === true, d + ' is a normal work day'));
+  ok(/opens Tue 8:00/.test(at('2027-05-29T18:00:00Z').text) && /opens Tue 8:00/.test(at('2027-05-30T18:00:00Z').text), 'the weekend before Memorial Day: opens Tuesday');
+  ok(/closedDays|Closed New Year/.test(text('contact')) && ['are you open on christmas', 'open new years day?', 'are you closed on thanksgiving'].every((x) => C.route(x).id === 'contact'), 'holiday questions get the hours answer');
 }
 
 // Oils: one scale across brands, the store's brand order, and never a weight read off a part number.

@@ -15,6 +15,9 @@
   var DEFAULTS = {
     phone: '708-737-7615',
     hoursText: 'Mon–Fri, 8 AM–5 PM Central (Saturday by appointment)',
+    // Days the phones are closed (Central time). 'MM-DD' = every year, 'YYYY-MM-DD' = that one day only.
+    // Memorial Day, Labor Day and Thanksgiving move every year: movingHoliday works them out.
+    closedDays: { '01-01': 'New Year’s Day', '07-04': 'July 4th', '12-25': 'Christmas Day' },
     resultsPath: '/search.html',
     queryParam: 'k',
     side: 'right',          // 'right' or 'left'
@@ -193,9 +196,9 @@
     },
     {
       id: 'contact', chip: 'Hours & contact',
-      keys: [[/\bphone( number)?\b/, 4], [/\b(call|text) (you|us|the store)\b/, 3], [/\btalk to\b/, 4], [/\bspeak (to|with)\b/, 4], [/\b(real |live )?(person|human|someone|somebody|rep|representative|agent|employee|owner|manager)\b/, 3], [/\bcustomer (service|support)\b/, 4], [/\bhours\b/, 4], [/\bwhat time\b.*\b(open|close)/, 4], [/\b(are you|you) open\b/, 4], [/\bwhen (are|do) you (open|close)\b/, 4], [/\b(your|store|shop|physical|mailing|business) address\b/, 4], [/\bwhat('?s| is) (the |your )?address\b/, 4], [/\b(location|located)\b/, 3], [/\bwhere are you\b/, 4], [/\b(pick ?up|pickup|will call|walk ?in|storefront|in person)\b/, 4], [/\be-?mail (you|us|address)\b/, 3], [/\bcontact\b/, 3], [/\bhelp\b/, 1]],
+      keys: [[/\bphone( number)?\b/, 4], [/\b(call|text) (you|us|the store)\b/, 3], [/\btalk to\b/, 4], [/\bspeak (to|with)\b/, 4], [/\b(real |live )?(person|human|someone|somebody|rep|representative|agent|employee|owner|manager)\b/, 3], [/\bcustomer (service|support)\b/, 4], [/\bhours\b/, 4], [/\bwhat time\b.*\b(open|close)/, 4], [/\b(are you|you) open\b/, 4], [/\b(open|closed)\b.*\b(christmas|new years?|thanksgiving|memorial day|labor day|july 4|4th of july|holidays?)\b/, 4], [/\bwhen (are|do) you (open|close)\b/, 4], [/\b(your|store|shop|physical|mailing|business) address\b/, 4], [/\bwhat('?s| is) (the |your )?address\b/, 4], [/\b(location|located)\b/, 3], [/\bwhere are you\b/, 4], [/\b(pick ?up|pickup|will call|walk ?in|storefront|in person)\b/, 4], [/\be-?mail (you|us|address)\b/, 3], [/\bcontact\b/, 3], [/\bhelp\b/, 1]],
       text: [
-        '**Phone: {phone}**. {hours}.',
+        '**Phone: {phone}**. {hours}. Closed New Year’s Day, Memorial Day, July 4th, Labor Day, Thanksgiving and Christmas Day.',
         '{open}',
         'We’re an online store in Orland Park, Illinois (southwest suburbs of Chicago): 16308 107th Ave, Unit 6. Local pickup is available when it’s arranged ahead of time.'
       ],
@@ -332,22 +335,42 @@
   // Day and minutes in Chicago, so "phones are open" is right wherever the shopper is.
   function chicago(date) {
     try {
-      var parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', weekday: 'short', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(date || new Date());
+      var parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(date || new Date());
       var o = {};
       parts.forEach(function (p) { o[p.type] = p.value; });
-      return { day: o.weekday, mins: (parseInt(o.hour, 10) % 24) * 60 + parseInt(o.minute, 10) };
+      return { day: o.weekday, mins: (parseInt(o.hour, 10) % 24) * 60 + parseInt(o.minute, 10), y: +o.year, m: +o.month, d: +o.day };
     } catch (e) { return null; }
+  }
+  function movingHoliday(m, d, wd) {
+    if (m === 5 && wd === 'Mon' && d >= 25) return 'Memorial Day';
+    if (m === 9 && wd === 'Mon' && d <= 7) return 'Labor Day';
+    if (m === 11 && wd === 'Thu' && d >= 22 && d <= 28) return 'Thanksgiving';
+    return '';
+  }
+  // The Chicago calendar day n days after c: its weekday, a short label, and the holiday name when the phones are closed that day.
+  function dayAfter(c, n) {
+    var t = new Date(Date.UTC(c.y, c.m - 1, c.d + n)), iso = t.toISOString().slice(0, 10), days = CFG.closedDays || {};
+    var wd = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][t.getUTCDay()], m = t.getUTCMonth() + 1, d = t.getUTCDate();
+    return { wd: wd, label: wd + ' ' + m + '/' + d, work: wd !== 'Sat' && wd !== 'Sun', closed: days[iso] || days[iso.slice(5)] || movingHoliday(m, d, wd) };
+  }
+  // Holidays from day a to day b from now, in words: "today (Christmas Day)". Empty when there are none.
+  function closedSoon(date, a, b) {
+    var c = chicago(date), out = [];
+    for (var n = a || 0; c && n <= (b == null ? 14 : b); n++) { var x = dayAfter(c, n); if (x.closed) out.push((n === 0 ? 'today' : n === 1 ? 'tomorrow' : x.label) + ' (' + x.closed + ')'); }
+    return out.join(', ');
   }
   function phonesOpen(date) {
     var c = chicago(date);
     if (!c) return null;
+    if (dayAfter(c, 0).closed) return false;
     if (['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].indexOf(c.day) < 0) return false;
     return c.mins >= 8 * 60 && c.mins < 17 * 60;
   }
   function openLine(date) {
-    var o = phonesOpen(date);
-    if (o === true) return 'Phones are open right now.';
-    if (o === false) return 'Phones are closed right now. Send us a message and we’ll get back to you, or call during business hours.';
+    var o = phonesOpen(date), c = chicago(date), off = c ? dayAfter(c, 0).closed : '';
+    var soon = closedSoon(date, 1, 7), next = soon ? ' Phones will be closed ' + soon + '.' : ''; // so "are you open on Christmas" is right the days before, too
+    if (o === true) return 'Phones are open right now.' + next;
+    if (o === false) return 'Phones are closed ' + (off ? 'today (' + off + ')' : 'right now') + '. Send us a message and we’ll get back to you, or call during business hours.' + next;
     return '';
   }
 
@@ -515,11 +538,16 @@
   function statusLine(date) {
     var c = chicago(date);
     if (!c) return { open: null, text: 'Ask about parts, shipping and more' };
-    var wk = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].indexOf(c.day) >= 0;
+    var today = dayAfter(c, 0), wk = today.work && !today.closed;
     if (wk && c.mins >= 480 && c.mins < 1020) return { open: true, text: 'Phones open until 5:00 PM Central' };
-    var when = 'Mon';
-    if (wk && c.mins < 480) when = '';
-    else if (c.day === 'Mon' || c.day === 'Tue' || c.day === 'Wed' || c.day === 'Thu') when = 'tomorrow';
+    // The next day the phones are answered: later today, or the first weekday that is not a holiday.
+    var when = '';
+    if (!(wk && c.mins < 480)) {
+      for (var n = 1; n <= 14; n++) {
+        var x = dayAfter(c, n);
+        if (x.work && !x.closed) { when = n === 1 && c.day !== 'Sun' ? 'tomorrow' : n < 7 ? x.wd : x.label; break; }
+      }
+    }
     return { open: false, text: 'Phones closed · opens ' + (when ? when + ' ' : '') + '8:00 AM Central' };
   }
 
@@ -1496,7 +1524,8 @@
       var t = BY_ID[String(input.topic || '').toLowerCase()], sale = saleInfo();
       var help = faqMatches(extra.faq, String(input.question || '').slice(0, 200), sale);
       if (!t && !help.length) return { error: 'unknown topic', topics: TOPICS.map(function (x) { return x.id; }) };
-      var outP = { phone: CFG.phone, phone_hours: CFG.hoursText };
+      var outP = { phone: CFG.phone, phone_hours: CFG.hoursText }, off = closedSoon();
+      if (off) { outP.phones_closed = off; outP.phones_now = statusLine().text; }
       if (t) {
         var vars = { open: t.id === 'contact' ? openLine() : '' };
         outP.topic = t.id;
@@ -2086,7 +2115,7 @@
     // for tests
     route: route, topics: TOPICS, cleanQuery: cleanQuery, topicScores: topicScores, phonesOpen: phonesOpen, openLine: openLine,
     fmt: fmt, norm: norm, looksLikeCard: looksLikeCard, redact: redact, money: money, MANUAL_LINE: MANUAL_LINE,
-    statusLine: statusLine, parseReply: parseReply, mdHtml: mdHtml, runTool: runTool, commentFormHtml: commentFormHtml, oilInfo: oilInfo, oilFinder: oilFinder, parseVisc: parseVisc, wtToCst: wtToCst, cstToWt: cstToWt, WT_SCALES: WT_SCALES,
+    statusLine: statusLine, closedSoon: closedSoon, parseReply: parseReply, mdHtml: mdHtml, runTool: runTool, commentFormHtml: commentFormHtml, oilInfo: oilInfo, oilFinder: oilFinder, parseVisc: parseVisc, wtToCst: wtToCst, cstToWt: cstToWt, WT_SCALES: WT_SCALES,
     parseKitPage: parseKitPage, parseSpecs: parseSpecs, runToolAsync: runToolAsync, docsHtml: docsHtml, orderResultHtml: orderResultHtml, trackUrl: trackUrl, parseFaq: parseFaq, faqMatches: faqMatches, findKitItem: findKitItem, findVehicles: findVehicles, fitGuide: fitGuide, pickDrivers: pickDrivers, sheetFor: sheetFor, saleInfo: saleInfo, topicText: topicText,
     _set: function (o) { var c = {}, k; for (k in CFG) c[k] = CFG[k]; for (k in o) c[k] = o[k]; CFG = c; }
   };

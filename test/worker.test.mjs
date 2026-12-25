@@ -229,6 +229,7 @@ ok(c2.filter((x) => x === 429).length >= 1, 'the daily cap stops everyone: ' + c
   globalThis.fetch = realFetch;
   ok(/\[\[order\]\]/.test(calls[calls.length - 1].body.system[0].text) && /Never ask the customer to type an order number or email into the chat/.test(calls[calls.length - 1].body.system[0].text), 'instructions: the AI points to the form and never asks for the order number or email itself');
   ok(/No order confirmation email: say to check spam/.test(calls[calls.length - 1].body.system[0].text) && /Thank You page shown right after checkout/.test(calls[calls.length - 1].body.system[0].text) && /can't look up an order by email alone/.test(calls[calls.length - 1].body.system[0].text), 'instructions: no confirmation email gets spam, Thank You page order number and the by-email note');
+  ok(/except New Year's Day, Memorial Day, July 4th, Labor Day, Thanksgiving and Christmas Day/.test(calls[calls.length - 1].body.system[0].text) && /mention it only if they ask about our hours/.test(calls[calls.length - 1].body.system[0].text), 'instructions: phone holidays');
 }
 
 
