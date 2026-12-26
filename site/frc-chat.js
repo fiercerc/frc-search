@@ -18,6 +18,11 @@
     // Days the phones are closed (Central time). 'MM-DD' = every year, 'YYYY-MM-DD' = that one day only.
     // Memorial Day, Labor Day and Thanksgiving move every year: movingHoliday works them out.
     closedDays: { '01-01': 'New Year’s Day', '07-04': 'July 4th', '12-25': 'Christmas Day' },
+    // What each sale gives and its last day (Central), copied from the home page. Update when a sale is set up.
+    // After the last day the chat stops giving the date and the discounts by itself.
+    saleDetails: {
+      holiday: { until: '2026-12-31', ends: 'December 31', offer: '15% off, excluding kits and electronics, and 10% off most kits and electronics' }
+    },
     resultsPath: '/search.html',
     queryParam: 'k',
     side: 'right',          // 'right' or 'left'
@@ -115,6 +120,15 @@
         'Marked-down items are in the Clearance section.'
       ],
       links: ['coupons', 'clearance'], follow: ['shipping', 'military']
+    },
+    {
+      id: 'sale', chip: 'Sale dates',
+      keys: [[/\bsales?\b.*\b(end|ends|ended|ending|over|last|lasts|run|runs|running|until|till|through|thru|expires?|still|going on|date|dates|details)\b/, 6], [/\b(end|ends|ended|ending|how long|still|last day|expires?)\b.*\bsales?\b/, 6], [/\b(holiday|christmas|xmas|black friday|cyber monday|current) (sales?|deals?)\b/, 5], [/\b(is there|are there|any|having) (a |any )?(store ?wide |site ?wide |current )?sales?\b/, 4], [/\bwhat('?s| is|s)? (is )?on sale\b/, 4], [/\b(sold out|out of stock|restock|rain ?check|sale price|returns?|refunds?|exchange|charged|ordered|my order)\b/, -5]],
+      text: [
+        'There is no store-wide sale running right now.',
+        'Marked-down items are in the Clearance section, and this month’s codes are on our **Discount Coupons** page.'
+      ],
+      links: ['clearance', 'coupons'], follow: ['coupons', 'shipping']
     },
     {
       id: 'military', chip: 'Military discount',
@@ -764,6 +778,8 @@
     return '<div class="frcc-note is-' + kind + '">' + (kind === 'warn' ? ICON.clock : ICON.info) + '<span>' + text + '</span></div>';
   }
 
+  // A car we have no parts list for (a brand we do not carry): never offer another car's parts as a maybe.
+  var NO_LIST = 'We have no parts list for this vehicle. Use a search_parts result only if its own name names this vehicle, or if it is a universal item the customer asked for (tires, wheels, servo, motor, ESC, battery, oil, tools, general hardware). Never list or show parts made for another car as possible fits. If nothing qualifies, show no product cards: ask for the part number from their manual, which they can send here, email to sales@fiercercsolutions.com or call in.';
   // During a sale the theme carries a sale skin, the monthly coupon codes are paused, and the sale applies by itself at checkout.
   var SALE_NAMES = { blackfriday: 'Black Friday Sale', cybermonday: 'Cyber Monday Sale', holiday: 'Holiday Sale' };
   function saleInfo() {
@@ -779,16 +795,27 @@
   }
   function topicText(t, now) {
     if (t.id === 'sponsorship') { var wl = sponsorWindow(t, now); return t.text.map(function (p) { return p === '{window}' ? wl : p; }); }
-    var sale = t.id === 'coupons' ? saleInfo() : null;
+    var sale = t.id === 'coupons' || t.id === 'sale' ? saleInfo() : null;
     if (!sale) return t.text;
-    return ['Our **' + sale.name + '** is on now. The sale discount applies automatically at checkout, no code needed.',
+    var d = saleDetail(sale, now), first;
+    if (d.on) first = 'Our **' + sale.name + '** runs through **' + d.ends + '**: ' + d.offer + '. It comes off automatically at checkout, no code needed.';
+    else if (d.past) first = 'Our **' + sale.name + '** was scheduled through ' + d.ends + '. If a sale discount still applies, it shows as its own line at checkout.';
+    else first = 'Our **' + sale.name + '** is on now. The sale discount applies automatically at checkout, no code needed.';
+    return [first,
       'Monthly coupon codes are paused during the sale and come back when it ends.',
       'Marked-down items are in the Clearance section.'];
+  }
+  // The running sale's last day and discounts, while they are still true.
+  function saleDetail(sale, now) {
+    var x = sale && (CFG.saleDetails || {})[sale.id], c = x && chicago(now);
+    if (!x || !c) return {};
+    var day = c.y + '-' + ('0' + c.m).slice(-2) + '-' + ('0' + c.d).slice(-2);
+    return day <= x.until ? { on: true, ends: x.ends, offer: x.offer } : { past: true, ends: x.ends };
   }
   // During a sale the monthly codes are paused, so the coupons button would point at nothing useful.
   function topicLinks(t) {
     var l = t.links || [];
-    return t.id === 'coupons' && saleInfo() ? l.filter(function (k) { return k !== 'coupons'; }) : l;
+    return (t.id === 'coupons' || t.id === 'sale') && saleInfo() ? l.filter(function (k) { return k !== 'coupons'; }) : l;
   }
   function topicHtml(t) {
     var vars = { open: t.id === 'contact' ? openLine() : '' };
@@ -1506,7 +1533,7 @@
       if (input.vehicle) {
         var vs = findVehicles(E, String(input.vehicle).slice(0, 80));
         if (vs.pick != null) { hits = hits.filter(function (it) { return (it.v || []).indexOf(vs.pick) >= 0; }); outS.vehicle = E.veh[vs.pick]; }
-        else outS.vehicle_note = vs.all.length > 1 ? 'More than one vehicle matches: ' + vs.all.slice(0, 6).map(function (i) { return E.veh[i]; }).join('; ') + '. Ask which one.' : 'That vehicle is not in the catalog fitment list, so results are not filtered by vehicle.';
+        else outS.vehicle_note = vs.all.length > 1 ? 'More than one vehicle matches: ' + vs.all.slice(0, 6).map(function (i) { return E.veh[i]; }).join('; ') + '. Ask which one.' : 'That vehicle is not in the catalog fitment list, so results are not filtered by vehicle. ' + NO_LIST;
       }
       // Oil searches: the store's brand order first, and every oil carries its true rating so a weight is never read off a part number.
       if (/\b(oils?|fluids?|cst|cps|wt)\b/i.test(q)) {
@@ -1534,7 +1561,8 @@
         if (t.note) outP.wording_note = t.note;
       }
       if (help.length) outP.help_page = help;
-      if (sale) outP.sale_now = sale.name + ': discounts apply automatically at checkout, no code needed. Monthly coupon codes are paused until the sale ends. Do not offer or mention coupon codes.';
+      var sd = saleDetail(sale);
+      if (sale) outP.sale_now = sale.name + (sd.on ? ' (runs through ' + sd.ends + ': ' + sd.offer + ')' : sd.past ? ' (was scheduled through ' + sd.ends + '; do not say it is still running or name a discount)' : ' (you do not have its end date or discount amounts)') + ': discounts apply automatically at checkout, no code needed. Monthly coupon codes are paused until the sale ends. Do not offer or mention coupon codes.';
       return outP;
     }
     if (name === 'kit_docs') {
@@ -1601,7 +1629,7 @@
       var vf = E && E.veh ? findVehicles(E, input.kit) : { pick: null, all: [] }, kp = extra.kit || null;
       if (!found && !kp && vf.pick == null) {
         if (vf.all.length > 1) return { ambiguous: true, matches: vf.all.slice(0, 8).map(function (i) { return E.veh[i]; }), advice: 'More than one vehicle matches. Ask the customer which one (for example the version number), then call again.' };
-        return { error: 'no manual or catalog fitment list for that name', known_kits: Object.keys(kits).map(function (id) { return kits[id].name; }), advice: 'Use search_parts and the manual-check sentence.' };
+        return { error: 'no manual or catalog fitment list for that name', known_kits: Object.keys(kits).map(function (id) { return kits[id].name; }), no_parts_list: true, advice: NO_LIST };
       }
       var want = partWords(input.part);
       var hasWords = function (hay) { return !want.length || want.every(function (w) { return hay.indexOf(w) >= 0; }); };
@@ -2116,7 +2144,7 @@
     route: route, topics: TOPICS, cleanQuery: cleanQuery, topicScores: topicScores, phonesOpen: phonesOpen, openLine: openLine,
     fmt: fmt, norm: norm, looksLikeCard: looksLikeCard, redact: redact, money: money, MANUAL_LINE: MANUAL_LINE,
     statusLine: statusLine, closedSoon: closedSoon, parseReply: parseReply, mdHtml: mdHtml, runTool: runTool, commentFormHtml: commentFormHtml, oilInfo: oilInfo, oilFinder: oilFinder, parseVisc: parseVisc, wtToCst: wtToCst, cstToWt: cstToWt, WT_SCALES: WT_SCALES,
-    parseKitPage: parseKitPage, parseSpecs: parseSpecs, runToolAsync: runToolAsync, docsHtml: docsHtml, orderResultHtml: orderResultHtml, trackUrl: trackUrl, parseFaq: parseFaq, faqMatches: faqMatches, findKitItem: findKitItem, findVehicles: findVehicles, fitGuide: fitGuide, pickDrivers: pickDrivers, sheetFor: sheetFor, saleInfo: saleInfo, topicText: topicText,
+    saleDetail: saleDetail, parseKitPage: parseKitPage, parseSpecs: parseSpecs, runToolAsync: runToolAsync, docsHtml: docsHtml, orderResultHtml: orderResultHtml, trackUrl: trackUrl, parseFaq: parseFaq, faqMatches: faqMatches, findKitItem: findKitItem, findVehicles: findVehicles, fitGuide: fitGuide, pickDrivers: pickDrivers, sheetFor: sheetFor, saleInfo: saleInfo, topicText: topicText,
     _set: function (o) { var c = {}, k; for (k in CFG) c[k] = CFG[k]; for (k in o) c[k] = o[k]; CFG = c; }
   };
 

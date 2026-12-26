@@ -359,7 +359,22 @@ ok(C.fmt('a <b>x</b> **bold** {phone}').indexOf('<b>x') < 0 && /<strong>bold<\/s
     ok(/Black Friday Sale/.test(sp.text[0]) && /paused/.test(sp.text[1]) && /no code/.test(sp.text[0]), 'sale on: coupon answer says the sale applies at checkout and codes are paused');
     ok(sp.sale_now && (!sp.help_page || !sp.help_page.some((h) => /coupon codes/i.test(h.question))), 'sale on: the Help page coupon answers are left out and the AI is told not to offer codes');
     ok(sp.links.indexOf('coupons') < 0 && sp.links.indexOf('clearance') >= 0, 'sale on: no coupons button (codes are paused), clearance button stays');
+    C._set({ sale: { id: 'holiday', name: 'Holiday Sale' } });
+    const T = (id) => C.topics.find((t) => t.id === id), when = (iso, id) => C.topicText(T(id || 'sale'), new Date(iso)).join(' ');
+    ok(/Holiday Sale\*\* runs through \*\*December 31\*\*: 15% off, excluding kits and electronics, and 10% off most kits and electronics\./.test(when('2026-12-26T21:00:00Z')) && /December 31/.test(when('2026-12-26T21:00:00Z', 'coupons')), 'holiday sale: end date and discounts, in both the sale and the coupons answers');
+    ok(/runs through/.test(when('2027-01-01T05:59:00Z')) && !/runs through|15%/.test(when('2027-01-01T06:01:00Z')) && /was scheduled/.test(when('2027-01-01T06:01:00Z')), 'holiday sale: the date and discounts stop at midnight Central after December 31');
+    ok(!/15%|December 31/.test(when('2027-12-05T18:00:00Z')) || /was scheduled/.test(when('2027-12-05T18:00:00Z')), 'next year: old discounts are not repeated');
+    ok(T('sale') && C.runTool('store_policy', { topic: 'sale' }, E, null, { faq }).links.join() === 'clearance', 'holiday sale: no coupons button on the sale answer');
+    C._set({ sale: { id: 'blackfriday', name: 'Black Friday Sale' } });
+    ok(/do not have its end date/.test(C.runTool('store_policy', { topic: 'sale' }, E, null, { faq }).sale_now), 'a sale with no date on file: the AI is told it has none');
     C._set({ sale: null });
+    ok(/no store-wide sale/.test(when('2027-02-01T18:00:00Z')) && !C.runTool('store_policy', { topic: 'sale' }, E, null, { faq }).sale_now, 'no sale: says so');
+    ['when does the holiday sale end?', 'when does the sale end', 'how long does the sale last', 'is the sale still going on', 'is the sale over', 'when is the sale over?', 'sale end date', 'how long is the holiday sale', 'any sales right now?', 'whats on sale', 'what is the christmas sale', 'does the sale run through new years'].forEach((x) => ok(C.route(x).kind === 'topic' && C.route(x).id === 'sale', 'sale question: ' + x));
+    [['if something is sold out during the sale can i get the sale price', 'saleprice'], ['do you have a military discount', 'military'], ['any coupon codes?', 'coupons'], ['are you open christmas eve', 'contact'], ['can i return a part after the sale ends', 'returns']].forEach(([x, id]) => ok(C.route(x).id === id, x + ' -> ' + id + ' (got ' + C.route(x).id + ')'));
+    ok(C.route('TKR9616 on sale').kind === 'search' && C.route('tekno shock tower').kind === 'search', 'part searches still search');
+    const nl = C.runTool('kit_parts', { kit: 'Team Corally Syncro 4', part: 'standoffs' }, E, require('../site/manuals.json'));
+    ok(nl.no_parts_list && /Never list or show parts made for another car/.test(nl.advice), 'a car we have no list for: no other-brand parts');
+    ok(/Never list or show parts made for another car/.test(C.runTool('search_parts', { query: 'shock standoff', vehicle: 'Corally Syncro 4' }, E).vehicle_note), 'search with an unknown car carries the same rule');
     ok(C.runTool('store_policy', { topic: 'coupons' }, E, null, { faq }).links.indexOf('coupons') >= 0, 'no sale: the coupons button is back');
   }
   {
