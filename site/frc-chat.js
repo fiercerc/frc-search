@@ -20,8 +20,10 @@
     closedDays: { '01-01': 'New Year’s Day', '07-04': 'July 4th', '12-25': 'Christmas Day' },
     // What each sale gives and its last day (Central), copied from the home page. Update when a sale is set up.
     // After the last day the chat stops giving the date and the discounts by itself.
+    // from / starts: the first day, when the look can go up before the sale does. follows: the sale whose discounts still run until then.
     saleDetails: {
-      holiday: { until: '2026-12-31', ends: 'December 31', offer: '15% off, excluding kits and electronics, and 10% off most kits and electronics' }
+      holiday: { until: '2026-12-31', ends: 'December 31', offer: '15% off, excluding kits and electronics, and 10% off most kits and electronics' },
+      newyear: { from: '2027-01-01', starts: 'January 1', until: '2027-01-10', ends: 'January 10', follows: 'holiday', offer: '15% off, excluding kits and electronics, and 10% off most kits and electronics' }
     },
     resultsPath: '/search.html',
     queryParam: 'k',
@@ -113,7 +115,7 @@
     },
     {
       id: 'coupons', chip: 'Coupons & deals',
-      keys: [[/\bcoupons?\b/, 4], [/\bpromo(tion|tions)?( code)?\b/, 4], [/\b(discount|promo|coupon) codes?\b/, 4], [/\bdiscounts?\b/, 2], [/\b(on sale|deals?|specials|markdowns?|save money)\b/, 2], [/\bclearance (items?|section|sale|bin)\b/, 3], [/\bcheaper\b/, 1]],
+      keys: [[/\bcoupons?\b/, 4], [/\b\d{2,3}save\d{1,3}\b/, 6], [/\bpromo(tion|tions)?( code)?\b/, 4], [/\b(discount|promo|coupon) codes?\b/, 4], [/\bdiscounts?\b/, 2], [/\b(on sale|deals?|specials|markdowns?|save money)\b/, 2], [/\bclearance (items?|section|sale|bin)\b/, 3], [/\bcheaper\b/, 1]],
       text: [
         'All current codes are on our **Discount Coupons** page, and new codes are posted every month.',
         'Add your items to the cart, then enter your code at checkout. The more you spend, the more you save, so pick the code that matches your order total.',
@@ -123,7 +125,7 @@
     },
     {
       id: 'sale', chip: 'Sale dates',
-      keys: [[/\bsales?\b.*\b(end|ends|ended|ending|over|last|lasts|run|runs|running|until|till|through|thru|expires?|still|going on|date|dates|details)\b/, 6], [/\b(end|ends|ended|ending|how long|still|last day|expires?)\b.*\bsales?\b/, 6], [/\b(holiday|christmas|xmas|black friday|cyber monday|current) (sales?|deals?)\b/, 5], [/\b(is there|are there|any|having) (a |any )?(store ?wide |site ?wide |current )?sales?\b/, 4], [/\bwhat('?s| is|s)? (is )?on sale\b/, 4], [/\b(sold out|out of stock|restock|rain ?check|sale price|returns?|refunds?|exchange|charged|ordered|my order)\b/, -5]],
+      keys: [[/\bsales?\b.*\b(end|ends|ended|ending|over|last|lasts|run|runs|running|until|till|through|thru|expires?|still|going on|start|starts|started|begin|begins|date|dates|details)\b/, 6], [/\b(end|ends|ended|ending|how long|still|last day|expires?|start|starts|begin|begins)\b.*\bsales?\b/, 6], [/\b(holiday|christmas|xmas|new year'?s?( day'?s?| eve'?s?)?|black friday|cyber monday|current) (sales?|deals?)\b/, 5], [/\b(is there|are there|any|having) (a |any )?(store ?wide |site ?wide |current )?sales?\b/, 4], [/\bwhat('?s| is|s)? (is )?on sale\b/, 4], [/^(?!.*\b(open|closed|hours)\b).*(\bnew year'?s?\b.*\b(sales?|deals?)\b|\b(sales?|deals?)\b.*\bnew year)/, 5], [/^ ((and|so|ok|okay) )*when (does|will|is) (it|this|that) (going to )?(ends?|over) $/, 4], [/\b(sold out|out of stock|restock|rain ?check|sale price|returns?|refunds?|exchange|charged|ordered|my order)\b/, -5], [/\b(military|veterans?|gift (cards?|certificates?)|canada|engine)\b/, -30]],
       text: [
         'There is no store-wide sale running right now.',
         'Marked-down items are in the Clearance section, and this month’s codes are on our **Discount Coupons** page.'
@@ -452,7 +454,7 @@
       if (THANKS.test(raw)) return { kind: 'smalltalk', id: 'thanks' };
       if (BYE.test(raw)) return { kind: 'smalltalk', id: 'bye' };
     }
-    var hasPart = PN.test(raw);
+    var hasPart = PN.test(raw.replace(/\b\d{2,3}save\d{1,3}\b|\bsales? 20\d\d\b/gi, ' ')); // "does 100SAVE10 work" is about a code and "sale 2027" about a year, not a part number
     var words = norm(raw).trim().split(' ').length;
     if (top) {
       var topic = BY_ID[top.id];
@@ -781,10 +783,10 @@
   // A car we have no parts list for (a brand we do not carry): never offer another car's parts as a maybe.
   var NO_LIST = 'We have no parts list for this vehicle. Use a search_parts result only if its own name names this vehicle, or if it is a universal item the customer asked for (tires, wheels, servo, motor, ESC, battery, oil, tools, general hardware). Never list or show parts made for another car as possible fits. If nothing qualifies, show no product cards: ask for the part number from their manual, which they can send here, email to sales@fiercercsolutions.com or call in.';
   // During a sale the theme carries a sale skin, the monthly coupon codes are paused, and the sale applies by itself at checkout.
-  var SALE_NAMES = { blackfriday: 'Black Friday Sale', cybermonday: 'Cyber Monday Sale', holiday: 'Holiday Sale' };
+  var SALE_NAMES = { blackfriday: 'Black Friday Sale', cybermonday: 'Cyber Monday Sale', holiday: 'Holiday Sale', newyear: 'New Year’s Sale' };
   function saleInfo() {
     if (CFG.sale) return CFG.sale.id ? CFG.sale : null;
-    try { var m = /\bf26-sk-(blackfriday|cybermonday|holiday)\b/.exec(document.body.className); return m ? { id: m[1], name: SALE_NAMES[m[1]] } : null; } catch (e) { return null; }
+    try { var m = /\bf26-sk-(blackfriday|cybermonday|holiday|newyear)\b/.exec(document.body.className); return m ? { id: m[1], name: SALE_NAMES[m[1]] } : null; } catch (e) { return null; }
   }
   // Team sponsorship: say the applications are open (with the deadline) only inside the window on the page.
   function sponsorWindow(t, now) {
@@ -798,18 +800,31 @@
     var sale = t.id === 'coupons' || t.id === 'sale' ? saleInfo() : null;
     if (!sale) return t.text;
     var d = saleDetail(sale, now), first;
-    if (d.on) first = 'Our **' + sale.name + '** runs through **' + d.ends + '**: ' + d.offer + '. It comes off automatically at checkout, no code needed.';
+    if (d.before) first = (d.prev ? 'Our **' + d.prev.name + '** runs through **' + d.prev.ends + '**: ' + d.prev.offer + '. It comes off automatically at checkout, no code needed. ' : '') +
+      'Our **' + sale.name + '** starts **' + d.starts + '** and runs through **' + d.ends + '**: ' + d.offer + '.';
+    else if (d.on) first = 'Our **' + sale.name + '** runs through **' + d.ends + '**: ' + d.offer + '. It comes off automatically at checkout, no code needed.';
     else if (d.past) first = 'Our **' + sale.name + '** was scheduled through ' + d.ends + '. If a sale discount still applies, it shows as its own line at checkout.';
     else first = 'Our **' + sale.name + '** is on now. The sale discount applies automatically at checkout, no code needed.';
     return [first,
       'Monthly coupon codes are paused during the sale and come back when it ends.',
       'Marked-down items are in the Clearance section.'];
   }
+  // Until the New Year look is up, an AI answer that names a New Year's sale is swapped for the ready sale answer.
+  function namesEarlySale(text) {
+    if ((saleInfo() || {}).id === 'newyear') return false;
+    var s = norm(text);
+    return /\bnew[ -]year('?s?)?( day'?s?| eve'?s?)?( [\w-]+){0,2} (sales?|deals?|discounts?|specials?|promos?|promotions?|coupons?|event|savings)\b/.test(s) ||
+      /\b(sales?|deals?|discounts?|specials?|promos?|promotions?)( [\w-]+){0,2} (for|in|on|at|around|during|after|into) (the |our )?new[ -]year/.test(s);
+  }
   // The running sale's last day and discounts, while they are still true.
   function saleDetail(sale, now) {
     var x = sale && (CFG.saleDetails || {})[sale.id], c = x && chicago(now);
     if (!x || !c) return {};
     var day = c.y + '-' + ('0' + c.m).slice(-2) + '-' + ('0' + c.d).slice(-2);
+    if (x.from && day < x.from) {
+      var p = x.follows ? saleDetail({ id: x.follows }, now) : {};
+      return { before: true, starts: x.starts, ends: x.ends, offer: x.offer, prev: p.on ? { name: SALE_NAMES[x.follows], ends: p.ends, offer: p.offer } : null };
+    }
     return day <= x.until ? { on: true, ends: x.ends, offer: x.offer } : { past: true, ends: x.ends };
   }
   // During a sale the monthly codes are paused, so the coupons button would point at nothing useful.
@@ -873,14 +888,14 @@
     return p.slice(0, 5);
   }
   function welcomeHtml() {
-    var sale = saleInfo();
+    var sale = saleInfo(), sd = saleDetail(sale);
     var tiles = [
       ['findpart', 'search', 'Find a part', 'Name or part #', ''],
       ['fitment', 'box', 'What fits?', 'By car model', ''],
       ['setup', 'info', 'Setup & tuning', 'Oils, gearing, tires', ''],
       ['tracking', 'truck', 'Track my order', 'Status & shipping', ''],
       ['returns', 'back', 'Returns', '30-day policy', ''],
-      sale ? ['coupons', 'tag', sale.name, 'No code needed', ''] : ['coupons', 'tag', 'Coupons', 'Monthly codes', '']
+      sale ? ['coupons', 'tag', sale.name, sd.before ? 'Starts ' + sd.starts : 'No code needed', ''] : ['coupons', 'tag', 'Coupons', 'Monthly codes', '']
     ];
     var qs = aiReady() ? AI_EXAMPLES : popularList();
     return '<div class="frcc-welcome">' +
@@ -1562,7 +1577,10 @@
       }
       if (help.length) outP.help_page = help;
       var sd = saleDetail(sale);
-      if (sale) outP.sale_now = sale.name + (sd.on ? ' (runs through ' + sd.ends + ': ' + sd.offer + ')' : sd.past ? ' (was scheduled through ' + sd.ends + '; do not say it is still running or name a discount)' : ' (you do not have its end date or discount amounts)') + ': discounts apply automatically at checkout, no code needed. Monthly coupon codes are paused until the sale ends. Do not offer or mention coupon codes.';
+      var codes = ' Monthly coupon codes are paused until the sale ends. Do not offer coupon codes; if the customer asks about one, say the monthly codes are paused until the sale ends. You have no details on any other or later sale. If the customer asks about one, do not repeat its name, do not guess, and do not say there will or will not be one: say you do not have details on other sales.';
+      if (sale && sd.before) outP.sale_now = (sd.prev ? sd.prev.name + ' (runs through ' + sd.prev.ends + ': ' + sd.prev.offer + '): discounts apply automatically at checkout, no code needed. ' : '') +
+        'Next: ' + sale.name + ' (starts ' + sd.starts + ' and runs through ' + sd.ends + ': ' + sd.offer + '). It has not started yet: do not say it is on now.' + codes;
+      else if (sale) outP.sale_now = sale.name + (sd.on ? ' (runs through ' + sd.ends + ': ' + sd.offer + ')' : sd.past ? ' (was scheduled through ' + sd.ends + '; do not say it is still running or name a discount)' : ' (you do not have its end date or discount amounts)') + ': discounts apply automatically at checkout, no code needed.' + codes;
       return outP;
     }
     if (name === 'kit_docs') {
@@ -1815,7 +1833,7 @@
       liveRaf = 0;
       if (done || !liveText) return;
       var shown = liveText.replace(/\[\[[^\]]*\]\]/g, '').replace(/\[\[[^\]]*$/, '').replace(/\[$/, '').trim();
-      if (!shown) return;
+      if (!shown || (/new[ -]year/i.test(shown) && (saleInfo() || {}).id !== 'newyear')) return; // checked whole in finishAi first
       if (!live) {
         live = document.createElement('div'); live.className = 'frcc-msg frcc-bot frcc-live';
         live.innerHTML = '<span class="frcc-av" aria-hidden="true">' + ICON.chat + '</span><div class="frcc-stack"></div>';
@@ -1858,6 +1876,11 @@
   }
 
   function finishAi(text, stop) {
+    if (namesEarlySale(text)) {
+      stop();
+      aiMsgs.push({ role: 'assistant', content: topicText(BY_ID.sale).join(' ').replace(/\*\*/g, '') });
+      return showTopic('sale');
+    }
     var p = parseReply(text);
     engineReady().then(function (E) {
       var items = [];
@@ -2144,7 +2167,7 @@
     route: route, topics: TOPICS, cleanQuery: cleanQuery, topicScores: topicScores, phonesOpen: phonesOpen, openLine: openLine,
     fmt: fmt, norm: norm, looksLikeCard: looksLikeCard, redact: redact, money: money, MANUAL_LINE: MANUAL_LINE,
     statusLine: statusLine, closedSoon: closedSoon, parseReply: parseReply, mdHtml: mdHtml, runTool: runTool, commentFormHtml: commentFormHtml, oilInfo: oilInfo, oilFinder: oilFinder, parseVisc: parseVisc, wtToCst: wtToCst, cstToWt: cstToWt, WT_SCALES: WT_SCALES,
-    saleDetail: saleDetail, parseKitPage: parseKitPage, parseSpecs: parseSpecs, runToolAsync: runToolAsync, docsHtml: docsHtml, orderResultHtml: orderResultHtml, trackUrl: trackUrl, parseFaq: parseFaq, faqMatches: faqMatches, findKitItem: findKitItem, findVehicles: findVehicles, fitGuide: fitGuide, pickDrivers: pickDrivers, sheetFor: sheetFor, saleInfo: saleInfo, topicText: topicText,
+    saleDetail: saleDetail, namesEarlySale: namesEarlySale, parseKitPage: parseKitPage, parseSpecs: parseSpecs, runToolAsync: runToolAsync, docsHtml: docsHtml, orderResultHtml: orderResultHtml, trackUrl: trackUrl, parseFaq: parseFaq, faqMatches: faqMatches, findKitItem: findKitItem, findVehicles: findVehicles, fitGuide: fitGuide, pickDrivers: pickDrivers, sheetFor: sheetFor, saleInfo: saleInfo, topicText: topicText,
     _set: function (o) { var c = {}, k; for (k in CFG) c[k] = CFG[k]; for (k in o) c[k] = o[k]; CFG = c; }
   };
 
