@@ -57,6 +57,9 @@
     racecashterms: ['Race Cash terms', '/Race-Cash-Rewards_df_36.html']
   };
 
+  // Military and Team Driver accounts (Pete, Jan 1 2027): group price only. No sale discounts, no coupons, no free shipping. Never say how the group price is worked out.
+  var GROUP_PRICE = 'Military and team driver accounts get their group price instead of sale discounts and coupons. Sign in and you’ll see it on the product pages, so no separate discount shows at checkout. They also pay shipping on every order, because free shipping is for retail orders.';
+  var GROUP_NOTE = ' Retail customers only: Military and Team Driver accounts get their group price instead of sale discounts and coupons, and they pay shipping on every order. If the customer has or asks about such an account, never say or suggest that the sale, a coupon or free shipping applies to it.';
   // Race Cash (our rewards program): every rule on /race-cash-rewards.html and its terms page. Update both when the rules change.
   var RC_NOTE = 'All Race Cash rules (answer only from these): free, nothing to join. Every retail order on fiercercsolutions.com earns, with or without an account, tied to the email address on the order; different email addresses are kept separate. Parts and accessories earn 2 cents per $1, kits and electronics earn 1 cent per $1, figured on what is paid for the items after sale prices and coupons. Shipping, tax, gift certificates and clearance items do not earn. Military, Team Driver and Distributor accounts get special pricing and do not earn. eBay and other marketplace orders do not earn. Race Cash is ready 30 days after the order ships (our return window). Every $5 of ready Race Cash becomes a code we email automatically; the customer types it in the Apply Coupon box at checkout. Codes work on top of sale prices and monthly coupons, on merchandise only; what is left on a code stays for the next order; a lost code can be found again on the customer\'s Race Cash page. Emailed codes never expire; Race Cash that is not a code yet expires after 12 months without an order, and any order starts the 12 months over. A cancelled or returned order loses the Race Cash it earned; if it was already sent as a code we may take it out of later Race Cash. Race Cash used on items returned with an approved RMA goes back on the account. No cash value; it cannot be sold, transferred or paid out. Each product page shows what that item earns under its price, and the shipping email shows what the order earned and the day it is ready. Balance: the customer enters their email in the My Race Cash form on the Race Cash page and we email them a private link. You cannot see a balance or a code: never ask for an email address or a code in the chat, and never promise an amount; if you work out an example, say about and that the product page has the exact amount. A Race Cash code is not a monthly coupon code, so it is fine to talk about it during a sale.';
   // A Race Cash code is worth money, so one typed in the chat is hidden before it is shown, saved or sent anywhere. Same letters and numbers as the hub makes (no 0, 1, I, O), so kit names like RC10B84.1D never match.
@@ -74,7 +77,7 @@
       id: 'shipping', chip: 'Shipping cost',
       keys: [[/\bfree shipping\b/, 4], [/\bshipping (cost|costs|rate|rates|charge|charges|fee|fees|price)\b/, 4], [/\bhow much (is|does|for|to)\b.*\b(ship|shipping|postage)\b/, 4], [/\bship(ping|s)?\b/, 2], [/\bpostage\b/, 3], [/\b(ups|fedex|usps)\b/, 2], [/\bcarrier\b/, 2], [/\bflat rate\b/, 3]],
       text: [
-        'Orders of **$100 or more ship free by ground** to the lower 48 US states. Choose the free ground shipping option at checkout.',
+        'Orders of **$100 or more ship free by ground** to the lower 48 US states. Choose the free ground shipping option at checkout. Free shipping is for retail orders: military and team driver accounts pay shipping.',
         'Shipping is calculated in your cart from your address and live carrier rates (USPS, UPS and FedEx), so you see the cost before you pay. Orders to Alaska, Hawaii and international addresses are charged for shipping.',
         'Canada has a lower-cost option delivered by Canada Post, with a bigger discount on orders of $100 or more.'
       ],
@@ -191,9 +194,19 @@
       id: 'military', chip: 'Military discount',
       keys: [[/\bmilitary\b/, 5], [/\bveterans?\b/, 4], [/\bactive duty\b/, 4], [/\bdd ?214\b/, 5], [/\.mil\b/, 4], [/\bservice ?members?\b/, 4], [/\barmed forces\b/, 4], [/\b(army|navy|marines?|air force|coast guard)\b/, 3]],
       text: [
-        'Yes, we offer a **military discount** for active and retired servicemen and women. Create an account with your .mil email address, then email us your username for verification. Retirees also send a copy of their DD214. Once approved, your discount applies when you order.'
+        'Yes, we offer a **military discount** for active and retired servicemen and women. Create an account with your .mil email address, then email us your username for verification. Retirees also send a copy of their DD214. Once approved, your discount applies when you order.',
+        GROUP_PRICE
       ],
       links: ['military'], call: true, follow: ['coupons']
+    },
+    {
+      id: 'teamprice', chip: 'Team driver pricing',
+      keys: [[/^(?!.*\b(become|apply|application|join|sponsor\w*|resume|sign up)\b)(.*\bteam (drivers?|accounts?)\b.*\b(discounts?|sales?|coupons?|codes?|price|prices|pricing|shipping|ship)\b|.*\b(discounts?|sales?|coupons?|codes?|price|prices|pricing|shipping|ship)\b.*\bteam (drivers?|accounts?)\b)/, 32]],
+      text: [
+        GROUP_PRICE,
+        'If you’re signed in and don’t see your team price, call us or send us a message.'
+      ],
+      links: ['account', 'contact'], call: true, follow: ['sponsorship']
     },
     {
       id: 'sponsorship', chip: 'Team sponsorship',
@@ -1632,7 +1645,7 @@
       }
       if (help.length) outP.help_page = help;
       var sd = saleDetail(sale);
-      var codes = ' Monthly coupon codes are paused until the sale ends. Do not offer coupon codes; if the customer asks about one, say the monthly codes are paused until the sale ends. You have no details on any other or later sale. If the customer asks about one, do not repeat its name, do not guess, and do not say there will or will not be one: say you do not have details on other sales.';
+      var codes = ' Monthly coupon codes are paused until the sale ends. Do not offer coupon codes; if the customer asks about one, say the monthly codes are paused until the sale ends. You have no details on any other or later sale. If the customer asks about one, do not repeat its name, do not guess, and do not say there will or will not be one: say you do not have details on other sales.' + GROUP_NOTE;
       if (sale && sd.before) outP.sale_now = (sd.prev ? sd.prev.name + ' (runs through ' + sd.prev.ends + ': ' + sd.prev.offer + '): discounts apply automatically at checkout, no code needed. ' : '') +
         'Next: ' + sale.name + ' (starts ' + sd.starts + ' and runs through ' + sd.ends + ': ' + sd.offer + '). It has not started yet: do not say it is on now.' + codes;
       else if (sale) outP.sale_now = sale.name + (sd.on ? ' (runs through ' + sd.ends + ': ' + sd.offer + ')' : sd.past ? ' (was scheduled through ' + sd.ends + '; do not say it is still running or name a discount)' : ' (you do not have its end date or discount amounts)') + ': discounts apply automatically at checkout, no code needed.' + codes;
