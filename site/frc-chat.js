@@ -52,8 +52,15 @@
     international: ['International shipping rates', '/international-shipping.html'],
     help: ['Help & FAQ', '/help-and-faq.html'],
     about: ['About us', '/about-us.html'],
-    sponsorship: ['Team Sponsorship page', '/team-sponsorship.html']
+    sponsorship: ['Team Sponsorship page', '/team-sponsorship.html'],
+    racecash: ['Race Cash page', '/race-cash-rewards.html'],
+    racecashterms: ['Race Cash terms', '/Race-Cash-Rewards_df_36.html']
   };
+
+  // Race Cash (our rewards program): every rule on /race-cash-rewards.html and its terms page. Update both when the rules change.
+  var RC_NOTE = 'All Race Cash rules (answer only from these): free, nothing to join. Every retail order on fiercercsolutions.com earns, with or without an account, tied to the email address on the order; different email addresses are kept separate. Parts and accessories earn 2 cents per $1, kits and electronics earn 1 cent per $1, figured on what is paid for the items after sale prices and coupons. Shipping, tax, gift certificates and clearance items do not earn. Military, Team Driver and Distributor accounts get special pricing and do not earn. eBay and other marketplace orders do not earn. Race Cash is ready 30 days after the order ships (our return window). Every $5 of ready Race Cash becomes a code we email automatically; the customer types it in the Apply Coupon box at checkout. Codes work on top of sale prices and monthly coupons, on merchandise only; what is left on a code stays for the next order; a lost code can be found again on the customer\'s Race Cash page. Emailed codes never expire; Race Cash that is not a code yet expires after 12 months without an order, and any order starts the 12 months over. A cancelled or returned order loses the Race Cash it earned; if it was already sent as a code we may take it out of later Race Cash. Race Cash used on items returned with an approved RMA goes back on the account. No cash value; it cannot be sold, transferred or paid out. Each product page shows what that item earns under its price, and the shipping email shows what the order earned and the day it is ready. Balance: the customer enters their email in the My Race Cash form on the Race Cash page and we email them a private link. You cannot see a balance or a code: never ask for an email address or a code in the chat, and never promise an amount; if you work out an example, say about and that the product page has the exact amount. A Race Cash code is not a monthly coupon code, so it is fine to talk about it during a sale.';
+  // A Race Cash code is worth money, so one typed in the chat is hidden before it is shown, saved or sent anywhere. Same letters and numbers as the hub makes (no 0, 1, I, O), so kit names like RC10B84.1D never match.
+  var RC_CODE = /\bRC[A-HJ-NP-Z2-9]{10}\b/gi;
 
   var MANUAL_LINE = 'Please use the instruction manual for the kit(s) listed to verify compatibility and no additional items are necessary before purchasing.';
 
@@ -131,6 +138,46 @@
         'Marked-down items are in the Clearance section, and this month’s codes are on our **Discount Coupons** page.'
       ],
       links: ['clearance', 'coupons'], follow: ['coupons', 'shipping']
+    },
+    {
+      id: 'racecashbal', chip: 'My Race Cash balance',
+      keys: [[/\b(race ?cash|rewards?( points?| program)?|loyalty( points?| program)?)\b.*\b(balance|check|see|track|ready|available|hold|pending|how long|when|haven't|havent|didn't|didnt|never got|missing|where('?s| is| are)? (is |are )?my|how much (do i|have i)|do i have)\b|\b(balance|check|see|track|ready|available|hold|pending|how long|when|haven't|havent|didn't|didnt|never got|missing|where('?s| is| are)? (is |are )?my|how much (do i|have i)|do i have)\b.*\b(race ?cash|rewards?( points?| program)?|loyalty( points?| program)?)\b/, 50]],
+      text: [
+        'Go to our **Race Cash page** and enter your email in the **My Race Cash** form. We’ll email you a private link that shows what you’ve earned, what’s on hold and your codes.',
+        'Race Cash is ready **30 days after your order ships**. Your shipping email shows what the order earned and the day it’s ready. At **$5** we email you a code automatically.'
+      ],
+      note: RC_NOTE, links: ['racecash'], follow: ['racecashuse', 'racecashrules']
+    },
+    {
+      id: 'racecashuse', chip: 'Using a Race Cash code',
+      keys: [[/\b(race ?cash|rewards?( points?| program)?|loyalty( points?| program)?)\b.*\b(use|using|used|redeem|spend|code|codes|coupons?|checkout|apply|enter|stack|combine|sales?|lost|works? (with|on|during|at|for))\b|\b(use|using|used|redeem|spend|code|codes|coupons?|checkout|apply|enter|stack|combine|sales?|lost|works? (with|on|during|at|for))\b.*\b(race ?cash|rewards?( points?| program)?|loyalty( points?| program)?)\b/, 50]],
+      text: [
+        'Type your Race Cash code in the **Apply Coupon** box at checkout. It works on top of sale prices and with our monthly coupons.',
+        'If your order costs less than the code, the rest stays on it for next time. Lost your code? You can find it again on your Race Cash page. Codes we’ve emailed never expire.',
+        'If a code isn’t working, call us or send us a message, and please don’t type the code in this chat.'
+      ],
+      note: RC_NOTE, links: ['racecash', 'contact'], call: true, follow: ['racecashbal', 'racecashrules']
+    },
+    {
+      id: 'racecashrules', chip: 'Race Cash rules',
+      keys: [[/\b(race ?cash|rewards?( points?| program)?|loyalty( points?| program)?)\b.*\b(expires?|expired|expiration|run out|returns?|returned|refund|cancel|cancell?ed|military|veterans?|team drivers?|distributors?|ebay|clearance|gift|transfer|cash out|account|sign ?up|join|guest|terms|rules|kits?|electronics|shipping|tax)\b|\b(expires?|expired|expiration|run out|returns?|returned|refund|cancel|cancell?ed|military|veterans?|team drivers?|distributors?|ebay|clearance|gift|transfer|cash out|account|sign ?up|join|guest|terms|rules|kits?|electronics|shipping|tax)\b.*\b(race ?cash|rewards?( points?| program)?|loyalty( points?| program)?)\b/, 50]],
+      text: [
+        '**Who earns:** retail orders on our site, with or without an account. It’s tied to the email on your order. Military, Team Driver and Distributor accounts get special pricing and don’t earn. eBay orders don’t earn either.',
+        '**How much:** 2¢ per $1 on parts and accessories, and 1¢ per $1 on kits and electronics, after discounts. Clearance items, gift certificates, shipping and tax don’t earn.',
+        '**Expiry:** codes we’ve emailed never expire. Race Cash that isn’t a code yet expires after 12 months without an order. It has no cash value and can’t be transferred.',
+        '**Returns:** a cancelled or returned order loses the Race Cash it earned. Race Cash you used on items returned with an approved RMA goes back on your account.'
+      ],
+      note: RC_NOTE, links: ['racecash', 'racecashterms'], follow: ['racecashbal', 'racecashuse']
+    },
+    {
+      id: 'racecash', chip: 'Race Cash rewards',
+      keys: [[/\brace ?cash\b/, 45], [/\brewards?( points?| program| system)?\b/, 5], [/\bloyalty\b/, 5], [/\b(earn|earning|get|have|offer|collect|redeem|use|my) (any |store |customer )?points\b/, 5], [/\bpoints? (program|system)\b/, 5], [/\bcash ?back\b/, 5]],
+      text: [
+        '**Race Cash** is our free rewards program. You earn **2¢ per $1 on parts** and **1¢ per $1 on kits and electronics**, based on what you pay after discounts. There’s nothing to join, and you don’t need an account.',
+        'It’s ready 30 days after your order ships. Each time you reach **$5**, we email you a code to use at checkout, and it works on top of sale prices.',
+        'Military, Team Driver and Distributor accounts get special pricing and don’t earn Race Cash.'
+      ],
+      note: RC_NOTE, links: ['racecash'], follow: ['racecashbal', 'racecashuse', 'racecashrules']
     },
     {
       id: 'military', chip: 'Military discount',
@@ -485,7 +532,7 @@
   }
   function redact(s, max) {
     s = String(s == null ? '' : s).replace(/[\u0000-\u001f]/g, ' ').trim();
-    s = s.replace(/[^\s@]+@[^\s@]+/g, '[email]');
+    s = s.replace(/[^\s@]+@[^\s@]+/g, '[email]').replace(RC_CODE, '[code]');
     s = s.replace(/\+?\(?\d[\d\s().\-\/]{7,}\d/g, function (m) { return m.replace(/\D/g, '').length >= 10 ? '[number]' : m; });
     return s.slice(0, max || 80);
   }
@@ -878,7 +925,7 @@
 
   function welcomeChips() {
     var a = [{ id: 'findpart', label: 'Find a part' }];
-    ['shipping', 'tracking', 'returns', 'coupons', 'military', 'contact'].forEach(function (id) { a.push({ id: id, label: BY_ID[id].chip }); });
+    ['shipping', 'tracking', 'returns', 'coupons', 'racecash', 'military', 'contact'].forEach(function (id) { a.push({ id: id, label: BY_ID[id].chip }); });
     return a;
   }
 
@@ -1916,6 +1963,7 @@
       }, 300);
       return;
     }
+    raw = raw.replace(RC_CODE, '(Race Cash code hidden)');
     addUser(raw);
     var r = route(raw);
     // Greetings, short policy questions and bare part numbers have an instant, exact answer: no AI needed (and no cost).
@@ -2167,7 +2215,7 @@
     route: route, topics: TOPICS, cleanQuery: cleanQuery, topicScores: topicScores, phonesOpen: phonesOpen, openLine: openLine,
     fmt: fmt, norm: norm, looksLikeCard: looksLikeCard, redact: redact, money: money, MANUAL_LINE: MANUAL_LINE,
     statusLine: statusLine, closedSoon: closedSoon, parseReply: parseReply, mdHtml: mdHtml, runTool: runTool, commentFormHtml: commentFormHtml, oilInfo: oilInfo, oilFinder: oilFinder, parseVisc: parseVisc, wtToCst: wtToCst, cstToWt: cstToWt, WT_SCALES: WT_SCALES,
-    saleDetail: saleDetail, namesEarlySale: namesEarlySale, parseKitPage: parseKitPage, parseSpecs: parseSpecs, runToolAsync: runToolAsync, docsHtml: docsHtml, orderResultHtml: orderResultHtml, trackUrl: trackUrl, parseFaq: parseFaq, faqMatches: faqMatches, findKitItem: findKitItem, findVehicles: findVehicles, fitGuide: fitGuide, pickDrivers: pickDrivers, sheetFor: sheetFor, saleInfo: saleInfo, topicText: topicText,
+    RC_CODE: RC_CODE, saleDetail: saleDetail, namesEarlySale: namesEarlySale, parseKitPage: parseKitPage, parseSpecs: parseSpecs, runToolAsync: runToolAsync, docsHtml: docsHtml, orderResultHtml: orderResultHtml, trackUrl: trackUrl, parseFaq: parseFaq, faqMatches: faqMatches, findKitItem: findKitItem, findVehicles: findVehicles, fitGuide: fitGuide, pickDrivers: pickDrivers, sheetFor: sheetFor, saleInfo: saleInfo, topicText: topicText,
     _set: function (o) { var c = {}, k; for (k in CFG) c[k] = CFG[k]; for (k in o) c[k] = o[k]; CFG = c; }
   };
 
