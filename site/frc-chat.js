@@ -146,7 +146,7 @@
         'Go to our **Race Cash page** and enter your email in the **My Race Cash** form. We’ll email you a private link that shows what you’ve earned, what’s on hold and your codes.',
         'Race Cash is ready **30 days after your order ships**. Your shipping email shows what the order earned and the day it’s ready. At **$5** we email you a code automatically.'
       ],
-      note: RC_NOTE, links: ['racecash'], follow: ['racecashuse', 'racecashrules']
+      note: RC_NOTE, links: ['racecash'], follow: ['racecashuse', 'racecashrules', 'racecashend']
     },
     {
       id: 'racecashuse', chip: 'Using a Race Cash code',
@@ -156,18 +156,26 @@
         'If your order costs less than the code, the rest stays on it for next time. Lost your code? You can find it again on your Race Cash page. Codes we’ve emailed never expire.',
         'If a code isn’t working, call us or send us a message, and please don’t type the code in this chat.'
       ],
-      note: RC_NOTE, links: ['racecash', 'contact'], call: true, follow: ['racecashbal', 'racecashrules']
+      note: RC_NOTE, links: ['racecash', 'contact'], call: true, follow: ['racecashbal', 'racecashrules', 'racecashend']
     },
     {
-      id: 'racecashrules', chip: 'Race Cash rules',
-      keys: [[/\b(race ?cash|rewards?( points?| program)?|loyalty( points?| program)?)\b.*\b(expires?|expired|expiration|run out|returns?|returned|refund|cancel|cancell?ed|military|veterans?|team drivers?|distributors?|ebay|clearance|gift|transfer|cash out|account|sign ?up|join|guest|terms|rules|kits?|electronics|shipping|tax)\b|\b(expires?|expired|expiration|run out|returns?|returned|refund|cancel|cancell?ed|military|veterans?|team drivers?|distributors?|ebay|clearance|gift|transfer|cash out|account|sign ?up|join|guest|terms|rules|kits?|electronics|shipping|tax)\b.*\b(race ?cash|rewards?( points?| program)?|loyalty( points?| program)?)\b/, 50]],
+      id: 'racecashend', chip: 'Expiry & returns',
+      keys: [[/\b(race ?cash|rewards?( points?| program)?|loyalty( points?| program)?)\b.*\b(expires?|expired|expiration|run out|last|good for|returns?|returned|refund|cancel|cancell?ed)\b|\b(expires?|expired|expiration|run out|last|good for|returns?|returned|refund|cancel|cancell?ed)\b.*\b(race ?cash|rewards?( points?| program)?|loyalty( points?| program)?)\b/, 55]],
+      text: [
+        '**Expiry:** codes we’ve emailed never expire. Race Cash that isn’t a code yet expires after 12 months without an order, and any order starts the 12 months over.',
+        '**Returns:** a cancelled or returned order loses the Race Cash it earned. Race Cash you used on items returned with an approved RMA goes back on your account.'
+      ],
+      note: RC_NOTE, links: ['racecash', 'racecashterms'], follow: ['racecashbal', 'racecashuse', 'racecashrules']
+    },
+    {
+      id: 'racecashrules', chip: 'Who earns & how much',
+      keys: [[/\b(race ?cash|rewards?( points?| program)?|loyalty( points?| program)?)\b.*\b(military|veterans?|team drivers?|distributors?|ebay|clearance|gift|transfer|cash out|account|sign ?up|join|guest|terms|rules|kits?|electronics|shipping|tax)\b|\b(military|veterans?|team drivers?|distributors?|ebay|clearance|gift|transfer|cash out|account|sign ?up|join|guest|terms|rules|kits?|electronics|shipping|tax)\b.*\b(race ?cash|rewards?( points?| program)?|loyalty( points?| program)?)\b/, 50]],
       text: [
         '**Who earns:** retail orders on our site, with or without an account. It’s tied to the email on your order. Military, Team Driver and Distributor accounts get special pricing and don’t earn. eBay orders don’t earn either.',
         '**How much:** 2¢ per $1 on parts and accessories, and 1¢ per $1 on kits and electronics, after discounts. Clearance items, gift certificates, shipping and tax don’t earn.',
-        '**Expiry:** codes we’ve emailed never expire. Race Cash that isn’t a code yet expires after 12 months without an order. It has no cash value and can’t be transferred.',
-        '**Returns:** a cancelled or returned order loses the Race Cash it earned. Race Cash you used on items returned with an approved RMA goes back on your account.'
+        'Race Cash has no cash value and can’t be transferred.'
       ],
-      note: RC_NOTE, links: ['racecash', 'racecashterms'], follow: ['racecashbal', 'racecashuse']
+      note: RC_NOTE, links: ['racecash', 'racecashterms'], follow: ['racecashbal', 'racecashuse', 'racecashend']
     },
     {
       id: 'racecash', chip: 'Race Cash rewards',

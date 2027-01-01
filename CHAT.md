@@ -317,3 +317,12 @@ Open the store with `?frcchat=off`, or delete the snippet from the Global Footer
 - Tests: chat 399, New Year 89, worker 86 pass. Live in the private preview: end date, discounts and coupons (quick answers and AI) say Holiday through December 31, New Year's from January 1 to 10, codes paused. Live on the normal site: "will there be a sale after December 31?" (AI) says it has no details on a later sale, with no New Year's mention and no promise. Test rows 210-219 deleted, preview turned off.
 - To check after the switch, January 1 at 12:45 AM: "when does the sale end?" (January 10) and "military discount during new years sale" (military answer).
 - Undo: revert commit efc90f2.
+
+## 1/1/2027 12:31 AM - Race Cash in the chat (Pete: "Yes")
+- Why: the chat had nothing on Race Cash. Facts come from /race-cash-rewards.html and /Race-Cash-Rewards_df_36.html (read live Jan 1). UPDATE RC_NOTE and the five topics in site/frc-chat.js whenever those rules change.
+- Site 88b1c7a plus the follow-up commit (site/frc-chat.js): topics racecash (overview), racecashbal, racecashuse, racecashend (expiry and returns), racecashrules (who earns, how much); all give the AI the full rules in wording_note. "Race Cash rewards" added to the topics list. Race Cash keys score 45 to 55, above the sale topic's top of 30.
+- A Race Cash code typed in the chat (RC + 10 letters and numbers, no 0/1/I/O) is hidden before it is shown, saved or sent. The chat cannot see balances: it points to the My Race Cash form.
+- Worker: store_policy topic racecash, link keys racecash and racecashterms. PC chat-worker.js backed up to chat-worker.before-race-cash-20270101.bak (md5 605c413d...), replaced (md5 564a05d6...), deployed 12:31 AM, Version e322a1f9-9a1f-42bd-917e-f454b03edc30.
+- OPEN: "works with our monthly coupons" is on the live page and in the chat, but the real test is still to do when coupons come back (Jan 11). If it fails, change both.
+- Tests: new test/chat-racecash.test.js; all suites pass. Live: quick answers, a made-up code (hidden, not in the log), and four long questions to the AI all right. Also checked on the New Year look: sale ends January 10, military question gets the military answer. Test rows 222-228 deleted.
+- Undo: put the .bak back and run 1-put-chat-online.cmd; revert the two site commits.
