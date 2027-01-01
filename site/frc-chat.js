@@ -1665,7 +1665,7 @@
       var codes = ' Monthly coupon codes are paused until the sale ends. Do not offer coupon codes; if the customer asks about one, say the monthly codes are paused until the sale ends. You have no details on any other or later sale. If the customer asks about one, do not repeat its name, do not guess, and do not say there will or will not be one: say you do not have details on other sales.' + GROUP_NOTE;
       if (sale && sd.before) outP.sale_now = (sd.prev ? sd.prev.name + ' (runs through ' + sd.prev.ends + ': ' + sd.prev.offer + '): discounts apply automatically at checkout, no code needed. ' : '') +
         'Next: ' + sale.name + ' (starts ' + sd.starts + ' and runs through ' + sd.ends + ': ' + sd.offer + '). It has not started yet: do not say it is on now.' + codes;
-      else if (sale) outP.sale_now = sale.name + (sd.on ? ' (runs through ' + sd.ends + ': ' + sd.offer + ')' : sd.past ? ' (was scheduled through ' + sd.ends + '; do not say it is still running or name a discount)' : ' (you do not have its end date or discount amounts)') + ': discounts apply automatically at checkout, no code needed.' + codes;
+      else if (sale) outP.sale_now = sale.name + (sd.on ? ' (runs through ' + sd.ends + ': ' + sd.offer + ')' : sd.past ? ' (was scheduled through ' + sd.ends + '; do not say it is still running or name a discount)' : ' (you do not have its end date or discount amounts)') + ': discounts apply automatically at checkout, no code needed.' + (sd.on ? ' Always say "most kits and electronics": some are not included, so never drop the word most.' : '') + codes;
       return outP;
     }
     if (name === 'kit_docs') {

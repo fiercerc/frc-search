@@ -31,5 +31,8 @@ const fs = (q, said) => C.freeShipCheck(q, said).split(/[ .,]/)[0];
 ok(fs('is shipping free on a $150 order to Ohio', 'hi I have a military account') === 'NO', 'remembers the military account from earlier in the chat');
 ['what is race cash', 'shock oil for my b7', 'is shipping free', 'how much to ship a $50 and a $90 part'].forEach((q) => ok(C.freeShipCheck(q) === '', 'no verdict when it cannot be worked out: ' + q));
 ok(/^YES/.test(C.runTool('store_policy', { topic: 'sale' }, E, null, { faq, ask: '$150 to Ohio, sale discount and free shipping?' }).is_shipping_free), 'the yes or no comes with any policy lookup');
+C._set({ sale: { id: 'newyear', name: 'New Year’s Sale' } });
+ok(C.saleDetail({ id: 'newyear' }, new Date('2027-01-05T18:00:00Z')).on && /never drop the word most/.test(require('fs').readFileSync(path.resolve(__dirname, '../site/frc-chat.js'), 'utf8')), 'the AI is told to keep the word most');
+C._set({ sale: null });
 console.log(n + ' checks, ' + fails + ' failed');
 process.exit(fails ? 1 : 0);
