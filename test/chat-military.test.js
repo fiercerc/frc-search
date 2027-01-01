@@ -19,9 +19,17 @@ ok(/\$100 or more ship free by ground/.test(text('shipping')) && /military and t
 ['holiday', 'newyear'].forEach((k) => {
   C._set({ sale: { id: k, name: 'Test Sale' } });
   const o = C.runTool('store_policy', { topic: 'racecash' }, E, null, { faq });
-  ok(/Retail customers only: Military and Team Driver accounts get their group price instead/.test(o.sale_now) && /never say or suggest that the sale, a coupon or free shipping applies/.test(o.sale_now), k + ': the AI gets the rule with every sale detail');
+  ok(/that account gets its group price instead of sale discounts and coupons, and pays shipping/.test(o.sale_now) && /Never say or suggest that the sale, a coupon or free shipping applies/.test(o.sale_now), k + ': the AI gets the rule with every sale detail');
 });
 C._set({ sale: null });
 ok(!/%|percent|cost plus|over cost/i.test(text('teamprice') + C.topics.find((t) => t.id === 'military').text[1]), 'never says how the group price is worked out');
+// Free shipping: the chat works out yes or no so the AI cannot get the "$100 or more" math backwards.
+const fs = (q, said) => C.freeShipCheck(q, said).split(/[ .,]/)[0];
+[['My order of parts will be about $150 going to Ohio, is shipping free?', 'YES'], ['is shipping free on a $150 order', 'YES'], ['150 dollars of parts shipped to Texas free?', 'YES'], ['about $1,250 of stuff shipped to New York', 'YES'],
+ ['only $80 of parts to Ohio, is shipping free', 'NO'], ['$150 shipped to Hawaii free?', 'NO'], ['free shipping to Canada on $200?', 'NO'], ['I have a military account, is shipping free over $100 to Texas?', 'NO'], ['team driver account, $300 order, free shipping?', 'NO'],
+ ['is shipping free on $110 to Ohio', 'Orders']].forEach(([q, a]) => ok(fs(q) === a, q + ' -> ' + a + ' (got ' + fs(q) + ')'));
+ok(fs('is shipping free on a $150 order to Ohio', 'hi I have a military account') === 'NO', 'remembers the military account from earlier in the chat');
+['what is race cash', 'shock oil for my b7', 'is shipping free', 'how much to ship a $50 and a $90 part'].forEach((q) => ok(C.freeShipCheck(q) === '', 'no verdict when it cannot be worked out: ' + q));
+ok(/^YES/.test(C.runTool('store_policy', { topic: 'sale' }, E, null, { faq, ask: '$150 to Ohio, sale discount and free shipping?' }).is_shipping_free), 'the yes or no comes with any policy lookup');
 console.log(n + ' checks, ' + fails + ' failed');
 process.exit(fails ? 1 : 0);

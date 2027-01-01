@@ -59,7 +59,22 @@
 
   // Military and Team Driver accounts (Pete, Jan 1 2027): group price only. No sale discounts, no coupons, no free shipping. Never say how the group price is worked out.
   var GROUP_PRICE = 'Military and team driver accounts get their group price instead of sale discounts and coupons. Sign in and you’ll see it on the product pages, so no separate discount shows at checkout. They also pay shipping on every order, because free shipping is for retail orders.';
-  var GROUP_NOTE = ' Retail customers only: Military and Team Driver accounts get their group price instead of sale discounts and coupons, and they pay shipping on every order. If the customer has or asks about such an account, never say or suggest that the sale, a coupon or free shipping applies to it.';
+  var GROUP_NOTE = ' One exception, only when the customer has or asks about a Military or Team Driver account: that account gets its group price instead of sale discounts and coupons, and pays shipping on every order. Never say or suggest that the sale, a coupon or free shipping applies to it, and do not suggest ordering from a separate retail account.';
+  // "Is shipping free on my $150 order to Ohio?" The AI got the "$100 or more" math backwards about half the time, so the chat works it out and hands over the yes or no.
+  var LOWER48 = /\b(alabama|arizona|arkansas|california|colorado|connecticut|delaware|florida|georgia|idaho|illinois|indiana|iowa|kansas|kentucky|louisiana|maine|maryland|massachusetts|michigan|minnesota|mississippi|missouri|montana|nebraska|nevada|new (hampshire|jersey|mexico|york)|(north|south) (carolina|dakota)|ohio|oklahoma|oregon|pennsylvania|rhode island|tennessee|texas|utah|vermont|virginia|washington|wisconsin|wyoming)\b/i;
+  var NOT_LOWER48 = /\b(alaska|hawaii|guam|virgin islands|canada|canadian|international|overseas|outside the (us|usa|states))\b/i;
+  function freeShipCheck(ask, said) {
+    var q = String(ask || ''), end = ' Start with this same yes or no and never contradict it.';
+    if (!/\b(ship|shipping|shipped|postage)\b/i.test(q)) return '';
+    if (/\b(military|veterans?|team (drivers?|accounts?))\b/i.test(q + ' ' + String(said || ''))) return 'NO. Military and team driver accounts pay shipping on every order, even over $100.' + end;
+    if (NOT_LOWER48.test(q)) return 'NO. Free shipping is only for the lower 48 US states.' + end;
+    var m = q.match(/\$\s?\d[\d,]*(\.\d+)?|\b\d[\d,]*(\.\d+)? (dollars|bucks)\b/gi) || [];
+    if (m.length !== 1) return '';
+    var n = parseFloat(m[0].replace(/[^\d.]/g, '')), amt = '$' + n;
+    if (n < 100) return 'NO. ' + amt + ' is under $100. Orders of $100 or more ship free by ground to the lower 48 US states.' + end;
+    if (n < 120) return 'Orders of $100 or more ship free by ground to the lower 48 US states. ' + amt + ' is close to that line, so say the cart shows the free ground option when the order qualifies. Do not promise it.';
+    return (LOWER48.test(q) ? 'YES. ' + amt + ' is $100 or more, so it ships free by ground.' : 'YES, if it ships to one of the lower 48 US states: ' + amt + ' is $100 or more, so it ships free by ground. Not to Alaska, Hawaii or outside the US.') + ' They choose the free ground option at checkout.' + end;
+  }
   // Race Cash (our rewards program): every rule on /race-cash-rewards.html and its terms page. Update both when the rules change.
   var RC_NOTE = 'All Race Cash rules (answer only from these): free, nothing to join. Every retail order on fiercercsolutions.com earns, with or without an account, tied to the email address on the order; different email addresses are kept separate. Parts and accessories earn 2 cents per $1, kits and electronics earn 1 cent per $1, figured on what is paid for the items after sale prices and coupons. Shipping, tax, gift certificates and clearance items do not earn. Military, Team Driver and Distributor accounts get special pricing and do not earn. eBay and other marketplace orders do not earn. Race Cash is ready 30 days after the order ships (our return window). Every $5 of ready Race Cash becomes a code we email automatically; the customer types it in the Apply Coupon box at checkout. Codes work on top of sale prices and monthly coupons, on merchandise only; what is left on a code stays for the next order; a lost code can be found again on the customer\'s Race Cash page. Emailed codes never expire; Race Cash that is not a code yet expires after 12 months without an order, and any order starts the 12 months over. A cancelled or returned order loses the Race Cash it earned; if it was already sent as a code we may take it out of later Race Cash. Race Cash used on items returned with an approved RMA goes back on the account. No cash value; it cannot be sold, transferred or paid out. Each product page shows what that item earns under its price, and the shipping email shows what the order earned and the day it is ready. Balance: the customer enters their email in the My Race Cash form on the Race Cash page and we email them a private link. You cannot see a balance or a code: never ask for an email address or a code in the chat, and never promise an amount; if you work out an example, say about and that the product page has the exact amount. A Race Cash code is not a monthly coupon code, so it is fine to talk about it during a sale.';
   // A Race Cash code is worth money, so one typed in the chat is hidden before it is shown, saved or sent anywhere. Same letters and numbers as the hub makes (no 0, 1, I, O), so kit names like RC10B84.1D never match.
@@ -1644,6 +1659,8 @@
         if (t.note) outP.wording_note = t.note;
       }
       if (help.length) outP.help_page = help;
+      var fs48 = freeShipCheck(extra.ask, extra.said);
+      if (fs48) outP.is_shipping_free = fs48;
       var sd = saleDetail(sale);
       var codes = ' Monthly coupon codes are paused until the sale ends. Do not offer coupon codes; if the customer asks about one, say the monthly codes are paused until the sale ends. You have no details on any other or later sale. If the customer asks about one, do not repeat its name, do not guess, and do not say there will or will not be one: say you do not have details on other sales.' + GROUP_NOTE;
       if (sale && sd.before) outP.sale_now = (sd.prev ? sd.prev.name + ' (runs through ' + sd.prev.ends + ': ' + sd.prev.offer + '): discounts apply automatically at checkout, no code needed. ' : '') +
@@ -1787,7 +1804,7 @@
       var pre = Promise.resolve({});
       if ((name === 'kit_parts' || name === 'kit_docs') && E) pre = Promise.all([loadKitPage(E, findVehicles(E, String(input && input.kit || '')).pick, String(input && input.kit || '')), name === 'kit_docs' ? loadSetups() : Promise.resolve(null)]).then(function (r) { if (r[0]) lastKit = r[0]; return { kit: r[0], setups: r[1] }; });
       else if (name === 'store_policy') pre = loadFaq().then(function (f) { return { faq: f }; });
-      var run = function (extra) { extra = extra || {}; extra.ask = lastAsk; try { return runTool(name, input, E, a[1], extra); } catch (e) { return { error: 'tool failed' }; } };
+      var run = function (extra) { extra = extra || {}; extra.ask = lastAsk; extra.said = aiMsgs.filter(function (m) { return m.role === 'user' && typeof m.content === 'string'; }).map(function (m) { return m.content; }).join(' '); try { return runTool(name, input, E, a[1], extra); } catch (e) { return { error: 'tool failed' }; } };
       var wantSpecs = name === 'search_parts' && input && /^(yes|true|1)$/i.test(String(input.specs || ''));
       return pre.then(run, function () { return run({}); }).then(function (out) { return wantSpecs && E && out && !out.error ? addSpecs(E, out, input.query) : out; });
     });
@@ -2236,7 +2253,7 @@
     route: route, topics: TOPICS, cleanQuery: cleanQuery, topicScores: topicScores, phonesOpen: phonesOpen, openLine: openLine,
     fmt: fmt, norm: norm, looksLikeCard: looksLikeCard, redact: redact, money: money, MANUAL_LINE: MANUAL_LINE,
     statusLine: statusLine, closedSoon: closedSoon, parseReply: parseReply, mdHtml: mdHtml, runTool: runTool, commentFormHtml: commentFormHtml, oilInfo: oilInfo, oilFinder: oilFinder, parseVisc: parseVisc, wtToCst: wtToCst, cstToWt: cstToWt, WT_SCALES: WT_SCALES,
-    RC_CODE: RC_CODE, saleDetail: saleDetail, namesEarlySale: namesEarlySale, parseKitPage: parseKitPage, parseSpecs: parseSpecs, runToolAsync: runToolAsync, docsHtml: docsHtml, orderResultHtml: orderResultHtml, trackUrl: trackUrl, parseFaq: parseFaq, faqMatches: faqMatches, findKitItem: findKitItem, findVehicles: findVehicles, fitGuide: fitGuide, pickDrivers: pickDrivers, sheetFor: sheetFor, saleInfo: saleInfo, topicText: topicText,
+    RC_CODE: RC_CODE, freeShipCheck: freeShipCheck, saleDetail: saleDetail, namesEarlySale: namesEarlySale, parseKitPage: parseKitPage, parseSpecs: parseSpecs, runToolAsync: runToolAsync, docsHtml: docsHtml, orderResultHtml: orderResultHtml, trackUrl: trackUrl, parseFaq: parseFaq, faqMatches: faqMatches, findKitItem: findKitItem, findVehicles: findVehicles, fitGuide: fitGuide, pickDrivers: pickDrivers, sheetFor: sheetFor, saleInfo: saleInfo, topicText: topicText,
     _set: function (o) { var c = {}, k; for (k in CFG) c[k] = CFG[k]; for (k in o) c[k] = o[k]; CFG = c; }
   };
 
